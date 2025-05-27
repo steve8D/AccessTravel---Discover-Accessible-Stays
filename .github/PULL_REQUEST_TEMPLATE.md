@@ -36,7 +36,8 @@ Highlight any specific areas where you would like focused feedback from reviewer
 - [ ] Code conforms to project format (`npm run prettier`)
 - [ ] Code passes Linting (`npm run lint`)
 - [ ] Tests pass
-- [ ] Complies with WCAG guidlines (`WCAG level A`)
+- [ ] Complies with WCAG guidelines (`WCAG level A`)
+      https://www.w3.org/WAI/WCAG22/quickref/?currentsidebar=%23col_customize&levels=aa%2Caaa
 - [ ] PR description aligns with code changes
 - [ ] Self-review completed
 - [ ] Documentation updated, if required
