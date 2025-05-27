@@ -1,15 +1,16 @@
 # Pull Request Template
 
 ## What?
+
 **Link to issue and concise description** of the change made. **Example:** "Fix #23 - Implemented backend API for dataset retrieval."
 
 ---
 
 ## Why?
+
 **Reason for the change**. **Example:** "This completes the required functionality for the dataset management system.
 
 ---
-
 
 ## Type of Change (choose one)
 
@@ -22,16 +23,19 @@
 ---
 
 ## Testing
-List any automated tests added and also provide a summary of test results or screenshots/logs, if applicable.  
+
+List any automated tests added and also provide a summary of test results or screenshots/logs, if applicable.
 
 ---
 
 ## Points of Emphasis
+
 Highlight any specific areas where you would like focused feedback from reviewers. **Example:** "Please focus feedback on the caching implementation and API response handling."
 
 ---
 
 ## Commit Checklist
+
 - [ ] Code builds successfully (`npm run build`)
 - [ ] Code conforms to project format (`npm run prettier`)
 - [ ] Code passes Linting (`npm run lint`)
