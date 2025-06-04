@@ -4,6 +4,7 @@ import { Button } from "baseui/button";
 import Nav from "./Nav";
 import AuthNav from "./AuthNav";
 import HomePage from "./HomePage";
+import SearchResultsPage from "./SearchResultsPage";
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -39,6 +40,7 @@ export default function AppRouter() {
     <Routes>
       <Route path="/" element={<App />}>
         <Route index element={<HomePage />} />
+        <Route path="search" element={<SearchResultsPage />} />
       </Route>
     </Routes>
   );
