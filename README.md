@@ -9,17 +9,14 @@ Currently, two official plugins are available:
 
 ## Docker instructions
 
-1. Run `npm run build`
+1. Build the Docker image:
+   `docker build -t team14 .`
 
-2. Build the Docker image:
+2. Run the Docker container:
+   `docker run -p 3000:3000 team14`
 
-`docker build -t team14 .`
-
-3. Run the Docker container:
-   `docker run -p 8080:80 team14`
-
-4. Open the app in your browser:
-   http://localhost:8080
+3. Open the app in your browser:
+   http://localhost:3000
 
 ## 🐶 Husky: Git Hooks Made Easy
 
