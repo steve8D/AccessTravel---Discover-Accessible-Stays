@@ -5,7 +5,8 @@ import { Block } from "baseui/block";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { mockHotels, type Hotel } from "./data/hoteldata.ts";
+import { mockHotels } from "./data/hoteldata.ts";
+import { type Hotel } from "./types/hotel";
 
 const customMarker = new L.Icon({
   iconUrl: "/map_marker.svg",
@@ -14,7 +15,7 @@ const customMarker = new L.Icon({
   popupAnchor: [0, -32],
 });
 
-const SearchResultsPage: React.FC = () => {
+const SearchResultsPage = () => {
   const mapCenter: [number, number] = [49.28, -123.12];
   const zoomLevel = 12;
 
@@ -83,7 +84,7 @@ const SearchResultsPage: React.FC = () => {
                   {hotel.name}
                 </h3>
                 <p style={{ margin: "4px 0", color: "#555" }}>
-                  Price: <strong>{hotel.pricePerNight}</strong> / night
+                  Price: <strong>${hotel.pricePerNight}</strong> / night
                 </p>
               </StyledBody>
 
