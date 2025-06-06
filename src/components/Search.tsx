@@ -6,7 +6,7 @@ import { Button } from "baseui/button";
 import { FormControl } from "baseui/form-control";
 import { Block } from "baseui/block";
 import { FlexGrid, FlexGridItem } from "baseui/flex-grid";
-import { StatefulDatepicker } from "baseui/datepicker";
+import { Datepicker } from "baseui/datepicker";
 import { useStyletron } from "baseui";
 import { useSelector, useDispatch } from "react-redux";
 import { Heading } from "baseui/heading";
@@ -15,25 +15,26 @@ import {
   additionalAccessibilityFilters,
   topAccessibilityFilters,
 } from "../data/accessibilityFeatures.ts";
+import { useNavigate } from "react-router-dom";
+import type { SearchFilters } from "../types/searchFilters.ts";
 
 function Search() {
   const [css] = useStyletron();
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { filters, isLoading } = useSelector((state) => state.search);
-  const [localFilters, setLocalFilters] = useState(filters);
-  const [guest, setGuests] = useState(1);
-  const [room, setRooms] = useState(1);
   const [showMore, setShowMore] = useState(false);
 
-  const handleInputChange = (field: string, value: never) => {
-    const updatedFilters = { ...localFilters, [field]: value };
-    setLocalFilters(updatedFilters);
+  const handleInputChange = <K extends keyof SearchFilters>(
+    field: K,
+    value: SearchFilters[K],
+  ) => {
     dispatch(updateFilters({ [field]: value }));
   };
 
   const handleCheckboxChange = (feature: string, checked: boolean) => {
     const [category, featureName] = feature.split(".");
-    const updatedFeatures = [...(localFilters.accessibilityFeatures || [])];
+    const updatedFeatures = [...(filters.accessibilityFeatures || [])];
 
     if (checked) {
       const newFeature = {
@@ -52,11 +53,6 @@ function Search() {
       }
     }
 
-    const updatedFilters = {
-      ...localFilters,
-      accessibilityFeatures: updatedFeatures,
-    };
-    setLocalFilters(updatedFilters);
     dispatch(updateFilters({ accessibilityFeatures: updatedFeatures }));
   };
 
@@ -68,7 +64,7 @@ function Search() {
         maxWidth: "1280px",
       })}
     >
-      <Heading styleLevel={6}>Search Accomodations</Heading>
+      <Heading styleLevel={6}>Search Accommodations</Heading>
 
       <Block marginBottom="scale800">
         <FlexGrid
@@ -80,13 +76,11 @@ function Search() {
             <FormControl
               label="Location"
               overrides={{
-                Label: {
-                  style: { fontSize: "16px", marginTop: "-4px" },
-                },
+                Label: { style: { fontSize: "16px", marginTop: "-4px" } },
               }}
             >
               <Input
-                value={localFilters.location}
+                value={filters.location}
                 onChange={(e) =>
                   handleInputChange("location", e.currentTarget.value)
                 }
@@ -96,13 +90,21 @@ function Search() {
           </FlexGridItem>
 
           <FlexGridItem>
-            <StatefulDatepicker
+            <Datepicker
               className={css({ marginTop: "20px" })}
               aria-label="Select a date"
-              clearable={true}
-              initialState={{ value: [] }}
               range
               separateRangeInputs
+              value={[
+                filters.checkIn ? new Date(filters.checkIn) : null,
+                filters.checkOut ? new Date(filters.checkOut) : null,
+              ]}
+              onChange={({ date }) => {
+                if (Array.isArray(date)) {
+                  handleInputChange("checkIn", date[0]?.toISOString() || "");
+                  handleInputChange("checkOut", date[1]?.toISOString() || "");
+                }
+              }}
             />
           </FlexGridItem>
 
@@ -111,14 +113,12 @@ function Search() {
               <FormControl
                 label="Guests"
                 overrides={{
-                  Label: {
-                    style: { fontSize: "16px", marginTop: "-4px" },
-                  },
+                  Label: { style: { fontSize: "16px", marginTop: "-4px" } },
                 }}
               >
                 <Stepper
-                  value={guest}
-                  setValue={(guests) => setGuests(guests)}
+                  value={filters.guests}
+                  setValue={(guests) => handleInputChange("guests", guests)}
                 />
               </FormControl>
             </FlexGridItem>
@@ -126,12 +126,13 @@ function Search() {
               <FormControl
                 label="Rooms"
                 overrides={{
-                  Label: {
-                    style: { fontSize: "16px", marginTop: "-4px" },
-                  },
+                  Label: { style: { fontSize: "16px", marginTop: "-4px" } },
                 }}
               >
-                <Stepper value={room} setValue={(rooms) => setRooms(rooms)} />
+                <Stepper
+                  value={filters.rooms}
+                  setValue={(rooms) => handleInputChange("rooms", rooms)}
+                />
               </FormControl>
             </FlexGridItem>
           </Block>
@@ -150,18 +151,14 @@ function Search() {
                 marginBottom: "10px",
               })}
             >
-              <LabelMedium
-                className={css({
-                  alignSelf: "center",
-                })}
-              >
+              <LabelMedium className={css({ alignSelf: "center" })}>
                 Top Filters
               </LabelMedium>
               {topAccessibilityFilters.map(([key, label]) => (
                 <Button
                   key={key}
                   kind={
-                    localFilters.accessibilityFeatures?.some(
+                    filters.accessibilityFeatures?.some(
                       (f) => f[key.split(".")[0]]?.[key.split(".")[1]],
                     )
                       ? "primary"
@@ -170,7 +167,7 @@ function Search() {
                   onClick={() =>
                     handleCheckboxChange(
                       key,
-                      !localFilters.accessibilityFeatures?.some(
+                      !filters.accessibilityFeatures?.some(
                         (f) => f[key.split(".")[0]]?.[key.split(".")[1]],
                       ),
                     )
@@ -197,7 +194,7 @@ function Search() {
                     <Button
                       key={key}
                       kind={
-                        localFilters.accessibilityFeatures?.some(
+                        filters.accessibilityFeatures?.some(
                           (f) => f[key.split(".")[0]]?.[key.split(".")[1]],
                         )
                           ? "primary"
@@ -206,7 +203,7 @@ function Search() {
                       onClick={() =>
                         handleCheckboxChange(
                           key,
-                          !localFilters.accessibilityFeatures?.some(
+                          !filters.accessibilityFeatures?.some(
                             (f) => f[key.split(".")[0]]?.[key.split(".")[1]],
                           ),
                         )
@@ -223,16 +220,14 @@ function Search() {
               onClick={() => setShowMore(!showMore)}
               kind="secondary"
               size="compact"
-              className={css({
-                marginTop: "10px",
-              })}
+              className={css({ marginTop: "10px" })}
             >
               {showMore ? "Show Less" : "Show More Features"}
             </Button>
           </Block>
 
           <Block display="flex" alignItems="center">
-            <Button isLoading={isLoading}>
+            <Button isLoading={isLoading} onClick={() => navigate("/search")}>
               {isLoading ? "Searching..." : "Search"}
             </Button>
           </Block>
