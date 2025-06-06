@@ -15,7 +15,7 @@ import {
   additionalAccessibilityFilters,
   topAccessibilityFilters,
 } from "../data/accessibilityFeatures.ts";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import type { SearchFilters } from "../types/searchFilters.ts";
 
 function Search() {
