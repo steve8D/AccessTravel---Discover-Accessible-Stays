@@ -1,0 +1,245 @@
+import { useState } from "react";
+import { updateFilters } from "../slices/searchAccommodationSlice.ts";
+import { Stepper } from "baseui/stepper";
+import { Input } from "baseui/input";
+import { Button } from "baseui/button";
+import { FormControl } from "baseui/form-control";
+import { Block } from "baseui/block";
+import { FlexGrid, FlexGridItem } from "baseui/flex-grid";
+import { StatefulDatepicker } from "baseui/datepicker";
+import { useStyletron } from "baseui";
+import { useSelector, useDispatch } from "react-redux";
+import { Heading } from "baseui/heading";
+import { LabelMedium } from "baseui/typography";
+import {
+  additionalAccessibilityFilters,
+  topAccessibilityFilters,
+} from "../data/accessibilityFeatures.ts";
+
+function Search() {
+  const [css] = useStyletron();
+  const dispatch = useDispatch();
+  const { filters, isLoading } = useSelector((state) => state.search);
+  const [localFilters, setLocalFilters] = useState(filters);
+  const [guest, setGuests] = useState(1);
+  const [room, setRooms] = useState(1);
+  const [showMore, setShowMore] = useState(false);
+
+  const handleInputChange = (field: string, value: never) => {
+    const updatedFilters = { ...localFilters, [field]: value };
+    setLocalFilters(updatedFilters);
+    dispatch(updateFilters({ [field]: value }));
+  };
+
+  const handleCheckboxChange = (feature: string, checked: boolean) => {
+    const [category, featureName] = feature.split(".");
+    const updatedFeatures = [...(localFilters.accessibilityFeatures || [])];
+
+    if (checked) {
+      const newFeature = {
+        bathroom: {},
+        room: {},
+        hotel: {},
+        [category]: { [featureName]: true },
+      };
+      updatedFeatures.push(newFeature);
+    } else {
+      const index = updatedFeatures.findIndex(
+        (f) => f[category]?.[featureName],
+      );
+      if (index !== -1) {
+        updatedFeatures.splice(index, 1);
+      }
+    }
+
+    const updatedFilters = {
+      ...localFilters,
+      accessibilityFeatures: updatedFeatures,
+    };
+    setLocalFilters(updatedFilters);
+    dispatch(updateFilters({ accessibilityFeatures: updatedFeatures }));
+  };
+
+  return (
+    <Block
+      className={css({
+        marginLeft: "auto",
+        marginRight: "auto",
+        maxWidth: "1280px",
+      })}
+    >
+      <Heading styleLevel={6}>Search Accomodations</Heading>
+
+      <Block marginBottom="scale800">
+        <FlexGrid
+          flexGridColumnCount={[1, 1, 1, 3]}
+          flexGridColumnGap="scale400"
+          flexGridRowGap="scale400"
+        >
+          <FlexGridItem>
+            <FormControl
+              label="Location"
+              overrides={{
+                Label: {
+                  style: { fontSize: "16px", marginTop: "-4px" },
+                },
+              }}
+            >
+              <Input
+                value={localFilters.location}
+                onChange={(e) =>
+                  handleInputChange("location", e.currentTarget.value)
+                }
+                placeholder="Enter destination"
+              />
+            </FormControl>
+          </FlexGridItem>
+
+          <FlexGridItem>
+            <StatefulDatepicker
+              className={css({ marginTop: "20px" })}
+              aria-label="Select a date"
+              clearable={true}
+              initialState={{ value: [] }}
+              range
+              separateRangeInputs
+            />
+          </FlexGridItem>
+
+          <Block display="flex" flexDirection="row">
+            <FlexGridItem>
+              <FormControl
+                label="Guests"
+                overrides={{
+                  Label: {
+                    style: { fontSize: "16px", marginTop: "-4px" },
+                  },
+                }}
+              >
+                <Stepper
+                  value={guest}
+                  setValue={(guests) => setGuests(guests)}
+                />
+              </FormControl>
+            </FlexGridItem>
+            <FlexGridItem>
+              <FormControl
+                label="Rooms"
+                overrides={{
+                  Label: {
+                    style: { fontSize: "16px", marginTop: "-4px" },
+                  },
+                }}
+              >
+                <Stepper value={room} setValue={(rooms) => setRooms(rooms)} />
+              </FormControl>
+            </FlexGridItem>
+          </Block>
+        </FlexGrid>
+
+        <Block>
+          <Block marginBottom="scale800">
+            <Heading styleLevel={6}>Accessibility Features</Heading>
+            <Block
+              className={css({
+                display: "flex",
+                flexDirection: "row",
+                flexWrap: "wrap",
+                columnGap: "10px",
+                marginTop: "10px",
+                marginBottom: "10px",
+              })}
+            >
+              <LabelMedium
+                className={css({
+                  alignSelf: "center",
+                })}
+              >
+                Top Filters
+              </LabelMedium>
+              {topAccessibilityFilters.map(([key, label]) => (
+                <Button
+                  key={key}
+                  kind={
+                    localFilters.accessibilityFeatures?.some(
+                      (f) => f[key.split(".")[0]]?.[key.split(".")[1]],
+                    )
+                      ? "primary"
+                      : "secondary"
+                  }
+                  onClick={() =>
+                    handleCheckboxChange(
+                      key,
+                      !localFilters.accessibilityFeatures?.some(
+                        (f) => f[key.split(".")[0]]?.[key.split(".")[1]],
+                      ),
+                    )
+                  }
+                  size="compact"
+                >
+                  {label}
+                </Button>
+              ))}
+
+              {showMore && (
+                <Block
+                  className={css({
+                    display: "flex",
+                    flexDirection: "row",
+                    flexWrap: "wrap",
+                    columnGap: "10px",
+                    rowGap: "10px",
+                    marginTop: "10px",
+                    marginBottom: "10px",
+                  })}
+                >
+                  {additionalAccessibilityFilters.map(([key, label]) => (
+                    <Button
+                      key={key}
+                      kind={
+                        localFilters.accessibilityFeatures?.some(
+                          (f) => f[key.split(".")[0]]?.[key.split(".")[1]],
+                        )
+                          ? "primary"
+                          : "secondary"
+                      }
+                      onClick={() =>
+                        handleCheckboxChange(
+                          key,
+                          !localFilters.accessibilityFeatures?.some(
+                            (f) => f[key.split(".")[0]]?.[key.split(".")[1]],
+                          ),
+                        )
+                      }
+                      size="compact"
+                    >
+                      {label}
+                    </Button>
+                  ))}
+                </Block>
+              )}
+            </Block>
+            <Button
+              onClick={() => setShowMore(!showMore)}
+              kind="secondary"
+              size="compact"
+              className={css({
+                marginTop: "10px",
+              })}
+            >
+              {showMore ? "Show Less" : "Show More Features"}
+            </Button>
+          </Block>
+
+          <Block display="flex" alignItems="center">
+            <Button isLoading={isLoading}>
+              {isLoading ? "Searching..." : "Search"}
+            </Button>
+          </Block>
+        </Block>
+      </Block>
+    </Block>
+  );
+}
+
+export default Search;
