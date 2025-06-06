@@ -4,6 +4,7 @@ import { Button } from "baseui/button";
 import Nav from "./Nav";
 import AuthNav from "./AuthNav";
 import HomePage from "./HomePage";
+import SearchResultsPage from "./SearchResultsPage";
 import HotelDetailsPage from "./HotelDetailsPage.tsx";
 
 function App() {
@@ -40,6 +41,7 @@ export default function AppRouter() {
     <Routes>
       <Route path="/" element={<App />}>
         <Route index element={<HomePage />} />
+        <Route path="search" element={<SearchResultsPage />} />
         <Route path="hotels/*" element={<HotelDetailsPage />} />
       </Route>
     </Routes>

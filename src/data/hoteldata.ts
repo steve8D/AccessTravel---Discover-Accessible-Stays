@@ -1,27 +1,5 @@
-import type { Review } from "../types";
 import { sampleReviews } from "./reviews.ts";
-
-export interface Hotel {
-  id: string;
-  name: string;
-  desc: string;
-  latitude: number;
-  longitude: number;
-  pricePerNight: string;
-  image: string;
-  link: string;
-  rooms: Room[];
-  reviews: Review[];
-  accessibilityFeatures: [string, string][];
-}
-
-export interface Room {
-  id: string;
-  name: string;
-  desc: string;
-  pricePerNight: number;
-  image: string;
-}
+import type { Hotel } from "../types/hotel.ts";
 
 export const mockHotels: Hotel[] = [
   {
@@ -30,7 +8,7 @@ export const mockHotels: Hotel[] = [
     desc: "The moist conditions of temperate rainforests generally have an understory of mosses, ferns and some shrubs and berries. Temperate rainforests can be temperate coniferous forests or temperate broadleaf and mixed forests.",
     latitude: 49.2827,
     longitude: -123.1207,
-    pricePerNight: "$140",
+    pricePerNight: 140,
     image: "/hotel1.jpeg",
     link: "/hotels/hotel1",
     rooms: [
@@ -78,7 +56,7 @@ export const mockHotels: Hotel[] = [
     desc: "nada",
     latitude: 49.25,
     longitude: -123.1,
-    pricePerNight: "$180",
+    pricePerNight: 180,
     image: "/hotel2.jpeg",
     link: "/hotels/hotel2",
     rooms: [],
@@ -91,7 +69,7 @@ export const mockHotels: Hotel[] = [
     desc: "nada",
     latitude: 49.27,
     longitude: -123.11,
-    pricePerNight: "$200",
+    pricePerNight: 200,
     image: "/hotel3.jpeg",
     link: "/hotels/hotel3",
     rooms: [],

@@ -2,7 +2,6 @@ import { HeadingLevel, Heading } from "baseui/heading";
 import { Block } from "baseui/block";
 import { FlexGrid, FlexGridItem } from "baseui/flex-grid";
 import { useStyletron } from "baseui";
-import type { Room, Hotel } from "./data/hoteldata.ts";
 import { mockHotels } from "./data/hoteldata.ts";
 import Grid from "baseui/layout-grid/grid";
 import { BEHAVIOR, Cell } from "baseui/layout-grid";
@@ -14,6 +13,8 @@ import React from "react";
 import RoomCard from "./RoomCard.tsx";
 import { StyledBody } from "baseui/card";
 import { ParagraphMedium } from "baseui/typography";
+import type { Hotel } from "./types/hotel.ts";
+import type { Room } from "./types/room.ts";
 
 function HotelImage({ image }: { image: string }) {
   const [css] = useStyletron();

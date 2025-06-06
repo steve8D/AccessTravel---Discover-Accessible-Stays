@@ -1,4 +1,4 @@
-import type { AccessibilityFeatures } from "../types/accessibilityFeatures.ts";
+import type { AccessibilityFeatures } from "../types";
 
 export const sampleAccessibilityFeaturesData: AccessibilityFeatures = {
   bathroom: {
