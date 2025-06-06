@@ -41,7 +41,7 @@ const SearchResultsPage = () => {
   const zoomLevel = 12;
 
   return (
-    <Block>
+    <Block style={{ overflow: "visible" }}>
       <HeadingLevel>
         <Search />
       </HeadingLevel>

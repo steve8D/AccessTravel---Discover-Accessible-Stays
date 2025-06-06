@@ -80,6 +80,7 @@ function Search() {
               }}
             >
               <Input
+                aria-label="Enter destination"
                 value={filters.location}
                 onChange={(e) =>
                   handleInputChange("location", e.currentTarget.value)
@@ -104,6 +105,19 @@ function Search() {
                   handleInputChange("checkIn", date[0]?.toISOString() || "");
                   handleInputChange("checkOut", date[1]?.toISOString() || "");
                 }
+              }}
+              overrides={{
+                Popover: {
+                  props: {
+                    overrides: {
+                      Body: {
+                        style: {
+                          zIndex: 10000,
+                        },
+                      },
+                    },
+                  },
+                },
               }}
             />
           </FlexGridItem>
