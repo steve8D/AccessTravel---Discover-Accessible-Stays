@@ -5,10 +5,15 @@ import { useStyletron } from "baseui";
 import type { Room, Hotel } from "./data/hoteldata.ts";
 import { mockHotels } from "./data/hoteldata.ts";
 import Grid from "baseui/layout-grid/grid";
-import { ALIGNMENT, BEHAVIOR, Cell } from "baseui/layout-grid";
+import { BEHAVIOR, Cell } from "baseui/layout-grid";
 import { StyledAction } from "baseui/tag";
 import { Button } from "baseui/button";
 import { StarRating } from "baseui/rating";
+import ReviewModal from "./ReviewModal.tsx";
+import React from "react";
+import RoomCard from "./RoomCard.tsx";
+import { StyledBody } from "baseui/card";
+import { ParagraphMedium } from "baseui/typography";
 
 function HotelImage({ image }: { image: string }) {
   const [css] = useStyletron();
@@ -18,7 +23,7 @@ function HotelImage({ image }: { image: string }) {
       className={css({
         width: "100%",
       })}
-      onClick={() => alert("img")} //TODO open image modal
+      onClick={() => alert("TODO open image modal")} //TODO open image modal
     >
       <img
         src={image}
@@ -35,6 +40,7 @@ function HotelImage({ image }: { image: string }) {
 
 export default function HotelDetailsPage() {
   const [css] = useStyletron();
+  const [isOpen, setIsOpen] = React.useState(false);
 
   const parts = window.location.pathname.split("/");
   const lastPart = parts.pop() || parts.pop();
@@ -47,49 +53,52 @@ export default function HotelDetailsPage() {
   }
   hotel = hotel as Hotel;
   const rooms = hotel.rooms;
+  let ratingSum = 0;
+  hotel.reviews.map((review) => {
+    ratingSum += review.rating;
+  });
+  const averageRating = ratingSum / hotel.reviews.length;
 
   return (
     <Block>
-      <Grid gridColumns={12} align={ALIGNMENT.center} behavior={BEHAVIOR.fluid}>
-        <Cell span={4} skip={4}>
-          <HeadingLevel>
-            <Heading
-              styleLevel={3}
-              className={css({
-                textAlign: "center",
-              })}
-            >
-              Accommodation Details
-            </Heading>
-          </HeadingLevel>
-        </Cell>
-      </Grid>
+      <ReviewModal
+        isOpen={isOpen}
+        onClose={() => setIsOpen(false)}
+        reviews={hotel.reviews}
+      ></ReviewModal>
       <Grid gridColumns={12} behavior={BEHAVIOR.fluid}>
         <Cell span={4}>
-          <Block height={"400px"}>
+          <Block height={"350px"} overflow={"hidden"} marginBottom={"scale400"}>
             <HeadingLevel>
               <Heading styleLevel={4}>{hotel.name}</Heading>
               <Heading styleLevel={5}>Reviews</Heading>
             </HeadingLevel>
-            <StarRating numItems={5} size={22} value={4} readOnly />
-            <StyledAction>
-              <Block marginTop={"16px"}>
-                <Button
-                  kind="primary"
-                  size="large"
-                  onClick={() => alert("DING!")} //TODO open reviews modal
-                >
-                  View Reviews
-                </Button>
-              </Block>
-            </StyledAction>
+            <StarRating numItems={5} size={22} value={averageRating} readOnly />
+            <Block marginTop={"4px"} marginLeft={"0"}>
+              <Button
+                kind="primary"
+                size="large"
+                onClick={() => setIsOpen(true)}
+                overrides={{}}
+              >
+                View Reviews
+              </Button>
+            </Block>
+            <HeadingLevel>
+              <Heading styleLevel={5}>Description</Heading>
+            </HeadingLevel>
+            <Block marginTop="scale400">
+              <StyledBody>
+                {hotel.desc.length > 0 ? hotel.desc : "No description."}
+              </StyledBody>
+            </Block>
           </Block>
         </Cell>
         <Cell span={8}>
           <Grid gridColumns={12}>
             <Cell span={6}>
               <Block
-                height={"400px"}
+                height={"350px"}
                 width={"100%"}
                 alignItems={"center"}
                 display={"flex"}
@@ -99,7 +108,7 @@ export default function HotelDetailsPage() {
             </Cell>
             <Cell span={3}>
               <Block
-                height={"168px"}
+                height={"calc(175px - 16px * 2)"}
                 paddingTop={"16px"}
                 paddingBottom={"16px"}
                 alignItems={"center"}
@@ -108,7 +117,7 @@ export default function HotelDetailsPage() {
                 <HotelImage image={hotel.image} />
               </Block>
               <Block
-                height={"168px"}
+                height={"calc(175px - 16px * 2)"}
                 paddingTop={"16px"}
                 paddingBottom={"16px"}
                 alignItems={"center"}
@@ -119,7 +128,7 @@ export default function HotelDetailsPage() {
             </Cell>
             <Cell span={3}>
               <Block
-                height={"168px"}
+                height={"calc(175px - 16px * 2)"}
                 paddingTop={"16px"}
                 paddingBottom={"16px"}
                 alignItems={"center"}
@@ -128,7 +137,7 @@ export default function HotelDetailsPage() {
                 <HotelImage image={hotel.image} />
               </Block>
               <Block
-                height={"168px"}
+                height={"calc(175px - 16px * 2)"}
                 paddingTop={"16px"}
                 paddingBottom={"16px"}
                 alignItems={"center"}
@@ -138,6 +147,38 @@ export default function HotelDetailsPage() {
               </Block>
             </Cell>
           </Grid>
+        </Cell>
+      </Grid>
+      <Grid gridColumns={12} behavior={BEHAVIOR.fluid}>
+        <Cell span={12}>
+          <Block>
+            <HeadingLevel>
+              <Heading styleLevel={5}>Accessibility Features</Heading>
+            </HeadingLevel>
+            <Block
+              display="flex"
+              flexDirection="row"
+              gridColumnGap="10px"
+              className={css({
+                flexWrap: "wrap",
+              })}
+            >
+              {hotel.accessibilityFeatures.map((key) => (
+                <Block
+                  display={"flex"}
+                  alignItems={"center"}
+                  justifyContent={"center"}
+                  padding={"scale400"}
+                  className={css({
+                    border: "2px solid #CCC",
+                    borderRadius: "4px",
+                  })}
+                >
+                  <ParagraphMedium margin={"0"}>{key[1]}</ParagraphMedium>
+                </Block>
+              ))}
+            </Block>
+          </Block>
         </Cell>
       </Grid>
       <FlexGrid
@@ -150,20 +191,8 @@ export default function HotelDetailsPage() {
       >
         {rooms.map((room: Room) => {
           return (
-            <FlexGridItem height={"100px"}>
-              <Block
-                display={"flex"}
-                width={"100%"}
-                height={"100%"}
-                justifyContent={"center"}
-                alignItems={"center"}
-                className={css({
-                  border: "1px dashed #999",
-                  borderRadius: "4px",
-                })}
-              >
-                {room.name}
-              </Block>
+            <FlexGridItem height={"230px"}>
+              <RoomCard room={room} />
             </FlexGridItem>
           );
         })}
