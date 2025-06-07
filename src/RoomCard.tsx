@@ -4,7 +4,7 @@ import { Grid, Cell } from "baseui/layout-grid";
 import { Block } from "baseui/block";
 import { Heading, HeadingLevel } from "baseui/heading";
 import { Button } from "baseui/button";
-import type { Room } from "./types/room.ts";
+import type { Room } from "./types";
 
 type RoomCardProps = {
   room: Room;

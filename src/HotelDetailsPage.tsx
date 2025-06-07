@@ -13,8 +13,8 @@ import React from "react";
 import RoomCard from "./RoomCard.tsx";
 import { StyledBody } from "baseui/card";
 import { ParagraphMedium } from "baseui/typography";
-import type { Hotel } from "./types/hotel.ts";
-import type { Room } from "./types/room.ts";
+import type { Hotel } from "./types";
+import type { Room } from "./types";
 
 function HotelImage({ image }: { image: string }) {
   const [css] = useStyletron();
