@@ -33,7 +33,7 @@ function HotelImage({ image }: { image: string }) {
           aspectRatio: "1/1",
           width: "100%",
         })}
-        alt={"test"}
+        alt={"User generated image."}
       />
     </StyledAction>
   );

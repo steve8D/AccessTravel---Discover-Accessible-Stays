@@ -2,9 +2,9 @@ import { Card, StyledBody } from "baseui/card";
 import { useStyletron } from "baseui";
 import { Grid, Cell } from "baseui/layout-grid";
 import { Block } from "baseui/block";
-import type { Room } from "./data/hoteldata.ts";
 import { Heading, HeadingLevel } from "baseui/heading";
 import { Button } from "baseui/button";
+import type { Room } from "./types/room.ts";
 
 type RoomCardProps = {
   room: Room;
@@ -52,9 +52,7 @@ const RoomCard = ({ room }: RoomCardProps) => {
                 <Button
                   kind="secondary"
                   size="mini"
-                  onClick={
-                    () => alert("TODO redirect to booking page for room") //TODO open image modal Book
-                  }
+                  onClick={() => window.open("/checkout", "_blank")}
                 >
                   Book
                 </Button>
@@ -67,6 +65,7 @@ const RoomCard = ({ room }: RoomCardProps) => {
               width="100%"
               height="100%"
               src={room.image}
+              alt="User generated image."
               className={css({
                 objectFit: "contain",
                 borderRadius: theme.borders.radius200,
