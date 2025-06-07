@@ -16,7 +16,7 @@ import {
   topAccessibilityFilters,
 } from "../data/accessibilityFeatures.ts";
 import { useNavigate } from "react-router";
-import type { SearchFilters } from "../types/searchFilters.ts";
+import type { SearchFilters } from "../types";
 
 function Search() {
   const [css] = useStyletron();

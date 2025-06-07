@@ -1,4 +1,5 @@
-import type { Review } from "./review";
+import type { Review } from "./review.ts";
+import type { Room } from "./room.ts";
 
 export interface Hotel {
   id: string;
@@ -12,12 +13,4 @@ export interface Hotel {
   rooms: Room[];
   reviews: Review[];
   accessibilityFeatures: [string, string][];
-}
-
-export interface Room {
-  id: string;
-  name: string;
-  desc: string;
-  pricePerNight: number;
-  image: string;
 }
