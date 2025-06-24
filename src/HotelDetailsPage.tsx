@@ -1,56 +1,48 @@
-import { HeadingLevel, Heading } from "baseui/heading";
-import { Block } from "baseui/block";
-import { FlexGrid, FlexGridItem } from "baseui/flex-grid";
-import { useStyletron } from "baseui";
 import { mockHotels } from "./data/hoteldata.ts";
-import Grid from "baseui/layout-grid/grid";
-import { BEHAVIOR, Cell } from "baseui/layout-grid";
-import { StyledAction } from "baseui/tag";
-import { Button } from "baseui/button";
-import { StarRating } from "baseui/rating";
+import { Button, Chip, Stack } from "@mui/material";
 import ReviewModal from "./ReviewModal.tsx";
 import React from "react";
 import RoomCard from "./RoomCard.tsx";
-import { StyledBody } from "baseui/card";
-import { ParagraphMedium } from "baseui/typography";
-import type { Hotel } from "./types";
-import type { Room } from "./types";
+import type { Hotel, Room, Review } from "./types";
+import { Box, Typography } from "@mui/material";
+import Rating from "@mui/material/Rating";
+import Grid from "@mui/material/Grid";
+import { DatePicker, LocalizationProvider } from "@mui/x-date-pickers";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import dayjs from "dayjs";
+import { useParams } from "react-router";
+import { useAppDispatch, useAppSelector } from "./ReduxHooks.ts";
+import { updateFilters } from "./slices/searchAccommodationSlice.ts";
 
 function HotelImage({ image }: { image: string }) {
-  const [css] = useStyletron();
-
   return (
-    <StyledAction
-      className={css({
-        width: "100%",
-      })}
-      onClick={() => alert("TODO open image modal")} //TODO open image modal
-    >
+    <Box sx={{ width: "100%", height: "100%" }}>
       <img
         src={image}
-        className={css({
-          objectFit: "contain",
-          aspectRatio: "1/1",
+        style={{
           width: "100%",
-        })}
+          height: "100%",
+          objectFit: "contain",
+        }}
         alt={"User generated image."}
       />
-    </StyledAction>
+    </Box>
   );
 }
 
 export default function HotelDetailsPage() {
-  const [css] = useStyletron();
+  const dispatch = useAppDispatch();
   const [isOpen, setIsOpen] = React.useState(false);
+  const reduxReviews = useAppSelector((state) => state.reviews.reviews);
+  const { filters } = useAppSelector((state) => state.search);
 
-  const parts = window.location.pathname.split("/");
-  const lastPart = parts.pop() || parts.pop();
-  if (!lastPart) {
-    return <Block>Invalid ID</Block>;
+  const { id } = useParams();
+  if (!id) {
+    return <Box>Invalid ID</Box>;
   }
-  let hotel = mockHotels.find((x) => x.id === lastPart);
+  let hotel = mockHotels.find((x) => x.id === id);
   if (!hotel) {
-    return <Block>No Item</Block>;
+    return <Box>No Item</Box>;
   }
   hotel = hotel as Hotel;
   const rooms = hotel.rooms;
@@ -60,144 +52,221 @@ export default function HotelDetailsPage() {
   });
   const averageRating = ratingSum / hotel.reviews.length;
 
+  const staticReviews = hotel.reviews || [];
+
+  const dynamicReviews = reduxReviews.filter(
+    (r: Review) => r.hotelId === hotel.id,
+  );
+
+  const hotelReviews = [...staticReviews, ...dynamicReviews];
+
+  const handleInputChange = (field: string, value: string) => {
+    dispatch(updateFilters({ [field]: value }));
+  };
+
   return (
-    <Block>
+    <Box>
       <ReviewModal
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
-        reviews={hotel.reviews}
+        reviews={hotelReviews}
       ></ReviewModal>
-      <Grid gridColumns={12} behavior={BEHAVIOR.fluid}>
-        <Cell span={4}>
-          <Block height={"350px"} overflow={"hidden"} marginBottom={"scale400"}>
-            <HeadingLevel>
-              <Heading styleLevel={4}>{hotel.name}</Heading>
-              <Heading styleLevel={5}>Reviews</Heading>
-            </HeadingLevel>
-            <StarRating numItems={5} size={22} value={averageRating} readOnly />
-            <Block marginTop={"4px"} marginLeft={"0"}>
+      <Grid container spacing={2} sx={{ marginBottom: "10px" }}>
+        <Grid size={12} sx={{ textAlign: "center" }}>
+          <Typography variant="h4" gutterBottom>
+            Accommodations Details
+          </Typography>
+        </Grid>
+      </Grid>
+      <Grid container spacing={2} sx={{ marginBottom: "10px" }}>
+        <Grid size={{ xs: 12, md: 4 }}>
+          <Box
+            sx={{
+              minHeight: "350px",
+              overflow: "hidden",
+              marginBottom: "scale400",
+            }}
+          >
+            <Typography variant="h3" gutterBottom>
+              {hotel.name}
+            </Typography>
+            <Typography variant="h4" sx={{ fontWeight: "600" }} gutterBottom>
+              Reviews
+            </Typography>
+            <Rating
+              size="large"
+              defaultValue={averageRating}
+              precision={0.5}
+              readOnly
+            />
+            <Box
+              sx={{ marginTop: "4px", marginLeft: "0", marginBottom: "15px" }}
+            >
               <Button
-                kind="primary"
+                variant="contained"
                 size="large"
                 onClick={() => setIsOpen(true)}
-                overrides={{}}
               >
                 View Reviews
               </Button>
-            </Block>
-            <HeadingLevel>
-              <Heading styleLevel={5}>Description</Heading>
-            </HeadingLevel>
-            <Block marginTop="scale400">
-              <StyledBody>
+            </Box>
+            <Typography variant="h4" sx={{ fontWeight: "600" }} gutterBottom>
+              Description
+            </Typography>
+            <Box sx={{ marginTop: "scale400" }}>
+              <Typography variant="body1">
                 {hotel.desc.length > 0 ? hotel.desc : "No description."}
-              </StyledBody>
-            </Block>
-          </Block>
-        </Cell>
-        <Cell span={8}>
-          <Grid gridColumns={12}>
-            <Cell span={6}>
-              <Block
-                height={"350px"}
-                width={"100%"}
-                alignItems={"center"}
-                display={"flex"}
+              </Typography>
+            </Box>
+          </Box>
+        </Grid>
+        <Grid size={{ xs: 12, md: 8 }}>
+          <Grid container spacing={2}>
+            <Grid size={{ xs: 12, md: 6 }}>
+              <Box
+                sx={{
+                  height: "350px",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  display: "flex",
+                }}
               >
                 <HotelImage image={hotel.image} />
-              </Block>
-            </Cell>
-            <Cell span={3}>
-              <Block
-                height={"calc(175px - 16px * 2)"}
-                paddingTop={"16px"}
-                paddingBottom={"16px"}
-                alignItems={"center"}
-                display={"flex"}
+              </Box>
+            </Grid>
+            <Grid size={{ xs: 6, md: 3 }}>
+              <Box
+                sx={{
+                  height: "calc(175px - 5px * 2)",
+                  paddingTop: "5px",
+                  paddingBottom: "5px",
+                  alignItems: "center",
+                  display: "flex",
+                }}
               >
                 <HotelImage image={hotel.image} />
-              </Block>
-              <Block
-                height={"calc(175px - 16px * 2)"}
-                paddingTop={"16px"}
-                paddingBottom={"16px"}
-                alignItems={"center"}
-                display={"flex"}
+              </Box>
+              <Box
+                sx={{
+                  height: "calc(175px - 5px * 2)",
+                  paddingTop: "5px",
+                  paddingBottom: "5px",
+                  alignItems: "center",
+                  display: "flex",
+                }}
               >
                 <HotelImage image={hotel.image} />
-              </Block>
-            </Cell>
-            <Cell span={3}>
-              <Block
-                height={"calc(175px - 16px * 2)"}
-                paddingTop={"16px"}
-                paddingBottom={"16px"}
-                alignItems={"center"}
-                display={"flex"}
+              </Box>
+            </Grid>
+            <Grid size={{ xs: 6, md: 3 }}>
+              <Box
+                sx={{
+                  height: "calc(175px - 5px * 2)",
+                  paddingTop: "5px",
+                  paddingBottom: "5px",
+                  alignItems: "center",
+                  display: "flex",
+                }}
               >
                 <HotelImage image={hotel.image} />
-              </Block>
-              <Block
-                height={"calc(175px - 16px * 2)"}
-                paddingTop={"16px"}
-                paddingBottom={"16px"}
-                alignItems={"center"}
-                display={"flex"}
+              </Box>
+              <Box
+                sx={{
+                  height: "calc(175px - 5px * 2)",
+                  paddingTop: "5px",
+                  paddingBottom: "5px",
+                  alignItems: "center",
+                  display: "flex",
+                }}
               >
                 <HotelImage image={hotel.image} />
-              </Block>
-            </Cell>
+              </Box>
+            </Grid>
           </Grid>
-        </Cell>
+        </Grid>
       </Grid>
-      <Grid gridColumns={12} behavior={BEHAVIOR.fluid}>
-        <Cell span={12}>
-          <Block>
-            <HeadingLevel>
-              <Heading styleLevel={5}>Accessibility Features</Heading>
-            </HeadingLevel>
-            <Block
-              display="flex"
-              flexDirection="row"
-              gridColumnGap="10px"
-              className={css({
+      <Grid container spacing={2}>
+        <Grid size={{ xs: 12, md: 8 }}>
+          <Box>
+            <Typography variant="h4" sx={{ fontWeight: "600" }} gutterBottom>
+              Accessibility Features
+            </Typography>
+            <Box
+              sx={{
+                display: "flex",
+                flexDirection: "row",
+                gridColumnGap: "10px",
                 flexWrap: "wrap",
-              })}
+              }}
             >
-              {hotel.accessibilityFeatures.map((key) => (
-                <Block
-                  display={"flex"}
-                  alignItems={"center"}
-                  justifyContent={"center"}
-                  padding={"scale400"}
-                  className={css({
-                    border: "2px solid #CCC",
-                    borderRadius: "4px",
-                  })}
-                >
-                  <ParagraphMedium margin={"0"}>{key[1]}</ParagraphMedium>
-                </Block>
+              {hotel.accessibilityFeatures.map((feature) => (
+                <Chip
+                  key={feature[0]}
+                  label={feature[1]}
+                  variant="outlined"
+                  sx={{ margin: "2px" }}
+                />
               ))}
-            </Block>
-          </Block>
-        </Cell>
+            </Box>
+          </Box>
+        </Grid>
+        <Grid size={{ xs: 12, md: 4 }}>
+          <Box>
+            <Typography variant="h4" sx={{ fontWeight: "600" }} gutterBottom>
+              Dates Selected
+            </Typography>
+            <Stack direction="row" spacing={2}>
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <DatePicker
+                  label="Check-in Date"
+                  value={filters.checkIn ? dayjs(filters.checkIn) : null}
+                  onChange={(date) =>
+                    handleInputChange("checkIn", date ? date.toISOString() : "")
+                  }
+                  slotProps={{ textField: { fullWidth: true } }}
+                />
+                <DatePicker
+                  label="Check-out Date"
+                  value={filters.checkOut ? dayjs(filters.checkOut) : null}
+                  onChange={(date) =>
+                    handleInputChange(
+                      "checkOut",
+                      date ? date.toISOString() : "",
+                    )
+                  }
+                  slotProps={{ textField: { fullWidth: true } }}
+                />
+              </LocalizationProvider>
+            </Stack>
+          </Box>
+        </Grid>
       </Grid>
-      <FlexGrid
-        flexGridColumnCount={3}
-        flexGridColumnGap="30px"
-        flexGridRowGap="30px"
-        className={css({
+      <Grid container spacing={2} sx={{ marginBottom: "10px" }}>
+        <Grid size={12}>
+          <Typography variant="h4" sx={{ fontWeight: "600" }} gutterBottom>
+            Rooms
+          </Typography>
+        </Grid>
+      </Grid>
+      <Grid
+        container
+        spacing={2}
+        sx={{
           padding: "16px 16px",
-        })}
+        }}
       >
         {rooms.map((room: Room) => {
           return (
-            <FlexGridItem height={"230px"}>
-              <RoomCard room={room} />
-            </FlexGridItem>
+            <Grid
+              key={room.id}
+              size={{ xs: 12, md: 4 }}
+              sx={{ minHeight: "230px" }}
+            >
+              <RoomCard room={room} hotel={hotel} />
+            </Grid>
           );
         })}
-      </FlexGrid>
-    </Block>
+      </Grid>
+    </Box>
   );
 }

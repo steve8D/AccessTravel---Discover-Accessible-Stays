@@ -39,7 +39,7 @@ Highlight any specific areas where you would like focused feedback from reviewer
 - [ ] Code builds successfully (`npm run build`)
 - [ ] Code conforms to project format (`npm run prettier`)
 - [ ] Code passes Linting (`npm run lint`)
-- [ ] Tests pass
+- [ ] Tests pass (`npm run test`)
 - [ ] Complies with WCAG guidelines (`WCAG level A`)
       https://www.w3.org/WAI/WCAG22/quickref/?currentsidebar=%23col_customize&levels=aa%2Caaa
 - [ ] PR description aligns with code changes

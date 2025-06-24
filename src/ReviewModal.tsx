@@ -1,4 +1,4 @@
-import { Modal, ModalHeader, ModalBody, ROLE } from "baseui/modal";
+import { Box, Modal, Typography, Button } from "@mui/material";
 import type { Review } from "./types";
 import ReviewCard from "./ReviewCard";
 
@@ -11,7 +11,7 @@ type ReviewModalProps = {
 
 /**
  * ReviewModal component displays a modal with a list of reviews.
- * @param {boolean} isOpen - Controls whether the modal is open or closed.
+ * @param {boolean} open - Controls whether the modal is open or closed.
  * @param {function} onClose - Function to call when the modal is closed.
  * @param {Review[]} reviews - Array of review objects to display in the modal.
  *
@@ -41,23 +41,59 @@ type ReviewModalProps = {
  */
 const ReviewModal = ({ isOpen, onClose, reviews }: ReviewModalProps) => {
   return (
-    <Modal
-      onClose={onClose}
-      closeable
-      isOpen={isOpen}
-      animate
-      autoFocus
-      size={"1080px"}
-      role={ROLE.dialog}
-    >
-      <ModalHeader>Reviews</ModalHeader>
+    <div>
+      <Modal
+        onClose={onClose}
+        open={isOpen}
+        aria-labelledby="user-reviews"
+        aria-describedby="user-reviews-for-the-current-accommodation"
+        data-testid="review-modal"
+      >
+        <Box
+          sx={{
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            width: {
+              xs: "90%",
+              sm: 500,
+              md: 800,
+            },
+            maxHeight: "90vh",
+            overflowY: "auto",
+            bgcolor: "background.paper",
+            boxShadow: 24,
+            p: {
+              xs: 2,
+              sm: 3,
+              md: 4,
+            },
+            borderRadius: 2,
+          }}
+        >
+          <Typography
+            id="user-reviews"
+            variant="h6"
+            component="h2"
+            gutterBottom
+          >
+            Reviews
+          </Typography>
 
-      <ModalBody>
-        {reviews.map((review, index) => (
-          <ReviewCard key={index} review={review} />
-        ))}
-      </ModalBody>
-    </Modal>
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+            {reviews.map((review) => (
+              <ReviewCard key={review.id} review={review} />
+            ))}
+          </Box>
+          <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+            <Button onClick={onClose} sx={{ mt: 2 }}>
+              Close
+            </Button>
+          </Box>
+        </Box>
+      </Modal>
+    </div>
   );
 };
 

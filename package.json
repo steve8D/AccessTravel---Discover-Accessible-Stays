@@ -6,15 +6,32 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "npx eslint src --max-warnings=0 && npx tsc --noEmit",
+    "lint": "npx eslint src --max-warnings=0 && tsc -p tsconfig.app.json --noEmit",
+    "lint:typecheck": "tsc -p tsconfig.app.json --noEmit",
     "prettier": "prettier --write ./src",
-    "prettier:staged": "prettier $(git diff --cached --name-only --diff-filter=ACMR | sed 's| |\\ |g') --write --ignore-unknown",
+    "prettier:staged": "cross-os prettier:cross-os",
+    "prettier:cross-os": {
+      "darwin": "prettier $(git diff --cached --name-only --diff-filter=ACMR | sed 's| |\\ |g') --write --ignore-unknown",
+      "linux": "prettier $(git diff --cached --name-only --diff-filter=ACMR | sed 's| |\\ |g') --write --ignore-unknown",
+      "win32": "for /f \"delims=\" %i in ('git diff --cached --name-only --diff-filter=ACMR') do prettier \"%i\" --write --ignore-unknown"
+    },
     "preview": "vite preview",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test": "vitest",
+    "test:headless": "vitest --browser.headless"
   },
   "dependencies": {
+    "@blockquote/rollup-plugin-externalize-source-dependencies": "^1.0.0",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.0",
+    "@mui/icons-material": "^7.1.1",
+    "@mui/material": "^7.1.1",
+    "@mui/x-date-pickers": "^8.5.2",
+    "@open-wc/testing": "^4.0.0",
     "@reduxjs/toolkit": "^2.8.2",
-    "baseui": "15.0.0",
+    "cross-os": "^1.5.0",
+    "dayjs": "^1.11.13",
+    "formik": "^2.4.6",
     "husky": "^9.1.7",
     "leaflet": "^1.9.4",
     "react": "^18.3.1",
@@ -22,18 +39,16 @@
     "react-leaflet": "^4.2.1",
     "react-redux": "^9.2.0",
     "react-router": "^7.6.1",
-    "styletron-engine-atomic": "^1.6.2",
-    "styletron-engine-monolithic": "^1.0.0",
-    "styletron-react": "^6.1.1"
+    "yup": "^1.6.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.25.0",
     "@types/leaflet": "^1.9.18",
     "@types/react": "^18.3.1",
     "@types/react-dom": "^18.3.1",
-    "@types/styletron-react": "^5.0.8",
-    "@types/styletron-standard": "^2.0.5",
-    "@vitejs/plugin-react": "^4.4.1",
+    "@vitejs/plugin-react": "^4.5.2",
+    "@vitest/browser": "^3.2.3",
+    "cross-os": "^1.5.0",
     "eslint": "^9.25.0",
     "eslint-config-prettier": "^10.1.5",
     "eslint-plugin-import": "^2.31.0",
@@ -41,10 +56,13 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.19",
     "globals": "^16.0.0",
+    "playwright": "^1.53.0",
     "prettier": "3.5.3",
     "typescript": "~5.8.3",
     "typescript-eslint": "^8.30.1",
     "vite": "^6.3.5",
-    "vite-plugin-svgr": "^4.3.0"
+    "vite-plugin-svgr": "^4.3.0",
+    "vitest": "^3.2.3",
+    "vitest-browser-react": "^0.2.0"
   }
 }

@@ -8,7 +8,6 @@ export const mockHotels: Hotel[] = [
     desc: "The moist conditions of temperate rainforests generally have an understory of mosses, ferns and some shrubs and berries. Temperate rainforests can be temperate coniferous forests or temperate broadleaf and mixed forests.",
     latitude: 49.2827,
     longitude: -123.1207,
-    pricePerNight: "$$",
     image: "/hotel1.jpeg",
     link: "/hotels/hotel1",
     rooms: [
@@ -41,6 +40,7 @@ export const mockHotels: Hotel[] = [
         image: "/room2.jpeg",
       },
     ],
+    startingPrice: "N/A",
     reviews: sampleReviews,
     accessibilityFeatures: [
       ["bathroom.rollInShower", "Roll-in Shower"],
@@ -56,10 +56,32 @@ export const mockHotels: Hotel[] = [
     desc: "nada",
     latitude: 49.25,
     longitude: -123.1,
-    pricePerNight: "$$",
     image: "/hotel2.jpeg",
     link: "/hotels/hotel2",
-    rooms: [],
+    rooms: [
+      {
+        id: "room0",
+        name: "Room 1",
+        desc: "Example description",
+        pricePerNight: 140,
+        image: "/room0.jpeg",
+      },
+      {
+        id: "room1",
+        name: "Room 2",
+        desc: "",
+        pricePerNight: 240,
+        image: "/room1.jpeg",
+      },
+      {
+        id: "room2",
+        name: "Room 3",
+        desc: "",
+        pricePerNight: 310,
+        image: "/room2.jpeg",
+      },
+    ],
+    startingPrice: "N/A",
     reviews: [],
     accessibilityFeatures: [
       ["room.doorWidthOver32In", 'Room Door Width > 32"'],
@@ -72,10 +94,25 @@ export const mockHotels: Hotel[] = [
     desc: "nada",
     latitude: 49.27,
     longitude: -123.11,
-    pricePerNight: "$$$",
     image: "/hotel3.jpeg",
     link: "/hotels/hotel3",
-    rooms: [],
+    rooms: [
+      {
+        id: "room1",
+        name: "Room 2",
+        desc: "",
+        pricePerNight: 240,
+        image: "/room1.jpeg",
+      },
+      {
+        id: "room2",
+        name: "Room 3",
+        desc: "",
+        pricePerNight: 310,
+        image: "/room2.jpeg",
+      },
+    ],
+    startingPrice: "N/A",
     reviews: [],
     accessibilityFeatures: [
       ["bathroom.rollInShower", "Roll-in Shower"],
@@ -84,3 +121,10 @@ export const mockHotels: Hotel[] = [
     ],
   },
 ];
+
+mockHotels.forEach((hotel) => {
+  if (hotel.rooms.length > 0) {
+    const minPrice = Math.min(...hotel.rooms.map((r) => r.pricePerNight));
+    hotel.startingPrice = `$${minPrice}`;
+  }
+});

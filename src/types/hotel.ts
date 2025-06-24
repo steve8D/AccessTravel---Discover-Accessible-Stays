@@ -7,7 +7,7 @@ export interface Hotel {
   desc: string;
   latitude: number;
   longitude: number;
-  pricePerNight: string;
+  startingPrice: string;
   image: string;
   link: string;
   rooms: Room[];

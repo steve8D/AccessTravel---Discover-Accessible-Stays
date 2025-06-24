@@ -15,26 +15,49 @@ export type CheckoutState = {
   loading: boolean;
 };
 
-type CheckoutActionPayload = {
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  cardholderName: string;
-  cardNumber: number;
-  expiryDate: number;
-  cvv: number;
-  country: string;
-  postalCode: string;
-  specialRequests: string;
+export type CheckoutActionPayload = {
+  hotelId: string;
+  hotelName: string;
+  roomId: string;
+  roomName: string;
+  checkInDate: string; // YYYY-MM-DD format
+  checkOutDate: string; // YYYY-MM-DD format
+  totalPrice: number;
+  guests: number;
+  rooms: number;
+  accessibilityNeeds: string[];
+};
+
+const initialCheckoutData: CheckoutActionPayload = {
+  hotelId: "",
+  hotelName: "",
+  roomId: "",
+  roomName: "",
+  checkInDate: "",
+  checkOutDate: "",
+  totalPrice: 0,
+  guests: 1,
+  rooms: 1,
+  accessibilityNeeds: [],
 };
 
 export const checkoutSlice = createSlice({
   name: "checkout",
   initialState: {
+    checkoutData: initialCheckoutData,
     loading: false,
   },
-  reducers: {},
+  reducers: {
+    setCheckoutData: (state, action) => {
+      state.checkoutData = {
+        ...state.checkoutData,
+        ...action.payload,
+      };
+    },
+    resetCheckoutData: (state) => {
+      state.checkoutData = initialCheckoutData;
+    },
+  },
   extraReducers: (builder) => {
     builder
       .addCase(createBooking.fulfilled, (state) => {
@@ -45,5 +68,7 @@ export const checkoutSlice = createSlice({
       });
   },
 });
+
+export const { setCheckoutData, resetCheckoutData } = checkoutSlice.actions;
 
 export default checkoutSlice.reducer;

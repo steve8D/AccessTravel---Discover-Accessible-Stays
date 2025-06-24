@@ -1,58 +1,64 @@
-import { HeadingLevel, Heading } from "baseui/heading";
-import { useStyletron } from "baseui";
-import { Block } from "baseui/block";
-import Search from "./components/Search";
+import { Box, Typography, Container } from "@mui/material";
+import Search from "./components/Search.tsx";
 
 function HomePage() {
-  const [css] = useStyletron();
   return (
-    <HeadingLevel>
-      <div
-        className={css({
-          backgroundImage: "url('public/home-page-cover.jpg')",
+    <>
+      <Box
+        sx={{
+          backgroundImage: "url('home-page-cover.jpg')",
           backgroundSize: "cover",
           backgroundPosition: "center",
           height: "200px",
-          display: "flex",
+          display: { xs: "none", sm: "none", md: "flex" },
           alignItems: "center",
           justifyContent: "center",
           borderRadius: "8px",
           margin: "0 auto",
-          maxWidth: "1280px",
-          "@media (max-width: 1100px)": {
-            backgroundImage: "none",
-          },
-        })}
+          position: "relative",
+        }}
       >
-        <Block
-          display="flex"
-          flexDirection="column"
-          alignItems="flex-start"
-          marginBottom="70px"
-          width="95%"
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "flex-start",
+            marginBottom: "70px",
+            width: "95%",
+          }}
         >
-          <Heading
-            styleLevel={3}
-            className={css({
+          <Typography
+            variant="h3"
+            component="h1"
+            sx={{
               marginBottom: "8px",
               width: "96%",
-            })}
+              color: "black", // White text on background image
+            }}
           >
             Making travel accessible
-          </Heading>
-          <Heading
-            styleLevel={6}
-            className={css({
-              marginTop: "0",
+          </Typography>
+          <Typography
+            variant="h5"
+            component="h2"
+            sx={{
+              marginTop: 0,
               maxWidth: "700px",
-            })}
+              color: "black",
+            }}
           >
             Find accommodations with the accessibility features you need.
-          </Heading>
-        </Block>
-      </div>
-      <Search></Search>
-    </HeadingLevel>
+          </Typography>
+        </Box>
+      </Box>
+
+      <Container maxWidth="xl" sx={{ mt: 4 }}>
+        <Typography variant="h5" component="h2" gutterBottom>
+          Search Accommodations
+        </Typography>
+        <Search />
+      </Container>
+    </>
   );
 }
 

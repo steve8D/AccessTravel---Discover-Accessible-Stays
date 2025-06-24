@@ -1,15 +1,23 @@
 import { useSelector } from "react-redux";
-import { Card, StyledBody, StyledAction } from "baseui/card";
-import { Button } from "baseui/button";
-import { Block } from "baseui/block";
+import {
+  Box,
+  Card,
+  CardContent,
+  CardActions,
+  Typography,
+  Button,
+  Chip,
+  Paper,
+} from "@mui/material";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
-import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { HeadingLevel } from "baseui/heading";
-import { mockHotels } from "./data/hoteldata.ts";
-import type { Hotel } from "./types";
+import "leaflet/dist/leaflet.css";
+import type { Hotel, SearchState } from "./types";
+import { mockHotels } from "./data/hoteldata";
+import type { AccessibilityFeatures } from "./types/accessibilityFeatures";
+import Grid from "@mui/material/Grid";
 import Search from "./components/Search";
-import type { AccessibilityFeatures } from "./types/accessibilityFeatures.ts";
+import { useNavigate } from "react-router";
 
 const customMarker = new L.Icon({
   iconUrl: "/map_marker.svg",
@@ -19,145 +27,179 @@ const customMarker = new L.Icon({
 });
 
 const SearchResultsPage = () => {
-  const { filters } = useSelector((state) => state.search);
+  type RootState = {
+    search: SearchState;
+  };
+
+  const navigate = useNavigate();
+  const { filters } = useSelector((state: RootState) => state.search);
   const selectedFeatures = filters.accessibilityFeatures;
 
   const matchesAllSelected = (hotel: Hotel) => {
-    const hotelKeys = hotel.accessibilityFeatures.map(([key]) => key);
+    const hotelFeatureKeys = new Set(
+      hotel.accessibilityFeatures.map(([key]) => key),
+    );
+
     return selectedFeatures.every((featureObj: AccessibilityFeatures) => {
-      return Object.entries(featureObj).every(([category, features]) =>
-        Object.entries(
-          features as AccessibilityFeatures[keyof AccessibilityFeatures],
-        )
-          .filter(([, value]) => value) // Only check features marked true
-          .every(([feature]) => hotelKeys.includes(`${category}.${feature}`)),
-      );
+      if (featureObj.bathroom) {
+        for (const [key, val] of Object.entries(featureObj.bathroom) as [
+          string,
+          boolean,
+        ][]) {
+          if (val && !hotelFeatureKeys.has(`bathroom.${key}`)) return false;
+        }
+      }
+
+      if (featureObj.room) {
+        for (const [key, val] of Object.entries(featureObj.room) as [
+          string,
+          boolean,
+        ][]) {
+          if (val && !hotelFeatureKeys.has(`room.${key}`)) return false;
+        }
+      }
+
+      if (featureObj.hotel) {
+        for (const [key, val] of Object.entries(featureObj.hotel) as [
+          string,
+          boolean,
+        ][]) {
+          if (val && !hotelFeatureKeys.has(`hotel.${key}`)) return false;
+        }
+      }
+
+      return true;
     });
   };
 
   const filteredHotels = mockHotels.filter(matchesAllSelected);
-
   const mapCenter: [number, number] = [49.28, -123.12];
   const zoomLevel = 12;
 
-  return (
-    <Block style={{ overflow: "visible" }}>
-      <HeadingLevel>
-        <Search />
-      </HeadingLevel>
+  const handleClick = (hotelId: string) => {
+    navigate(`/hotels/${hotelId}`);
+  };
 
-      <Block display="flex" flexWrap="wrap" padding="scale600" gap="16px">
-        <Block
-          flex="1 1 300px"
-          maxWidth="400px"
-          display="flex"
-          flexDirection="column"
-          gap="16px"
-        >
+  return (
+    <>
+      <Box
+        sx={{
+          maxHeight: 300,
+          overflow: "auto",
+          mx: "auto",
+          mt: 2,
+          mb: 0,
+          px: 2,
+          "& *": {
+            fontSize: "0.875rem",
+          },
+        }}
+      >
+        <Paper elevation={1} sx={{ p: 2 }}>
+          <Search />
+        </Paper>
+      </Box>
+
+      <Grid
+        container
+        columns={{ xs: 12, md: 12 }}
+        spacing={3}
+        sx={{ maxWidth: "1280px", mx: "auto", mt: 4, overflow: "visible" }}
+      >
+        <Grid size={{ xs: 12, md: 4.5 }}>
           {filteredHotels.length === 0 ? (
-            <Block
-              marginTop="scale800"
-              color="#888"
-              font="font400"
-              textAlign="center"
-            >
+            <Typography color="text.secondary" align="center" mt={4}>
               No hotels match your filters☹️
-            </Block>
+            </Typography>
           ) : (
-            filteredHotels.map((hotel: Hotel) => (
-              <Card
-                key={hotel.id}
-                overrides={{ Root: { style: { width: "100%" } } }}
-              >
-                <StyledBody>
+            filteredHotels.map((hotel) => (
+              <Card key={hotel.id} sx={{ mb: 2 }}>
+                <CardContent>
                   <img
                     src={hotel.image}
                     alt={hotel.name}
-                    style={{ width: "100%", borderRadius: "4px" }}
+                    style={{ width: "100%", borderRadius: 4, marginBottom: 8 }}
                   />
-                  <h3>{hotel.name}</h3>
-                  <p>
-                    <strong>{hotel.pricePerNight}</strong>
-                  </p>
-                  <Block
-                    display="flex"
-                    flexWrap="wrap"
-                    gap="8px"
-                    marginTop="8px"
-                  >
-                    {hotel.accessibilityFeatures.map(
-                      ([key, label]) =>
-                        selectedFeatures.some((f) => {
-                          const [cat, feat] = key.split(".");
-                          return f[cat]?.[feat];
-                        }) && (
-                          <Button
-                            key={key}
-                            size="mini"
-                            kind="secondary"
-                            shape="pill"
-                            overrides={{
-                              BaseButton: {
-                                style: {
-                                  backgroundColor: "#3677ea59",
-                                  color: "#00008b",
-                                  cursor: "default",
-                                  pointerEvents: "none",
-                                },
-                              },
-                            }}
-                          >
-                            {label}
-                          </Button>
-                        ),
+                  <Typography variant="h6">{hotel.name}</Typography>
+                  <Typography fontWeight="bold">
+                    Starting at: {hotel.startingPrice}
+                  </Typography>
+                  <Box mt={1} display="flex" flexWrap="wrap" gap={1}>
+                    {hotel.accessibilityFeatures.map(([key, label]) =>
+                      selectedFeatures.some((f) => {
+                        const [cat, feat] = key.split(".");
+                        return f[cat as keyof AccessibilityFeatures]?.[feat];
+                      }) ? (
+                        <Chip
+                          key={key}
+                          label={label}
+                          sx={{
+                            backgroundColor: "#3677ea59",
+                            color: "#00008b",
+                            pointerEvents: "none",
+                          }}
+                          size="small"
+                        />
+                      ) : null,
                     )}
-                  </Block>
-                </StyledBody>
-                <StyledAction>
+                  </Box>
+                </CardContent>
+                <CardActions>
                   <Button
-                    kind="primary"
-                    size="compact"
-                    onClick={() => window.open(hotel.link, "_blank")}
+                    variant="contained"
+                    size="small"
+                    onClick={() => handleClick(hotel.id)}
                   >
                     View Details
                   </Button>
-                </StyledAction>
+                </CardActions>
               </Card>
             ))
           )}
-        </Block>
-
-        <Block flex="2 1 400px" height="600px">
-          <MapContainer
-            center={mapCenter}
-            zoom={zoomLevel}
-            style={{ width: "100%", height: "100%" }}
+        </Grid>
+        <Grid size={{ xs: 12, md: 7 }}>
+          <Box
+            sx={{
+              height: "600px",
+              position: "sticky",
+              top: 0,
+              zIndex: 1,
+            }}
           >
-            <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            />
-            {filteredHotels.map((hotel) => (
-              <Marker
-                key={hotel.id}
-                position={[hotel.latitude, hotel.longitude]}
-                icon={customMarker}
-              >
-                <Popup>
-                  <div>
+            <MapContainer
+              center={mapCenter}
+              zoom={zoomLevel}
+              style={{ height: "100%", width: "100%", minHeight: "600px" }}
+              scrollWheelZoom={true}
+            >
+              <TileLayer
+                attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              />
+              {filteredHotels.map((hotel) => (
+                <Marker
+                  key={hotel.id}
+                  position={[hotel.latitude, hotel.longitude]}
+                  icon={customMarker}
+                >
+                  <Popup>
                     <strong>{hotel.name}</strong>
                     <br />
-                    <a href={hotel.link} target="_blank" rel="noreferrer">
+                    <Button
+                      variant="contained"
+                      size="small"
+                      onClick={() => handleClick(hotel.id)}
+                    >
                       View Details
-                    </a>
-                  </div>
-                </Popup>
-              </Marker>
-            ))}
-          </MapContainer>
-        </Block>
-      </Block>
-    </Block>
+                    </Button>
+                  </Popup>
+                </Marker>
+              ))}
+            </MapContainer>
+          </Box>
+        </Grid>
+      </Grid>
+    </>
   );
 };
 

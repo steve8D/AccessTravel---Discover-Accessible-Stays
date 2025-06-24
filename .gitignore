@@ -24,3 +24,7 @@ dist-ssr
 *.sw?
 
 Zone.Identifier
+
+# Nix things
+/.direnv/
+/.devenv/

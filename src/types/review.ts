@@ -1,4 +1,6 @@
 export type Review = {
+  id: string;
+  hotelId: string;
   firstName: string;
   lastInitial: string;
   createdAt: string;

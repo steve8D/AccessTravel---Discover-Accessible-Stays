@@ -1,12 +1,13 @@
 import { Routes, Route, Outlet } from "react-router";
 import { useState } from "react";
-import { Button } from "baseui/button";
+import { Button } from "@mui/material";
 import Nav from "./Nav";
 import AuthNav from "./AuthNav";
 import HomePage from "./HomePage";
 import SearchResultsPage from "./SearchResultsPage";
 import CheckoutForm from "./Checkout";
 import HotelDetailsPage from "./HotelDetailsPage.tsx";
+import Reservations from "./components/Reservations.tsx";
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -22,9 +23,10 @@ function App() {
       </main>
       {/* Auth Toggle UI --- To be removed later in dev */}
       <Button
-        size="mini"
+        variant="contained"
+        size="small"
         onClick={toggleLogin}
-        style={{
+        sx={{
           position: "fixed",
           bottom: "20px",
           right: "20px",
@@ -44,7 +46,8 @@ export default function AppRouter() {
         <Route index element={<HomePage />} />
         <Route path="/checkout" element={<CheckoutForm />} />,
         <Route path="search" element={<SearchResultsPage />} />
-        <Route path="hotels/*" element={<HotelDetailsPage />} />
+        <Route path="/account/trips" element={<Reservations />} />
+        <Route path="hotels/:id" element={<HotelDetailsPage />} />
       </Route>
     </Routes>
   );

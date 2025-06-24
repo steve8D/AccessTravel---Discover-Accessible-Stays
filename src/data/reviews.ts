@@ -2,6 +2,8 @@ import type { Review } from "../types";
 
 export const sampleReviews: Review[] = [
   {
+    id: "1",
+    hotelId: "hotel1",
     firstName: "Ada",
     lastInitial: "L",
     createdAt: "2025-06-03T11:27:28-0700",
@@ -12,6 +14,8 @@ export const sampleReviews: Review[] = [
     thumbnailAlt: "A hotel bed and chair",
   },
   {
+    id: "2",
+    hotelId: "hotel1",
     firstName: "John",
     lastInitial: "M",
     createdAt: "2025-05-02T11:27:28-0700",

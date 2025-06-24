@@ -1,22 +1,28 @@
-import { Card, StyledBody } from "baseui/card";
-import { useStyletron } from "baseui";
-import { Grid, Cell } from "baseui/layout-grid";
-import { Block } from "baseui/block";
-import { StarRating } from "baseui/rating";
-import type { Review } from "./types";
-import User from "./user.svg";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import Typography from "@mui/material/Typography";
+import Grid from "@mui/material/Grid";
+import Box from "@mui/material/Box";
+import Rating from "@mui/material/Rating";
+import { useTheme } from "@mui/material/styles";
+import AccountCircleIcon from "@mui/icons-material/AccountCircle";
+
+export interface Review {
+  firstName: string;
+  lastInitial: string;
+  createdAt: string;
+  rating: number;
+  reviewText: string;
+  thumbnailSrc: string;
+  thumbnailAlt: string;
+}
 
 type ReviewCardProps = {
   review: Review;
 };
 
-/**
- * ReviewCard component displays a single review with user details, rating, photo, and review text.
- * @param {Review} review - The review object containing user details, rating, photo, and review text.
- */
-
 const ReviewCard = ({ review }: ReviewCardProps) => {
-  const [css, theme] = useStyletron();
+  const theme = useTheme();
   const {
     firstName,
     lastInitial,
@@ -26,6 +32,7 @@ const ReviewCard = ({ review }: ReviewCardProps) => {
     thumbnailSrc,
     thumbnailAlt,
   } = review;
+
   const name = `${firstName} ${lastInitial}`;
   const formattedDate = new Date(createdAt).toLocaleDateString("en-US", {
     year: "numeric",
@@ -34,44 +41,67 @@ const ReviewCard = ({ review }: ReviewCardProps) => {
   });
 
   return (
-    <Block marginBottom={theme.sizing.scale600}>
+    <Box mb={3}>
       <Card>
-        <Grid>
-          <Cell span={[4, 2, 2]}>
-            <Block
-              display="flex"
-              flexDirection="column"
-              alignItems="center"
-              height="100%"
-            >
-              <div style={{ width: "64px", height: "64px" }}>
-                <User />
-              </div>
-              <StyledBody>{name}</StyledBody>
-              <StyledBody>{formattedDate}</StyledBody>
-            </Block>
-          </Cell>
-          <Cell span={[4, 3, 3]}>
-            <Block
-              as="img"
-              width="100%"
-              height="auto"
-              src={thumbnailSrc}
-              alt={thumbnailAlt}
-              className={css({
-                borderRadius: theme.borders.radius200,
-              })}
-            />
-          </Cell>
-          <Cell span={[4, 4, 7]}>
-            <StarRating numItems={5} value={rating} readOnly />
-            <Block as="p" marginTop="scale400">
-              {reviewText}
-            </Block>
-          </Cell>
-        </Grid>
+        <CardContent>
+          <Grid container spacing={2}>
+            <Grid size={{ xs: 12, sm: 3, md: 2 }}>
+              <Box
+                display="flex"
+                flexDirection="column"
+                alignItems="center"
+                height="100%"
+                textAlign="center"
+              >
+                <Box sx={{ width: 64, height: 64, mb: 1 }}>
+                  {/* Placeholder for user icon */}
+                  <AccountCircleIcon
+                    sx={{
+                      width: "100%",
+                      height: "100%",
+                      color: theme.palette.primary.main,
+                    }}
+                  />
+                </Box>
+                <Typography variant="body1" fontWeight="medium">
+                  {name}
+                </Typography>
+                <Typography variant="caption" color="text.secondary">
+                  {formattedDate}
+                </Typography>
+              </Box>
+            </Grid>
+            {/* Thumbnail Image Column */}
+            <Grid size={{ xs: 12, sm: 4, md: 3 }}>
+              <Box
+                component="img"
+                sx={{
+                  width: "100%",
+                  height: "auto",
+                  maxHeight: { xs: 200, sm: 150 },
+                  objectFit: "cover",
+                  borderRadius: theme.shape.borderRadius,
+                }}
+                src={thumbnailSrc}
+                alt={thumbnailAlt}
+              />
+            </Grid>
+            {/* Rating and Review Text Column */}
+            <Grid size={{ xs: 12, sm: 5, md: 7 }}>
+              <Rating
+                name="read-only-rating"
+                value={rating}
+                precision={0.5}
+                readOnly
+              />
+              <Typography variant="body2" sx={{ mt: theme.spacing(1) }}>
+                {reviewText}
+              </Typography>
+            </Grid>
+          </Grid>
+        </CardContent>
       </Card>
-    </Block>
+    </Box>
   );
 };
 

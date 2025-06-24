@@ -1,5 +1,9 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import { type SearchFilters, type SearchState } from "../types";
+import {
+  type AccessibilityFeatures,
+  type SearchFilters,
+  type SearchState,
+} from "../types";
 
 const initialState: SearchState = {
   filters: {
@@ -8,7 +12,7 @@ const initialState: SearchState = {
     checkOut: "",
     guests: 1,
     rooms: 1,
-    accessibilityFeatures: [],
+    accessibilityFeatures: [] as AccessibilityFeatures[],
   },
   isLoading: false,
   error: null,
