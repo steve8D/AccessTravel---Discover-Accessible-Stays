@@ -17,6 +17,11 @@ James Donham, Danny Ngo, Vedika Seth, Ariel Raudsepp
 3. Open the app in your browser:
    http://localhost:3000
 
+## Docker Compose
+
+1. To just run mongodb service
+   `docker compose up -d mongodb`
+
 ## Setting Up Vitest/Playwright
 
 1. [Playwright](playwright.dev) needs Chromium to run tests, so run `npx playwright install` to install it.
@@ -29,13 +34,3 @@ James Donham, Danny Ngo, Vedika Seth, Ariel Raudsepp
 ## 🐶 Husky: Git Hooks Made Easy
 
 This project utilizes [Husky](https://typicode.github.io/husky/) to manage Git hooks. Git hooks are scripts that Git executes before or after events like `commit`, `push`, and `receive`. Husky makes it easy to set up and manage these hooks, ensuring consistent code quality and development practices across all contributors. Husky allows us to run scripts (like linters, formatters, or test runners) automatically before a commit is finalized or before code is pushed to the remote repository.
-
-## Milestone 1
-
-- Navigation Bar (Authenticated/Unauthenticated)
-- Home Page with Search Component
-- Hotel Results page that changes based on users’ accessibility filters
-  - Map integration
-- Hotel Details Page with User Reviews
-  - Reviews modal with ratings, photo
-- Checkout Page
