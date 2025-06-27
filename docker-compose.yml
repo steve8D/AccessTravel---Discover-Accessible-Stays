@@ -21,7 +21,7 @@ services:
 
   # Frontend Client Service (React)
   client:
-    build: .
+    build: ./front-end
     ports:
       - "3000:3000"
     depends_on:
