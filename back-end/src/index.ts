@@ -1,7 +1,7 @@
 import express from "express";
 import bodyParser from "body-parser";
 import cors from "cors";
-import { connectToDatabase } from "./utils/database";
+import { connectToDatabase } from "./utils/database.ts";
 
 const app = express();
 const PORT = 4000;
@@ -14,7 +14,7 @@ app.use(
   }),
 );
 
-app.get("/", (req, res) => {
+app.get("/", (_req, res) => {
   res.send("Hello, Express!");
 });
 

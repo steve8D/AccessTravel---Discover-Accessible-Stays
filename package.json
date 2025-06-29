@@ -1,6 +1,7 @@
 {
   "name": "accesstravel-monorepo",
   "version": "1.0.0",
+  "type": "module",
   "private": true,
   "description": "AccessTravel: Accessible Accommodation Platform",
   "scripts": {
