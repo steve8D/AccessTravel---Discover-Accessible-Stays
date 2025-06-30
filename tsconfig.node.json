@@ -19,7 +19,11 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
-    "allowSyntheticDefaultImports": true
+    "allowSyntheticDefaultImports": true,
+
+    /* TypeScript features */
+    "resolveJsonModule": true,
+    "esModuleInterop": true
   },
   "include": ["back-end/src"]
 }

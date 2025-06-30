@@ -21,6 +21,9 @@ James Donham, Danny Ngo, Vedika Seth, Ariel Raudsepp
 
 1. To just run mongodb service
    `docker compose up -d mongodb`
+2. then run the seed script from the root directory
+   `./scripts/seed_db.sh` on Linux/Unix machine or `./scripts/seed_db.ps1` on Windows machine
+3. Download **MongoDB Compass** to see the hotel data populated by the script, set connection URI to `localhost:27017`
 
 ## Setting Up Vitest/Playwright
 

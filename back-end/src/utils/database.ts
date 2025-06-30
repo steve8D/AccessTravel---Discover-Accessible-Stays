@@ -1,83 +1,59 @@
-import { MongoClient, Db } from "mongodb";
+import mongoose from "mongoose";
 
-const MONGODB_URI: string | undefined = process.env.DATABASE_URL;
+const MONGODB_URL = process.env.MONGODB_URL;
 
-let cachedClient: MongoClient | null = null;
-let cachedDb: Db | null = null;
-
-/**
- * Connects to the MongoDB database and returns a Db instance.
- * It uses a cached connection if one is already available.
- * @returns {Promise<Db>} A promise that resolves to the database instance.
- */
-export async function connectToDatabase(): Promise<Db> {
-  if (cachedDb) {
-    console.log("Already connected to MongoDB. Reusing existing connection.");
-    return cachedDb;
-  }
-
-  if (!MONGODB_URI) {
-    throw new Error(
-      "Please define the DATABASE_URL environment variable inside .env.local",
-    );
-  }
-
-  try {
-    if (!cachedClient) {
-      cachedClient = new MongoClient(MONGODB_URI);
-      await cachedClient.connect();
-      console.log("MongoDB connected successfully!");
-    }
-
-    cachedDb = cachedClient.db();
-
-    return cachedDb;
-  } catch (error) {
-    console.error("Failed to connect to MongoDB:", error);
-    throw error;
-  }
-}
-
-/**
- * Closes the MongoDB connection.
- * This is useful for cleanup during application shutdown.
- */
-export async function closeDatabaseConnection(): Promise<void> {
-  if (cachedClient) {
-    await cachedClient.close();
-    cachedClient = null;
-    cachedDb = null;
-    console.log("MongoDB connection closed.");
-  } else {
-    console.log("No MongoDB connection to close.");
-  }
-}
-
-/**
- * Connects to the database and drops it entirely.
- * WARNING: This is a destructive and irreversible operation.
- * All collections, documents, and indexes will be permanently deleted.
- */
-export async function dropDatabase() {
-  try {
-    const db: Db = await connectToDatabase();
-    const dbName = db.databaseName;
-
-    console.warn(
-      `[WARNING] Attempting to drop the entire database: "${dbName}"...`,
-    );
-
-    const result = await db.dropDatabase();
-
-    if (result) {
-      console.log(`Successfully dropped database: "${dbName}".`);
-    } else {
-      console.log(
-        `Database "${dbName}" might not have existed or could not be dropped.`,
+// This function returns a promise that resolves only when the connection is open
+export const connectToDatabase = (): Promise<void> => {
+  return new Promise((resolve, reject) => {
+    if (!MONGODB_URL) {
+      return reject(
+        new Error("Please define the MONGODB_URL environment variable"),
       );
     }
-  } catch (error) {
-    console.error(`Failed to drop the database:`, error);
-    throw error;
+
+    if (
+      mongoose.connection.readyState === 1 ||
+      mongoose.connection.readyState === 2
+    ) {
+      console.log("Already connected or connecting to MongoDB.");
+      return resolve();
+    }
+
+    mongoose.connection.on("connected", () => {
+      console.log("✔ Mongoose is successfully connected.");
+      resolve();
+    });
+
+    mongoose.connection.on("error", (err) => {
+      console.error("✖ Mongoose connection error:", err);
+      reject(err);
+    });
+
+    mongoose.connection.on("disconnected", () => {
+      console.log("Mongoose disconnected.");
+    });
+
+    console.log("Attempting to connect to MongoDB...");
+    mongoose.connect(MONGODB_URL).catch((err) => {
+      console.error("Mongoose.connect() failed", err);
+      reject(err);
+    });
+  });
+};
+
+export const closeDatabaseConnection = async () => {
+  // Ensure we are connected before trying to close
+  if (mongoose.connection.readyState === 1) {
+    await mongoose.connection.close();
   }
-}
+};
+
+export const dropDatabase = async () => {
+  if (mongoose.connection.readyState !== 1) {
+    console.warn("Cannot drop database: not connected to MongoDB.");
+    return;
+  }
+  console.log("Dropping database...");
+  await mongoose.connection.db!.dropDatabase();
+  console.log("Database dropped successfully.");
+};

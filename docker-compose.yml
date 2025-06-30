@@ -14,7 +14,7 @@ services:
     environment:
       # Pass the database connection string as an environment variable
       # 'mongodb' is the service name, which Docker resolves to the container's IP
-      - DATABASE_URL=mongodb://mongodb:27017/mongodb
+      - MONGODB_URL=mongodb://mongodb:27017/mongodb
     depends_on:
       - mongodb # This service will not start until the 'mongodb' service is running
     restart: always
