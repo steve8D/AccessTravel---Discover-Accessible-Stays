@@ -1,33 +1,10 @@
-import type { AccessibilityFeatures } from "../types";
-
-export const sampleAccessibilityFeaturesData: AccessibilityFeatures = {
-  bathroom: {
-    rollInShower: false,
-    turningSpaceOver60In: false,
-    toiletGrabBars: false,
-    showerSeat: false,
-    doorWidthOver32In: false,
-  },
-  room: {
-    bedHeightOver25In: false,
-    bedHeightUnder25In: false,
-    freeSpaceUnderBed: false,
-    doorWidthOver32In: false,
-    smoothFlooring: false,
-  },
-  hotel: {
-    poolLift: false,
-    stepFreeEntrance: false,
-  },
-};
-
 // Array of key-value pairs for top filters
 // Format: ["category.featureName", "Display Label"]
 export const topAccessibilityFilters: [string, string][] = [
   ["bathroom.rollInShower", "Roll-in Shower"],
   ["bathroom.toiletGrabBars", "Toilet Grab Bars"],
-  ["bathroom.doorWidthOver32In", 'Bathroom Door Width > 32"'],
-  ["room.doorWidthOver32In", 'Room Door Width > 32"'],
+  ["bathroom.doorWidthOver32In", "Bathroom Door Width Over 32 Inches"],
+  ["room.hotelDoorWidthOver32In", "Hotel Room Door Width Over 32 Inches"],
   ["room.freeSpaceUnderBed", "Free Space Under Bed"],
 ];
 
@@ -35,9 +12,9 @@ export const topAccessibilityFilters: [string, string][] = [
 export const additionalAccessibilityFilters: [string, string][] = [
   ["room.smoothFlooring", "Smooth Flooring"],
   ["hotel.stepFreeEntrance", "Step-free Entrance"],
-  ["bathroom.turningSpaceOver60In", 'Turning Space Over 60"'],
+  ["bathroom.turningSpaceOver60In", "Turning Space Over 60 Inches"],
   ["bathroom.showerSeat", "Shower Seat"],
-  ["room.bedHeightOver25In", 'Bed Height Over 25"'],
-  ["room.bedHeightUnder25In", 'Bed Height Under 25"'],
+  ["room.bedHeightOver25In", "Bed Height Over 25 Inches"],
+  ["room.bedHeightUnder25In", "Bed Height Under 25 Inches"],
   ["hotel.poolLift", "Pool Lift"],
 ];

@@ -1,5 +1,6 @@
-import { Box, Typography, Container } from "@mui/material";
+import { Box, Typography, Container, Paper } from "@mui/material";
 import Search from "./components/Search.tsx";
+import SearchFilterUncollapsed from "./components/SearchFilterUncollapsed.tsx";
 
 function HomePage() {
   return (
@@ -56,7 +57,10 @@ function HomePage() {
         <Typography variant="h5" component="h2" gutterBottom>
           Search Accommodations
         </Typography>
-        <Search />
+        <Paper sx={{ paddingLeft: 3, paddingBottom: 3 }}>
+          <Search />
+          <SearchFilterUncollapsed />
+        </Paper>
       </Container>
     </>
   );

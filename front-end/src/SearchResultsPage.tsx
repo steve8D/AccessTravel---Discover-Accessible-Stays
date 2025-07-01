@@ -7,7 +7,6 @@ import {
   Typography,
   Button,
   Chip,
-  Paper,
 } from "@mui/material";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import L from "leaflet";
@@ -82,30 +81,13 @@ const SearchResultsPage = () => {
 
   return (
     <>
-      <Box
-        sx={{
-          maxHeight: 300,
-          overflow: "auto",
-          mx: "auto",
-          mt: 2,
-          mb: 0,
-          px: 2,
-          "& *": {
-            fontSize: "0.875rem",
-          },
-        }}
-      >
-        <Paper elevation={1} sx={{ p: 2 }}>
-          <Search />
-        </Paper>
-      </Box>
-
       <Grid
         container
         columns={{ xs: 12, md: 12 }}
         spacing={3}
-        sx={{ maxWidth: "1280px", mx: "auto", mt: 4, overflow: "visible" }}
+        sx={{ maxWidth: "1280px", mx: "auto", mt: 2, overflow: "visible" }}
       >
+        <Search />
         <Grid size={{ xs: 12, md: 4.5 }}>
           {filteredHotels.length === 0 ? (
             <Typography color="text.secondary" align="center" mt={4}>

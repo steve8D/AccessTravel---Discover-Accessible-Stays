@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b ../tsconfig.app.json && vite build",
     "lint": "npx eslint src --max-warnings=0 && tsc -p ../tsconfig.app.json --noEmit",
     "lint:typecheck": "tsc -p ../tsconfig.app.json --noEmit",
     "prettier": "prettier --write ./src",

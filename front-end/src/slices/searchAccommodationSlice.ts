@@ -4,11 +4,12 @@ import {
   type SearchFilters,
   type SearchState,
 } from "../types";
+import dayjs from "dayjs";
 
 const initialState: SearchState = {
   filters: {
-    location: "",
-    checkIn: "",
+    location: "Vancouver, Canada",
+    checkIn: dayjs().toISOString(),
     checkOut: "",
     guests: 1,
     rooms: 1,
