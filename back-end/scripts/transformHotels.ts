@@ -1,50 +1,15 @@
-// run script with `npx ts-node ./scripts/transformHotels.ts > transformed_data.json`
+// to run script: `LITEAPI_KEY="YOUR_API_KEY" npx tsx ./scripts/transformHotels.ts
 
+import * as fs from "node:fs";
 import type {
   IHotelInput,
-  IRoomInput,
   IAccessibilityFeature,
+  ISourceHotel,
 } from "../src/models/hotel.ts";
+import { allAccessibilityFeatures } from "../src/models/hotel.ts";
+import type { IRoomInput } from "../src/models/room.ts";
 import hotels from "../src/data/raw_hotel_data.json" with { type: "json" };
-
-const allAccessibilityFeatures: [string, string][] = [
-  ["bathroom.rollInShower", "Roll-in Shower"],
-  ["bathroom.toiletGrabBars", "Toilet Grab Bars"],
-  ["bathroom.doorWidthOver32In", 'Bathroom Door Width > 32"'],
-  ["room.doorWidthOver32In", 'Room Door Width > 32"'],
-  ["room.freeSpaceUnderBed", "Free Space Under Bed"],
-  ["room.smoothFlooring", "Smooth Flooring"],
-  ["hotel.stepFreeEntrance", "Step-free Entrance"],
-  ["bathroom.turningSpaceOver60In", 'Turning Space Over 60"'],
-  ["bathroom.showerSeat", "Shower Seat"],
-  ["room.bedHeightOver25In", 'Bed Height Over 25"'],
-  ["room.bedHeightUnder25In", 'Bed Height Under 25"'],
-  ["hotel.poolLift", "Pool Lift"],
-];
-
-export interface ISourceHotel {
-  id: string;
-  name: string;
-  hotelDescription: string;
-  hotelTypeId: number;
-  chain?: string;
-  currency: string;
-  country: string;
-  city: string;
-  latitude: number;
-  longitude: number;
-  address: string;
-  zip: string;
-  main_photo: string;
-  thumbnail: string;
-  stars: number;
-  rating: number;
-  reviewCount: number;
-  facilityIds: number[];
-  accessibilityAttributes: object;
-  deletedAt: string | null;
-  chainId?: number;
-}
+import { fetchRooms } from "../src/services/hotelServiceApi.ts";
 
 /**
  * Generates a random subset of 4 to 12 accessibility features.
@@ -62,22 +27,28 @@ function getRandomAccessibilityFeatures(): IAccessibilityFeature[] {
   return selectedFeatures.map(([key, label]) => ({ key, label }));
 }
 
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 /**
- * Transforms an array of raw source hotel data into the IHotelInput format.
+ * Transforms raw source data into the IHotelInput format,
+ * including fetching room data from an external API for each hotel.
  * @param sourceHotels An array of hotel objects from your raw data source.
- * @returns An array of hotels formatted as IHotelInput.
+ * @returns A Promise that resolves to an array of fully formatted hotels.
  */
-export function transformHotelData(
+export async function transformHotelData(
   sourceHotels: ISourceHotel[],
-): IHotelInput[] {
-  return sourceHotels.map((hotel) => {
-    // Create the new object by mapping fields
+): Promise<IHotelInput[]> {
+  const transformedHotels: IHotelInput[] = [];
+  for (const hotel of sourceHotels) {
+    console.time(`Fetching rooms for hotel ${hotel.id}`);
+
+    const fetchedRooms: IRoomInput[] = await fetchRooms(hotel.id);
+
     const transformedHotel: IHotelInput = {
       _id: hotel.id,
       name: hotel.name,
       desc: hotel.hotelDescription,
-      longitude: hotel.longitude,
       latitude: hotel.latitude,
+      longitude: hotel.longitude,
       address: hotel.address,
       postal: hotel.zip,
       city: hotel.city,
@@ -86,32 +57,18 @@ export function transformHotelData(
       externalRating: hotel.rating,
       externalReviewCount: hotel.reviewCount,
       accessibilityFeatures: getRandomAccessibilityFeatures(),
-
-      // Provide the same rooms data for all hotels for now
-      rooms: [
-        {
-          name: "Deluxe Queen Room",
-          pricePerNight: 183,
-          image:
-            "https://static.cupid.travel/rooms-large-pictures/394973414.jpg",
-          desc: "Providing free toiletries and bathrobes, this double room includes a private bathroom with a bath, a shower and a hairdryer. The air-conditioned double room provides a flat-screen TV with cable channels, a minibar, a tea and coffee maker, heating as well as city views. The unit offers 2 beds.",
-        } as IRoomInput,
-        {
-          name: "Superior King Room",
-          pricePerNight: 210,
-          image:
-            "https://static.cupid.travel/rooms-large-pictures/208738738.jpg",
-          desc: "The double room features air conditioning, a tea and coffee maker, as well as a private bathroom boasting a bath and a hairdryer. The double room provides a wardrobe, a safe deposit box, parquet floors, heating and a flat-screen TV with cable channels. The unit has 1 bed.",
-        } as IRoomInput,
-      ],
+      rooms: fetchedRooms,
     };
 
-    return transformedHotel;
-  });
+    transformedHotels.push(transformedHotel);
+    await sleep(250);
+    console.timeEnd(`Fetching rooms for hotel ${hotel.id}`);
+  }
+  return transformedHotels;
 }
 
 const sourceData: ISourceHotel[] = hotels;
-const transformedHotels = transformHotelData(sourceData);
+const transformedHotels = await transformHotelData(sourceData);
 
-// Log the result to see the output
-console.log(JSON.stringify(transformedHotels, null, 2));
+const jsonString = JSON.stringify(transformedHotels, null, 2);
+fs.writeFileSync("transformed_data.json", jsonString);

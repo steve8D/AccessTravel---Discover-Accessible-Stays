@@ -1,5 +1,7 @@
-import type { IHotel, IHotelInput, IRoom } from "../models/hotel.ts";
-import { HotelModel, RoomModel } from "../models/hotel.ts";
+import type { IHotel, IHotelInput } from "../models/hotel.ts";
+import type { IRoom } from "../models/room.ts";
+import { HotelModel } from "../models/hotel.ts";
+import { RoomModel } from "../models/room.ts";
 import { Types } from "mongoose";
 
 /**
@@ -20,7 +22,7 @@ const createHotelAndRooms = async (
     if (roomsData && roomsData.length > 0) {
       const roomsWithHotelId = roomsData.map((room) => ({
         ...room,
-        hotel: newHotel._id,
+        hotelId: newHotel._id,
       }));
 
       const createdRooms: IRoom[] =

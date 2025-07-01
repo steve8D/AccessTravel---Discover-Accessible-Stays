@@ -1,12 +1,64 @@
 import mongoose, { Document, Schema, Model, Types } from "mongoose";
+import type { IRoom, IRoomInput, ISourceRoom } from "./room";
+import { isRoom } from "./room";
 
-export interface IRoomInput {
-  name: string;
-  pricePerNight: number;
-  image: string;
-  desc: string;
+// Interfaces for the structure of hotel data from LiteAPI external API
+export interface ISourceHotelData {
+  rooms: ISourceRoom[];
+  // other fields in data object can be added here if needed later
 }
 
+export interface HotelApiResponse {
+  data: ISourceHotelData;
+}
+
+export interface ApiError {
+  error: {
+    code: number;
+    message: string;
+  };
+}
+
+export const allAccessibilityFeatures: [string, string][] = [
+  ["bathroom.rollInShower", "Roll-in Shower"],
+  ["bathroom.toiletGrabBars", "Toilet Grab Bars"],
+  ["bathroom.doorWidthOver32In", "Bathroom Door Width > 32 Inches"],
+  ["room.doorWidthOver32In", "Room Door Width > 32 Inches"],
+  ["room.freeSpaceUnderBed", "Free Space Under Bed"],
+  ["room.smoothFlooring", "Smooth Flooring"],
+  ["hotel.stepFreeEntrance", "Step-free Entrance"],
+  ["bathroom.turningSpaceOver60In", "Turning Space Over 60 Inches"],
+  ["bathroom.showerSeat", "Shower Seat"],
+  ["room.bedHeightOver25In", "Bed Height Over 25 Inches"],
+  ["room.bedHeightUnder25In", "Bed Height Under 25 Inches"],
+  ["hotel.poolLift", "Pool Lift"],
+];
+
+export interface ISourceHotel {
+  id: string;
+  name: string;
+  hotelDescription: string;
+  hotelTypeId: number;
+  chain?: string;
+  currency: string;
+  country: string;
+  city: string;
+  latitude: number;
+  longitude: number;
+  address: string;
+  zip: string;
+  main_photo: string;
+  thumbnail: string;
+  stars: number;
+  rating: number;
+  reviewCount: number;
+  facilityIds: number[];
+  accessibilityAttributes: object;
+  deletedAt: string | null;
+  chainId?: number;
+}
+
+// Interface for the structure of hotel data in application
 export interface IHotelInput {
   _id: string;
   name: string;
@@ -29,13 +81,7 @@ export interface IAccessibilityFeature {
   label: string;
 }
 
-export interface IRoom extends Document {
-  name: string;
-  desc: string;
-  pricePerNight: number;
-  image: string;
-  hotel: string;
-}
+// Interface for mongodb type
 export interface IHotel extends Document {
   _id: string;
   name: string;
@@ -52,38 +98,6 @@ export interface IHotel extends Document {
   latitude: number;
   longitude: number;
 }
-
-const roomSchema = new Schema<IRoom>(
-  {
-    name: {
-      type: String,
-      required: true,
-    },
-    desc: {
-      type: String,
-      required: true,
-    },
-    pricePerNight: {
-      type: Number,
-      required: true,
-    },
-    image: {
-      type: String,
-      required: true,
-    },
-    hotel: {
-      type: String,
-      ref: "Hotel",
-      required: true,
-    },
-  },
-  { timestamps: true },
-);
-
-export const RoomModel: Model<IRoom> = mongoose.model<IRoom>(
-  "Room",
-  roomSchema,
-);
 
 const hotelSchema = new Schema<IHotel>(
   {
@@ -157,3 +171,29 @@ export const HotelModel: Model<IHotel> = mongoose.model<IHotel>(
   "Hotel",
   hotelSchema,
 );
+
+// Type guards to validate the structure of hotel data from LiteAPI
+function isHotelData(value: unknown): value is ISourceHotelData {
+  if (typeof value !== "object" || value === null) return false;
+
+  const data = value as Record<string, unknown>;
+  return Array.isArray(data.rooms) && data.rooms.every(isRoom);
+}
+
+export function isHotelApiResponse(value: unknown): value is HotelApiResponse {
+  if (typeof value !== "object" || value === null) return false;
+
+  const response = value as Record<string, unknown>;
+  return typeof response.data === "object" && isHotelData(response.data);
+}
+
+export function isApiError(obj: unknown): obj is ApiError {
+  return (
+    typeof obj === "object" &&
+    obj !== null &&
+    "error" in obj &&
+    typeof (obj as ApiError).error === "object" &&
+    (obj as ApiError).error !== null &&
+    "message" in (obj as ApiError).error
+  );
+}
