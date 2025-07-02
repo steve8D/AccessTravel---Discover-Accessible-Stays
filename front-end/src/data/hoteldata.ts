@@ -45,8 +45,8 @@ export const mockHotels: Hotel[] = [
     accessibilityFeatures: [
       ["bathroom.rollInShower", "Roll-in Shower"],
       ["bathroom.toiletGrabBars", "Toilet Grab Bars"],
-      ["bathroom.doorWidthOver32In", 'Bathroom Door Width > 32"'],
-      ["room.doorWidthOver32In", 'Room Door Width > 32"'],
+      ["bathroom.doorWidthOver32In", "Bathroom Door Width Over 32 Inches"],
+      ["room.hotelDoorWidthOver32In", "Hotel Room Door Width Over 32 Inches"],
       ["room.freeSpaceUnderBed", "Free Space Under Bed"],
     ],
   },
@@ -84,7 +84,7 @@ export const mockHotels: Hotel[] = [
     startingPrice: "N/A",
     reviews: [],
     accessibilityFeatures: [
-      ["room.doorWidthOver32In", 'Room Door Width > 32"'],
+      ["room.hotelDoorWidthOver32In", "Hotel Room Door Width Over 32 Inches"],
       ["room.freeSpaceUnderBed", "Free Space Under Bed"],
     ],
   },

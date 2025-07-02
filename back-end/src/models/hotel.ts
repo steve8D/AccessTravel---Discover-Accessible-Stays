@@ -1,6 +1,6 @@
 import mongoose, { Document, Schema, Model, Types } from "mongoose";
-import type { IRoom, IRoomInput, ISourceRoom } from "./room";
-import { isRoom } from "./room";
+import type { IRoom, IRoomInput, ISourceRoom } from "./room.ts";
+import { isRoom } from "./room.ts";
 
 // Interfaces for the structure of hotel data from LiteAPI external API
 export interface ISourceHotelData {
@@ -22,8 +22,8 @@ export interface ApiError {
 export const allAccessibilityFeatures: [string, string][] = [
   ["bathroom.rollInShower", "Roll-in Shower"],
   ["bathroom.toiletGrabBars", "Toilet Grab Bars"],
-  ["bathroom.doorWidthOver32In", "Bathroom Door Width > 32 Inches"],
-  ["room.doorWidthOver32In", "Room Door Width > 32 Inches"],
+  ["bathroom.doorWidthOver32In", "Bathroom Door Width Over 32 Inches"],
+  ["room.hotelDoorWidthOver32In", "Room Door Width Over 32 Inches"],
   ["room.freeSpaceUnderBed", "Free Space Under Bed"],
   ["room.smoothFlooring", "Smooth Flooring"],
   ["hotel.stepFreeEntrance", "Step-free Entrance"],
