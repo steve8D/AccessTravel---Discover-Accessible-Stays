@@ -89,7 +89,6 @@ const roomSchema = new Schema<IRoom>(
     },
     description: {
       type: String,
-      required: true,
     },
     pricePerNight: {
       type: Number,

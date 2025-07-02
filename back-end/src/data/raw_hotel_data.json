@@ -856,42 +856,6 @@
     "deletedAt": null
   },
   {
-    "id": "lp1c236",
-    "name": "Rosedale on Robson Suite Hotel",
-    "hotelDescription": "<p><strong>Indulge in Luxury at Rosedale on Robson Suite Hotel</strong></p><p><strong>Convenient Location</strong>: Situated just a short stroll from BC Place Stadium, Rosedale on Robson Suite Hotel offers easy access to Vancouver's top attractions.</p><p><strong>Luxurious Amenities</strong>: Unwind in the indoor pool and hot tub, or enjoy the convenience of a fully-equipped kitchenette in every suite. Stay connected with free WiFi and enjoy entertainment with a cable TV.</p><p><strong>Relax and Rejuvenate</strong>: Take advantage of the gym, sauna, and garden terrace during your stay. With a restaurant on-site, you can savor delicious meals without leaving the hotel.</p><p><strong>Book your stay today at Rosedale on Robson Suite Hotel for a truly luxurious experience in Vancouver!</strong></p>",
-    "hotelTypeId": 204,
-    "chain": "Not Available",
-    "currency": "CAD",
-    "country": "ca",
-    "city": "Vancouver",
-    "latitude": 49.27843,
-    "longitude": -123.11629,
-    "address": "838 Hamilton Street",
-    "zip": "V6B 6A2",
-    "main_photo": "https://static.cupid.travel/hotels/269052301.jpg",
-    "thumbnail": "https://static.cupid.travel/hotels/thumbnail/269052301.jpg",
-    "stars": 3,
-    "rating": 8.4,
-    "reviewCount": 3231,
-    "facilityIds": [
-      6848, 16, 109, 301, 3, 15, 28, 48, 25, 44, 63, 10, 108, 455, 451, 449,
-      462, 461, 459, 467, 460, 468, 456, 452, 453, 454, 486, 464, 488, 485, 540,
-      584, 630, 675, 757, 761, 856, 857, 859, 880, 916
-    ],
-    "accessibilityAttributes": {
-      "attributes": null,
-      "showerChair": null,
-      "entranceType": null,
-      "petFriendly": "",
-      "rampAngle": 0,
-      "rampLength": 0,
-      "entranceDoorWidth": 0,
-      "roomMaxGuestsNumber": 0,
-      "distanceFromTheElevatorToTheAccessibleRoom": 0
-    },
-    "deletedAt": null
-  },
-  {
     "id": "lp21050",
     "name": "Hotel Belmont Vancouver MGallery",
     "hotelDescription": "<p><strong>Luxurious Accommodation in the Heart of Vancouver</strong></p><p><strong>Top-notch Amenities</strong>: Hotel Belmont Vancouver MGallery offers free bikes, a restaurant, and a bar for guests to enjoy during their stay. The 4-star hotel also provides a 24-hour front desk, an ATM, and free WiFi, ensuring convenience and comfort for all visitors.</p><p><strong>Concierge Services and Tours</strong>: With a business centre, concierge service, and tour organization, guests can easily plan their activities and explore the city hassle-free. The hotel's prime location in the centre of Vancouver allows easy access to popular attractions like Orpheum Theatre and Pacific Centre Mall.</p><p><strong>Outdoor Activities</strong>: For those looking to explore the city, guests can take advantage of the complimentary bikes and enjoy cycling around Vancouver. Don't miss the chance to stay at Hotel Belmont Vancouver MGallery for a truly unforgettable experience.</p>",
@@ -914,6 +878,46 @@
       16, 109, 3, 4, 48, 91, 51, 81, 78, 108, 127, 124, 455, 451, 461, 425, 459,
       465, 468, 422, 424, 488, 485, 421, 420, 407, 497, 521, 540, 584, 761, 784,
       809, 828, 857, 966, 1003
+    ],
+    "accessibilityAttributes": {
+      "attributes": null,
+      "showerChair": null,
+      "entranceType": null,
+      "petFriendly": "",
+      "rampAngle": 0,
+      "rampLength": 0,
+      "entranceDoorWidth": 0,
+      "roomMaxGuestsNumber": 0,
+      "distanceFromTheElevatorToTheAccessibleRoom": 0
+    },
+    "deletedAt": null
+  },
+  {
+    "id": "lp2288d",
+    "name": "Pan Pacific Vancouver",
+    "hotelDescription": "<p><strong>Luxurious Waterfront Retreat</strong><br>Experience the ultimate luxury at Pan Pacific Vancouver Hotel, located right by the waterfront and Canada Place cruise ship terminal.</p><p><strong>Wellness Spa and Gourmet Dining</strong><br>Indulge in relaxation at the wellness spa and savor delectable Asian fusion cuisine at Oceans 999 restaurant. Unwind at Coal Harbour Bar's outdoor terrace with a refreshing cocktail.</p><p><strong>Outdoor Pool and Concierge Services</strong><br>Enjoy a heated outdoor pool, hot tub, and sauna with stunning waterfront views. Let our tour desk and concierge services enhance your stay, ensuring a seamless and memorable experience.</p><p>Ready to elevate your stay in Vancouver? Book now at Pan Pacific Vancouver Hotel for an unforgettable waterfront getaway.</p>",
+    "hotelTypeId": 204,
+    "chainId": 1987,
+    "chain": "Pan Pacific Hotels & Resorts",
+    "currency": "CAD",
+    "country": "ca",
+    "city": "Vancouver",
+    "latitude": 49.28773,
+    "longitude": -123.11367,
+    "address": "999 Canada Pl",
+    "zip": "V6C3B5",
+    "main_photo": "https://static.cupid.travel/hotels/256977744.jpg",
+    "thumbnail": "https://static.cupid.travel/hotels/thumbnail/256977744.jpg",
+    "stars": 5,
+    "rating": 8.4,
+    "reviewCount": 2742,
+    "facilityIds": [
+      1814, 2413, 6848, 16, 109, 301, 3, 5, 15, 28, 4, 48, 91, 49, 51, 81, 78,
+      25, 44, 63, 75, 10, 55, 53, 79, 108, 124, 185, 176, 195, 147, 188, 196,
+      164, 222, 219, 205, 218, 236, 226, 217, 231, 232, 256, 455, 451, 449, 462,
+      461, 425, 467, 460, 422, 456, 453, 419, 424, 486, 464, 418, 420, 411, 497,
+      500, 521, 540, 568, 714, 757, 761, 789, 809, 828, 835, 857, 859, 880, 901,
+      916, 932, 967, 989, 1003, 1005
     ],
     "accessibilityAttributes": {
       "attributes": null,

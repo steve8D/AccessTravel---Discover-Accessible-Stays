@@ -64,6 +64,7 @@ export async function transformHotelData(
     await sleep(250);
     console.timeEnd(`Fetching rooms for hotel ${hotel.id}`);
   }
+  console.log(transformedHotels.length, "hotels");
   return transformedHotels;
 }
 
