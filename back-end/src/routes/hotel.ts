@@ -33,7 +33,6 @@ router.get("/cities", async (req, res) => {
   }
 });
 
-
 router.get("/search", async (req: Request, res: Response) => {
   const { city, features } = req.query;
 
