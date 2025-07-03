@@ -1,10 +1,4 @@
-import {
-  type ChangeEvent,
-  type SetStateAction,
-  useCallback,
-  useEffect,
-  useState,
-} from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate, useLocation } from "react-router";
 import {
@@ -133,14 +127,9 @@ function Search() {
       }
     }
     console.log("🔍 Search params being sent:", params.toString());
-    axios
-      .get(`/api/hotels/search?${params.toString()}`)
-      .then((res) => {
-        // console.log("Search results:", res.data);
-      })
-      .catch((err) => {
-        console.error("Search request failed:", err);
-      });
+    axios.get(`/api/hotels/search?${params.toString()}`).catch((err) => {
+      console.error("Search request failed:", err);
+    });
   }, [filters, location.pathname]);
 
   return (

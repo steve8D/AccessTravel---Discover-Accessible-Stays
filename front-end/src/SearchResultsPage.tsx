@@ -108,7 +108,11 @@ const SearchResultsPage = () => {
       >
         <Search />
         <Grid size={{ xs: 12, md: 4.5 }}>
-          {filteredHotels.length === 0 ? (
+          {loading ? (
+            <Typography color="text.secondary" align="center" mt={4}>
+              Loading hotels...
+            </Typography>
+          ) : filteredHotels.length === 0 ? (
             <Typography color="text.secondary" align="center" mt={4}>
               No hotels match your filters☹️
             </Typography>
