@@ -1,8 +1,13 @@
-import { type ChangeEvent, useCallback, useEffect, useState } from "react";
+import {
+  type ChangeEvent,
+  type SetStateAction,
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate, useLocation } from "react-router";
 import {
-  TextField,
   Grid,
   IconButton,
   FormControl,
@@ -12,6 +17,8 @@ import {
   Stack,
   Button,
   Chip,
+  Select,
+  MenuItem,
 } from "@mui/material";
 import {
   Add as AddIcon,
@@ -24,6 +31,7 @@ import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import dayjs from "dayjs";
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import axios from "axios";
 import { updateFilters } from "../slices/searchAccommodationSlice.ts";
 import { useAppSelector } from "../ReduxHooks.ts";
 import SearchFilterCollapse from "./SearchFilterCollapse.tsx";
@@ -34,6 +42,7 @@ function Search() {
   const location = useLocation();
   const { filters, isLoading } = useAppSelector((state) => state.search);
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
+  const [availableCities, setAvailableCities] = useState<string[]>([]);
   const today = dayjs();
 
   const validationSchema = Yup.object({
@@ -70,12 +79,6 @@ function Search() {
     [dispatch, formik],
   );
 
-  const handleLocationChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const value = event.target.value;
-    formik.setFieldValue("location", value);
-    dispatch(updateFilters({ location: value }));
-  };
-
   const handleGuestsChange = (increment: number) => {
     const newValue = Math.max(1, filters.guests + increment);
     formik.setFieldValue("guests", newValue);
@@ -95,15 +98,29 @@ function Search() {
     }
   }, [filters.checkIn, filters.checkOut, handleInputChange]);
 
+  useEffect(() => {
+    axios
+      .get("/api/hotels/cities")
+      .then((res) => {
+        console.log("Fetched cities:", res.data); // See what's coming back
+        const data = res.data;
+        if (Array.isArray(data)) {
+          setAvailableCities(data);
+        } else if (Array.isArray(data.cities)) {
+          setAvailableCities(data.cities); // Fallback for wrapped response
+        } else {
+          console.error("Unexpected cities response shape:", data);
+          setAvailableCities([]); // fallback to avoid crash
+        }
+      })
+      .catch((err) => console.error("Failed to fetch cities:", err));
+  }, []);
+
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
       <form onSubmit={formik.handleSubmit}>
         <Grid
-          sx={{
-            marginLeft: "auto",
-            marginRight: "auto",
-            p: { xs: 1, sm: 2 },
-          }}
+          sx={{ marginLeft: "auto", marginRight: "auto", p: { xs: 1, sm: 2 } }}
         >
           <Grid
             alignItems="center"
@@ -112,20 +129,28 @@ function Search() {
             spacing={2}
           >
             <Grid size={{ xs: 12, md: 4 }}>
-              <TextField
-                fullWidth
-                label="Location"
-                name="location"
-                value={formik.values.location}
-                onChange={handleLocationChange}
-                onBlur={formik.handleBlur}
-                placeholder="Enter destination"
-                variant="outlined"
-                error={
-                  formik.touched.location && Boolean(formik.errors.location)
-                }
-                helperText={formik.touched.location && formik.errors.location}
-              />
+              <FormControl fullWidth>
+                <InputLabel id="location-label">Location</InputLabel>
+                <Select
+                  labelId="location-label"
+                  name="location"
+                  value={formik.values.location}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    formik.setFieldValue("location", value);
+                    dispatch(updateFilters({ location: value }));
+                  }}
+                  label="Location"
+                >
+                  {(Array.isArray(availableCities) ? availableCities : []).map(
+                    (city) => (
+                      <MenuItem key={city} value={city}>
+                        {city}
+                      </MenuItem>
+                    ),
+                  )}
+                </Select>
+              </FormControl>
             </Grid>
 
             <Grid size={{ xs: 12, md: 4 }}>
@@ -138,11 +163,7 @@ function Search() {
                   onChange={(date) =>
                     handleInputChange("checkIn", date ? date.toISOString() : "")
                   }
-                  slotProps={{
-                    textField: {
-                      fullWidth: true,
-                    },
-                  }}
+                  slotProps={{ textField: { fullWidth: true } }}
                 />
                 <DatePicker
                   label="Check-out Date"
@@ -164,10 +185,8 @@ function Search() {
               </Stack>
             </Grid>
 
-            {/* Guests and Rooms */}
             <Grid size={{ xs: 12, md: 4 }}>
               <Stack direction="row" spacing={2}>
-                {/* Guests Counter */}
                 <FormControl variant="outlined" fullWidth>
                   <InputLabel htmlFor="guests-input">Guests</InputLabel>
                   <OutlinedInput
@@ -201,7 +220,6 @@ function Search() {
                   />
                 </FormControl>
 
-                {/* Rooms Counter */}
                 <FormControl variant="outlined" fullWidth>
                   <InputLabel htmlFor="rooms-input">Rooms</InputLabel>
                   <OutlinedInput
@@ -235,6 +253,7 @@ function Search() {
               </Stack>
             </Grid>
           </Grid>
+
           {location.pathname === "/search" && (
             <>
               <Grid container justifyContent="left" sx={{ mt: 2, gap: 2 }}>
