@@ -49,11 +49,11 @@ router.get("/search", async (req: Request, res: Response) => {
       query["accessibilityFeatures.key"] = { $all: featureArray };
     }
 
-    console.log("🟡 Search query params:", req.query);
-    console.log("🟡 Hotel search query:", JSON.stringify(query, null, 2));
+    // console.log("🟡 Search query params:", req.query);
+    // console.log("🟡 Hotel search query:", JSON.stringify(query, null, 2));
 
     const hotels = await HotelModel.find(query).populate("rooms");
-    console.log(`🟢 Matching hotels found: ${hotels.length}`);
+    // console.log(`🟢 Matching hotels found: ${hotels.length}`);
     res.json(hotels);
   } catch (err) {
     console.error("Search failed:", err);

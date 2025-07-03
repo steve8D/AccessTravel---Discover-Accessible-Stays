@@ -102,7 +102,7 @@ function Search() {
     axios
       .get("/api/hotels/cities")
       .then((res) => {
-        console.log("Fetched cities:", res.data); // See what's coming back
+        // console.log("Fetched cities:", res.data);
         const data = res.data;
         if (Array.isArray(data)) {
           setAvailableCities(data);
@@ -136,8 +136,7 @@ function Search() {
     axios
       .get(`/api/hotels/search?${params.toString()}`)
       .then((res) => {
-        console.log("Search results:", res.data);
-        // TODO: Dispatch results to Redux or set local state
+        // console.log("Search results:", res.data);
       })
       .catch((err) => {
         console.error("Search request failed:", err);
