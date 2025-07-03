@@ -116,6 +116,34 @@ function Search() {
       .catch((err) => console.error("Failed to fetch cities:", err));
   }, []);
 
+  useEffect(() => {
+    if (location.pathname !== "/search") return;
+
+    const params = new URLSearchParams();
+    if (filters.location) params.append("city", filters.location);
+    if (filters.guests) params.append("occupancy", filters.guests.toString());
+    if (filters.accessibilityFeatures.length > 0) {
+      for (const f of filters.accessibilityFeatures) {
+        for (const category in f) {
+          const subKeys = Object.keys(f[category]);
+          for (const subKey of subKeys) {
+            params.append("features", `${category}.${subKey}`);
+          }
+        }
+      }
+    }
+    console.log("🔍 Search params being sent:", params.toString());
+    axios
+      .get(`/api/hotels/search?${params.toString()}`)
+      .then((res) => {
+        console.log("Search results:", res.data);
+        // TODO: Dispatch results to Redux or set local state
+      })
+      .catch((err) => {
+        console.error("Search request failed:", err);
+      });
+  }, [filters, location.pathname]);
+
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
       <form onSubmit={formik.handleSubmit}>

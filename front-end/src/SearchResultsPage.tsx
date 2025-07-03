@@ -1,4 +1,6 @@
 import { useSelector } from "react-redux";
+import { useEffect, useState } from "react";
+import axios from "axios";
 import {
   Box,
   Card,
@@ -34,45 +36,57 @@ const SearchResultsPage = () => {
   const { filters } = useSelector((state: RootState) => state.search);
   const selectedFeatures = filters.accessibilityFeatures;
 
-  const matchesAllSelected = (hotel: Hotel) => {
-    const hotelFeatureKeys = new Set(
-      hotel.accessibilityFeatures.map(([key]) => key),
-    );
+  // ⬇️ inside your component
+  const [hotels, setHotels] = useState<Hotel[]>([]);
+  const [loading, setLoading] = useState(true);
 
-    return selectedFeatures.every((featureObj: AccessibilityFeatures) => {
-      if (featureObj.bathroom) {
-        for (const [key, val] of Object.entries(featureObj.bathroom) as [
-          string,
-          boolean,
-        ][]) {
-          if (val && !hotelFeatureKeys.has(`bathroom.${key}`)) return false;
+  useEffect(() => {
+    const fetchHotels = async () => {
+      try {
+        const params = new URLSearchParams();
+
+        // City (fix typo: should be `city`, not `location`)
+        if (filters.location) {
+          params.append("city", filters.location.split(",")[0]); // drop "Canada"
         }
-      }
 
-      if (featureObj.room) {
-        for (const [key, val] of Object.entries(featureObj.room) as [
-          string,
-          boolean,
-        ][]) {
-          if (val && !hotelFeatureKeys.has(`room.${key}`)) return false;
-        }
-      }
+        // Accessibility features
+        filters.accessibilityFeatures.forEach((f) => {
+          for (const cat in f) {
+            for (const feat in f[cat as keyof AccessibilityFeatures]) {
+              if (f[cat as keyof AccessibilityFeatures][feat]) {
+                params.append("features", `${cat}.${feat}`);
+              }
+            }
+          }
+        });
 
-      if (featureObj.hotel) {
-        for (const [key, val] of Object.entries(featureObj.hotel) as [
-          string,
-          boolean,
-        ][]) {
-          if (val && !hotelFeatureKeys.has(`hotel.${key}`)) return false;
-        }
+        const res = await axios.get(`/api/hotels/search?${params.toString()}`);
+        setHotels(res.data);
+      } catch (err) {
+        console.error("Failed to fetch hotels:", err);
+        setHotels([]);
+      } finally {
+        setLoading(false);
       }
+    };
 
-      return true;
-    });
+    fetchHotels();
+  }, [filters]);
+
+  const filteredHotels = hotels;
+  const cityCenters: Record<string, [number, number]> = {
+    Vancouver: [49.28, -123.12],
+    Edmonton: [53.5461, -113.4938],
+    Montreal: [45.5017, -73.5673],
+    Toronto: [43.65, -79.38],
+    Victoria: [48.4284, -123.3656],
+    Ottawa: [45.4215, -75.6997],
   };
 
-  const filteredHotels = mockHotels.filter(matchesAllSelected);
-  const mapCenter: [number, number] = [49.28, -123.12];
+  const mapCenter: [number, number] = cityCenters[
+    filters.location?.split(",")[0] || "Vancouver"
+  ] || [49.28, -123.12];
   const zoomLevel = 12;
 
   const handleClick = (hotelId: string) => {
@@ -107,7 +121,7 @@ const SearchResultsPage = () => {
                     Starting at: {hotel.startingPrice}
                   </Typography>
                   <Box mt={1} display="flex" flexWrap="wrap" gap={1}>
-                    {hotel.accessibilityFeatures.map(([key, label]) =>
+                    {hotel.accessibilityFeatures.map(({ key, label }) =>
                       selectedFeatures.some((f) => {
                         const [cat, feat] = key.split(".");
                         return f[cat as keyof AccessibilityFeatures]?.[feat];

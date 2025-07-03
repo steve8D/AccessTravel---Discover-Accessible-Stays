@@ -8,7 +8,7 @@ import dayjs from "dayjs";
 
 const initialState: SearchState = {
   filters: {
-    location: "Vancouver, Canada",
+    location: "Vancouver",
     checkIn: dayjs().toISOString(),
     checkOut: "",
     guests: 1,

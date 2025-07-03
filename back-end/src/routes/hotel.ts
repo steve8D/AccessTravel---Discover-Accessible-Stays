@@ -26,8 +26,38 @@ router.get("/cities", async (req, res) => {
 });
 
 // Search endpoint with filters
+// router.get("/search", async (req: Request, res: Response) => {
+//   const { city, features, occupancy } = req.query;
+
+//   try {
+//     const query: Record<string, unknown> = {};
+
+//     if (city) {
+//       query.city = { $regex: new RegExp(`^${city}$`, "i") };
+//     }
+
+//     if (features) {
+//       const featureArray = Array.isArray(features) ? features : [features];
+//       query["accessibilityFeatures.key"] = { $all: featureArray };
+//     }
+
+//     if (occupancy) {
+//       const occ = parseInt(occupancy as string);
+//       if (!isNaN(occ)) {
+//         query["rooms.maxOccupancy"] = { $gte: occ };
+//       }
+//     }
+
+//     const hotels = await HotelModel.find(query).populate("rooms");
+//     res.json(hotels);
+//   } catch (err) {
+//     console.error("Search failed:", err);
+//     res.status(500).json({ error: "Search failed" });
+//   }
+// });
+
 router.get("/search", async (req: Request, res: Response) => {
-  const { city, features, occupancy } = req.query;
+  const { city, features } = req.query;
 
   try {
     const query: Record<string, unknown> = {};
@@ -41,14 +71,11 @@ router.get("/search", async (req: Request, res: Response) => {
       query["accessibilityFeatures.key"] = { $all: featureArray };
     }
 
-    if (occupancy) {
-      const occ = parseInt(occupancy as string);
-      if (!isNaN(occ)) {
-        query["rooms.maxOccupancy"] = { $gte: occ };
-      }
-    }
+    console.log("🟡 Search query params:", req.query);
+    console.log("🟡 Hotel search query:", JSON.stringify(query, null, 2));
 
     const hotels = await HotelModel.find(query).populate("rooms");
+    console.log(`🟢 Matching hotels found: ${hotels.length}`);
     res.json(hotels);
   } catch (err) {
     console.error("Search failed:", err);
