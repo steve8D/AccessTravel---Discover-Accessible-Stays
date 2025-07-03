@@ -1,14 +1,14 @@
 import mongoose from "mongoose";
 
-const MONGODB_URL = process.env.MONGODB_URL;
+const MONGODB_URL =
+  process.env.MONGODB_URL || "mongodb://0.0.0.0:27017/mongodb";
 
 // This function returns a promise that resolves only when the connection is open
 export const connectToDatabase = (): Promise<void> => {
   return new Promise((resolve, reject) => {
-    if (!MONGODB_URL) {
-      return reject(
-        new Error("Please define the MONGODB_URL environment variable"),
-      );
+    if (!process.env.MONGODB_URL) {
+      console.error("✖ MONGODB_URL is not set in environment variables.");
+      console.error("Using default connection string:", MONGODB_URL);
     }
 
     if (
