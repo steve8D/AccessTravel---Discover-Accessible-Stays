@@ -10,11 +10,10 @@ import {
   Button,
   Chip,
 } from "@mui/material";
-import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Hotel, SearchState } from "./types";
-import { mockHotels } from "./data/hoteldata";
 import type { AccessibilityFeatures } from "./types/accessibilityFeatures";
 import Grid from "@mui/material/Grid";
 import Search from "./components/Search";
@@ -36,7 +35,6 @@ const SearchResultsPage = () => {
   const { filters } = useSelector((state: RootState) => state.search);
   const selectedFeatures = filters.accessibilityFeatures;
 
-  // ⬇️ inside your component
   const [hotels, setHotels] = useState<Hotel[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -45,9 +43,8 @@ const SearchResultsPage = () => {
       try {
         const params = new URLSearchParams();
 
-        // City (fix typo: should be `city`, not `location`)
         if (filters.location) {
-          params.append("city", filters.location.split(",")[0]); // drop "Canada"
+          params.append("city", filters.location.split(",")[0]);
         }
 
         // Accessibility features
@@ -87,6 +84,14 @@ const SearchResultsPage = () => {
   const mapCenter: [number, number] = cityCenters[
     filters.location?.split(",")[0] || "Vancouver"
   ] || [49.28, -123.12];
+  const ChangeMapCenter = ({ center }: { center: [number, number] }) => {
+    const map = useMap();
+    useEffect(() => {
+      map.setView(center);
+    }, [center, map]);
+    return null;
+  };
+
   const zoomLevel = 12;
 
   const handleClick = (hotelId: string) => {
@@ -109,16 +114,41 @@ const SearchResultsPage = () => {
             </Typography>
           ) : (
             filteredHotels.map((hotel) => (
-              <Card key={hotel.id} sx={{ mb: 2 }}>
-                <CardContent>
-                  <img
-                    src={hotel.image}
-                    alt={hotel.name}
-                    style={{ width: "100%", borderRadius: 4, marginBottom: 8 }}
-                  />
-                  <Typography variant="h6">{hotel.name}</Typography>
-                  <Typography fontWeight="bold">
-                    Starting at: {hotel.startingPrice}
+              <Card
+                key={hotel.id}
+                sx={{
+                  mb: 2,
+                  display: "flex",
+                  flexDirection: "column",
+                }}
+              >
+                <CardContent sx={{ mb: 2 }}>
+                  <Box sx={{ height: 200, overflow: "hidden", mb: 1 }}>
+                    <img
+                      src={hotel.image}
+                      alt={hotel.name}
+                      style={{
+                        width: "100%",
+                        height: "200px",
+                        objectFit: "cover",
+                        objectPosition: "center",
+                        borderRadius: 4,
+                        marginBottom: 8,
+                      }}
+                    />
+                  </Box>
+                  <Typography variant="h6" gutterBottom>
+                    {hotel.name}
+                  </Typography>
+                  <Typography fontWeight="bold" gutterBottom>
+                    Starting at:{" "}
+                    {Array.isArray(hotel.rooms) && hotel.rooms.length > 0
+                      ? `$${Math.min(...hotel.rooms.map((r) => r.pricePerNight))}`
+                      : "N/A"}
+                  </Typography>
+                  <Typography variant="body2" gutterBottom>
+                    {hotel.stars ? `${hotel.stars} Stars` : "N/A"} | Rating:{" "}
+                    {hotel.externalRating > 0 ? hotel.externalRating : "N/A"}
                   </Typography>
                   <Box mt={1} display="flex" flexWrap="wrap" gap={1}>
                     {hotel.accessibilityFeatures.map(({ key, label }) =>
@@ -166,8 +196,8 @@ const SearchResultsPage = () => {
               center={mapCenter}
               zoom={zoomLevel}
               style={{ height: "100%", width: "100%", minHeight: "600px" }}
-              scrollWheelZoom={true}
             >
+              <ChangeMapCenter center={mapCenter} />
               <TileLayer
                 attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

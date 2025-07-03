@@ -8,9 +8,17 @@ router.get("/cities", async (req, res) => {
   try {
     const rawCities = await HotelModel.distinct("city");
 
-    // Remove case-insensitive duplicates while preserving original casing
+    // Only include cities with no accented characters (removes current
+    // "Montréal" temporarily but keeps "Montreal") - will later combine them in the db
+    // for simplicity
+    const unaccentedCities = rawCities.filter((city) => {
+      const normalized = city.normalize("NFD");
+      return !/[\u0300-\u036f]/.test(normalized);
+    });
+
+    // Remove case-insensitive duplicates
     const uniqueCitiesMap = new Map();
-    for (const city of rawCities) {
+    for (const city of unaccentedCities) {
       const lower = city.toLowerCase();
       if (!uniqueCitiesMap.has(lower)) {
         uniqueCitiesMap.set(lower, city);
@@ -25,36 +33,6 @@ router.get("/cities", async (req, res) => {
   }
 });
 
-// Search endpoint with filters
-// router.get("/search", async (req: Request, res: Response) => {
-//   const { city, features, occupancy } = req.query;
-
-//   try {
-//     const query: Record<string, unknown> = {};
-
-//     if (city) {
-//       query.city = { $regex: new RegExp(`^${city}$`, "i") };
-//     }
-
-//     if (features) {
-//       const featureArray = Array.isArray(features) ? features : [features];
-//       query["accessibilityFeatures.key"] = { $all: featureArray };
-//     }
-
-//     if (occupancy) {
-//       const occ = parseInt(occupancy as string);
-//       if (!isNaN(occ)) {
-//         query["rooms.maxOccupancy"] = { $gte: occ };
-//       }
-//     }
-
-//     const hotels = await HotelModel.find(query).populate("rooms");
-//     res.json(hotels);
-//   } catch (err) {
-//     console.error("Search failed:", err);
-//     res.status(500).json({ error: "Search failed" });
-//   }
-// });
 
 router.get("/search", async (req: Request, res: Response) => {
   const { city, features } = req.query;
