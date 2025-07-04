@@ -6,6 +6,7 @@ import { connectToDatabase } from "./utils/database.ts";
 import hotelRoutes from "./controller/hotel";
 
 dotenv.config();
+import reservationRouter from "./router/reservationRouter";
 
 const app = express();
 const PORT = process.env.PORT || 8080;
@@ -21,6 +22,7 @@ app.use(
 
 // ROUTES
 app.use("/api/hotels", hotelRoutes);
+app.use("/api/reservations", reservationRouter);
 
 app.get("/", (_req, res) => {
   res.send(" Hotel booking backend is running");

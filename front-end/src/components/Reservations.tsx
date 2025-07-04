@@ -8,6 +8,9 @@ import {
   TableRow,
   Paper,
   Button,
+  Pagination,
+  Box,
+  CircularProgress,
 } from "@mui/material";
 import type { Reservation, Review } from "../types";
 import { useAppDispatch, useAppSelector } from "../ReduxHooks.ts";
@@ -20,15 +23,19 @@ const Reservations = () => {
   const [isModalOpen, setModalOpen] = useState(false);
   const [selectedReservation, setSelectedReservation] =
     useState<Reservation | null>(null);
+  const [page, setPage] = useState(1);
+  const [limit] = useState(10); // Default limit per page
 
-  const { reservations } = useAppSelector((state) => state.reservation);
+  const { reservations, isLoading, error } = useAppSelector(
+    (state) => state.reservation,
+  );
   const reviews = useAppSelector((state) => state.reviews.reviews);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
   useEffect(() => {
-    dispatch(fetchReservations());
-  }, [dispatch]);
+    dispatch(fetchReservations({ page, limit }));
+  }, [dispatch, page, limit]);
 
   const currentReservations = reservations.filter(
     (reservation: Reservation) => reservation.status === "confirmed",
@@ -145,6 +152,31 @@ const Reservations = () => {
           </TableBody>
         </Table>
       </TableContainer>
+
+      {/* Loading indicator */}
+      {isLoading && (
+        <Box sx={{ display: "flex", justifyContent: "center", mt: 3 }}>
+          <CircularProgress />
+        </Box>
+      )}
+
+      {/* Error message */}
+      {error && (
+        <Box sx={{ color: "error.main", textAlign: "center", mt: 3 }}>
+          {error}
+        </Box>
+      )}
+
+      {/* Pagination controls */}
+      <Box sx={{ display: "flex", justifyContent: "center", mt: 3, mb: 3 }}>
+        <Pagination
+          count={10} // This should be replaced with actual total pages from API response
+          page={page}
+          onChange={(_, newPage) => setPage(newPage)}
+          color="primary"
+          disabled={isLoading}
+        />
+      </Box>
 
       {selectedReservation && (
         <AddReviewModal

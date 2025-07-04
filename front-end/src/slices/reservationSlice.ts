@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import type { Reservation, ReservationStatus } from "../types";
-import { mockReservations } from "../data/reservations";
+import type { Reservation } from "../types";
+
+const API_BASE_URL = "http://localhost:8080/api";
 
 interface ReservationState {
   reservations: Reservation[];
@@ -16,9 +17,39 @@ const initialState: ReservationState = {
 
 export const fetchReservations = createAsyncThunk(
   "reservations/fetchReservations",
-  async (_, { rejectWithValue }) => {
+  async (
+    { page, limit }: { page: number; limit: number },
+    { rejectWithValue },
+  ) => {
     try {
-      return mockReservations;
+      const response = await fetch(
+        `${API_BASE_URL}/reservations?page=${page}&limit=${limit}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+        },
+      );
+
+      const jsonResponse = await response.json();
+
+      if (jsonResponse.success && Array.isArray(jsonResponse.data)) {
+        // Transform _id to id for each reservation
+        const transformedData = jsonResponse.data.map(
+          (reservation: { _id: string; [key: string]: unknown }) => {
+            const { _id, ...rest } = reservation;
+            return {
+              ...rest,
+              id: _id.toString(), // Convert _id to id
+            };
+          },
+        );
+        return transformedData;
+      }
+
+      return [];
     } catch {
       return rejectWithValue("Failed to fetch reservations");
     }
@@ -32,16 +63,45 @@ export const createReservation = createAsyncThunk(
     { rejectWithValue },
   ) => {
     try {
-      // For now, create a mock reservation - replace with actual API call later
-      const newReservation: Reservation = {
-        ...reservation,
-        id: `res${Date.now()}`,
-        status: "confirmed" as ReservationStatus,
-      };
-      mockReservations.push(newReservation);
-      return newReservation;
-    } catch {
-      return rejectWithValue("Failed to create reservation");
+      const response = await fetch(`${API_BASE_URL}/reservations`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          ...reservation,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(
+          errorData.message || `HTTP error! status: ${response.status}`,
+        );
+      }
+
+      const jsonResponse = await response.json();
+
+      if (!jsonResponse.success) {
+        throw new Error(jsonResponse.message || "Failed to create reservation");
+      }
+
+      // Transform _id to id for the created reservation
+      if (jsonResponse.data && jsonResponse.data._id) {
+        const { _id, ...rest } = jsonResponse.data;
+        return {
+          ...rest,
+          id: _id.toString(),
+        };
+      }
+
+      return jsonResponse.data;
+    } catch (error) {
+      console.error("Error creating reservation:", error);
+      return rejectWithValue(
+        error instanceof Error ? error.message : "Failed to create reservation",
+      );
     }
   },
 );

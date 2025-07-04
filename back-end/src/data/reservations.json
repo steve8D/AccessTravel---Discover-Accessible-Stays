@@ -1,0 +1,133 @@
+[
+  {
+    "hotelId": "lp19e58",
+    "hotelName": "Hyatt Regency Vancouver",
+    "roomId": "6865e4a89b17ae10bdfc08e6",
+    "roomName": "Double Room with Two Double Beds and Balcony",
+    "checkInDate": "2025-07-15",
+    "checkOutDate": "2025-07-18",
+    "totalPrice": 738,
+    "guestDetails": {
+      "primaryGuest": {
+        "firstName": "Sarah",
+        "lastName": "Johnson",
+        "email": "sarah.johnson@email.com",
+        "phone": "6045550123"
+      }
+    },
+    "specialRequests": "Wheelchair accessible room, Late check-in (after 10 PM)",
+    "accessibilityNeeds": [
+      "bathroom.rollInShower",
+      "bathroom.toiletGrabBars",
+      "room.bedHeightOver25In"
+    ],
+    "creditCardLast4Digits": "4532",
+    "guests": 2,
+    "rooms": 1,
+    "status": "confirmed"
+  },
+  {
+    "hotelId": "lp19e58",
+    "hotelName": "Hyatt Regency Vancouver",
+    "roomId": "6865e4a89b17ae10bdfc0970",
+    "roomName": "King Room with Balcony",
+    "checkInDate": "2025-08-02",
+    "checkOutDate": "2025-08-05",
+    "totalPrice": 18,
+    "guestDetails": {
+      "primaryGuest": {
+        "firstName": "David",
+        "lastName": "Chen",
+        "email": "d.chen@email.com",
+        "phone": "7785550456"
+      }
+    },
+    "specialRequests": "Ground floor room preferred, Extra towels",
+    "accessibilityNeeds": [
+      "bathroom.rollInShower",
+      "room.bedHeightUnder25In",
+      "hotel.stepFreeEntrance"
+    ],
+    "creditCardLast4Digits": "8901",
+    "guests": 2,
+    "rooms": 1,
+    "status": "confirmed"
+  },
+  {
+    "hotelId": "lp19e58",
+    "hotelName": "Hyatt Regency Vancouver",
+    "roomId": "6865e4a89b17ae10bdfc08e8",
+    "roomName": "Double Room with Two Double Beds",
+    "checkInDate": "2025-06-25",
+    "checkOutDate": "2025-06-28",
+    "totalPrice": 894,
+    "guestDetails": {
+      "primaryGuest": {
+        "firstName": "Maria",
+        "lastName": "Rodriguez",
+        "email": "maria.r@email.com",
+        "phone": "6045550789"
+      }
+    },
+    "specialRequests": "Connecting rooms if available, Baby crib needed",
+    "accessibilityNeeds": [
+      "hotel.stepFreeEntrance",
+      "hotel.poolLift",
+      "bathroom.toiletGrabBars"
+    ],
+    "creditCardLast4Digits": "2468",
+    "guests": 4,
+    "rooms": 1,
+    "status": "checked_out"
+  },
+  {
+    "hotelId": "lp19e58",
+    "hotelName": "Hyatt Regency Vancouver",
+    "roomId": "6865e4a89b17ae10bdfc08e7",
+    "roomName": "King Room with City View",
+    "checkInDate": "2025-09-10",
+    "checkOutDate": "2025-09-15",
+    "totalPrice": 270,
+    "guestDetails": {
+      "primaryGuest": {
+        "firstName": "Emily",
+        "lastName": "Thompson",
+        "email": "emily.thompson@email.com",
+        "phone": "6045550321"
+      }
+    },
+    "specialRequests": "Quiet room away from elevator, Extra pillows, Early check-in if possible",
+    "accessibilityNeeds": [
+      "bathroom.rollInShower",
+      "bathroom.toiletGrabBars",
+      "room.bedHeightOver25In"
+    ],
+    "creditCardLast4Digits": "7890",
+    "guests": 3,
+    "rooms": 1,
+    "status": "confirmed"
+  },
+  {
+    "hotelId": "lp19e58",
+    "hotelName": "Hyatt Regency Vancouver",
+    "roomId": "6865e4a89b17ae10bdfc08e8",
+    "roomName": "Double Room with Two Double Beds",
+    "checkInDate": "2025-06-25",
+    "checkOutDate": "2025-06-28",
+    "totalPrice": 333,
+    "guestDetails": {
+      "primaryGuest": {
+        "firstName": "Daniel",
+        "lastName": "A",
+        "email": "daniela@email.com",
+        "phone": "1111111234"
+      }
+    },
+    "specialRequests": "",
+    "accessibilityNeeds": [],
+    "creditCardLast4Digits": "6873",
+    "guests": 1,
+    "rooms": 1,
+    "status": "checked_out"
+  }
+]
