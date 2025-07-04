@@ -6,11 +6,9 @@ import Reservations from "../src/components/Reservations";
 import { mockReservations } from "../src/data/reservations";
 import { renderWithProviders } from "./utilities";
 
-const emptyPreloadedState = {};
-
 describe.skip("Reservations Component", () => {
   test("renders headings", async () => {
-    renderWithProviders(<Reservations />, emptyPreloadedState);
+    renderWithProviders(<Reservations />);
     await expect
       .element(page.getByRole("heading", { name: "Current Bookings" }))
       .toBeVisible();
@@ -21,7 +19,7 @@ describe.skip("Reservations Component", () => {
   });
 
   test("renders current reservations with cancel buttons", async () => {
-    renderWithProviders(<Reservations />, emptyPreloadedState);
+    renderWithProviders(<Reservations />);
     const current = mockReservations.filter((r) => r.status === "confirmed");
 
     // Get the tables
@@ -43,7 +41,7 @@ describe.skip("Reservations Component", () => {
   });
 
   test("renders past reservations with correct review button state", async () => {
-    renderWithProviders(<Reservations />, emptyPreloadedState);
+    renderWithProviders(<Reservations />);
     const past = mockReservations.filter((r) => r.status !== "confirmed");
     const reviewed = past.filter((r) => r.status === "reviewed");
     const notReviewed = past.filter((r) => r.status !== "reviewed");
@@ -81,7 +79,7 @@ describe.skip("Reservations Component", () => {
   test.skip(
     "displays all reservation data fields correctly",
     async () => {
-      renderWithProviders(<Reservations />, emptyPreloadedState);
+      renderWithProviders(<Reservations />);
 
       const reservation = mockReservations[0];
 
@@ -117,8 +115,7 @@ describe.skip("Reservations Component", () => {
 
   test("is accessible", async () => {
     const { container } = renderWithProviders(
-      <Reservations />,
-      emptyPreloadedState,
+      <Reservations />
     );
 
     // Check accessibility of the rendered component

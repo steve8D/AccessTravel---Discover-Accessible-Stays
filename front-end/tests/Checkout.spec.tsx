@@ -29,23 +29,6 @@ const preloadedState = {
   },
 };
 
-const emptyPreloadedState = {
-  checkout: {
-    checkoutData: {
-      hotelId: "",
-      hotelName: "",
-      roomId: "",
-      roomName: "",
-      checkInDate: "",
-      checkOutDate: "",
-      totalPrice: 0,
-      guests: 1,
-      rooms: 1,
-      accessibilityNeeds: [],
-    },
-    loading: false,
-  },
-};
 
 describe("CheckoutForm component", () => {
   test("renders the checkout form with all sections and fields", async () => {
@@ -222,7 +205,7 @@ describe("CheckoutForm component", () => {
 
   test("displays validation errors on blur for required fields", async () => {
     // Render without preloaded state to test initial empty form validation
-    renderWithProviders(<CheckoutForm />, emptyPreloadedState);
+    renderWithProviders(<CheckoutForm />); //empty pre-loaded state is a default for renderWithProviders
 
     // Start with the first form element
     await userEvent.click(page.getByLabelText("First Name"));

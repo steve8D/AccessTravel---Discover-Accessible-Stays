@@ -25,14 +25,12 @@ vi.mock("react-router", () => ({
   useLocation: () => ({ pathname: "/" }),
 }));
 
-const emptyPreloadedState = {};
-
 describe("Search components", () => {
   vi.setConfig({ testTimeout: 60000 });
 
   describe("Search component", () => {
     test("renders all search form elements correctly", async () => {
-      renderWithProviders(<Search />, emptyPreloadedState);
+      renderWithProviders(<Search />);
 
       const locationField = page.getByLabelText("Location");
       await expect.element(locationField).toBeVisible();
@@ -45,7 +43,7 @@ describe("Search components", () => {
     });
 
     test("location field updates correctly", async () => {
-      renderWithProviders(<Search />, emptyPreloadedState);
+      renderWithProviders(<Search />);
 
       const locationField = page.getByLabelText("Location");
       await userEvent.clear(locationField);
@@ -63,7 +61,7 @@ describe("Search components", () => {
     });
 
     test.skip("date pickers update the store when dates are selected", async () => {
-      renderWithProviders(<Search />, emptyPreloadedState);
+      renderWithProviders(<Search />);
 
       const checkInPicker = page.getByLabelText("Check-in Date");
       await expect.element(checkInPicker).toBeVisible();
@@ -74,8 +72,7 @@ describe("Search components", () => {
 
     test("is accessible", async () => {
       const { container } = renderWithProviders(
-        <SearchFilterUncollapsed />,
-        emptyPreloadedState,
+        <SearchFilterUncollapsed />
       );
 
       await a11y.isAccessible(container);
@@ -91,7 +88,7 @@ describe("Search components", () => {
 
   describe("SearchFilterUncollapsed component", () => {
     test("renders accessibility features section correctly", async () => {
-      renderWithProviders(<SearchFilterUncollapsed />, emptyPreloadedState);
+      renderWithProviders(<SearchFilterUncollapsed />);
 
       const accessibilityHeading = page.getByRole("heading", {
         name: "Accessibility Features",
@@ -108,7 +105,7 @@ describe("Search components", () => {
     });
 
     test("toggles additional accessibility features when clicking Show More/Less", async () => {
-      renderWithProviders(<SearchFilterUncollapsed />, emptyPreloadedState);
+      renderWithProviders(<SearchFilterUncollapsed />);
 
       const additionalFeatureLabel = additionalAccessibilityFilters[0][1];
       await expect
@@ -139,7 +136,7 @@ describe("Search components", () => {
     });
 
     test.skip("clicking accessibility feature chip updates selection", async () => {
-      renderWithProviders(<SearchFilterUncollapsed />, emptyPreloadedState);
+      renderWithProviders(<SearchFilterUncollapsed />);
 
       const featureLabel = topAccessibilityFilters[0][1];
       const featureChip = page.getByText(featureLabel);
@@ -152,7 +149,7 @@ describe("Search components", () => {
     });
 
     test("search button triggers navigation", async () => {
-      renderWithProviders(<SearchFilterUncollapsed />, emptyPreloadedState);
+      renderWithProviders(<SearchFilterUncollapsed />);
 
       const searchButton = page.getByRole("button", { name: "Search" });
       await userEvent.click(searchButton);
@@ -163,7 +160,7 @@ describe("Search components", () => {
     test("is accessible", async () => {
       const { container } = renderWithProviders(
         <SearchFilterUncollapsed />,
-        emptyPreloadedState,
+        
       );
 
       await a11y.isAccessible(container);
@@ -193,7 +190,7 @@ describe("Search components", () => {
         );
       };
 
-      renderWithProviders(<TestWrapper />, emptyPreloadedState);
+      renderWithProviders(<TestWrapper />);
 
       const openButton = page.getByRole("button", { name: "Open Filters" });
       await userEvent.click(openButton);
@@ -216,7 +213,7 @@ describe("Search components", () => {
         );
       };
 
-      renderWithProviders(<TestWrapper />, emptyPreloadedState);
+      renderWithProviders(<TestWrapper />);
 
       await expect
         .element(page.getByText("Accessibility Filters"))
@@ -268,7 +265,7 @@ describe("Search components", () => {
         );
       };
 
-      renderWithProviders(<TestWrapper />, emptyPreloadedState);
+      renderWithProviders(<TestWrapper />);
 
       // Wait for the modal to fully render
       await expect
@@ -328,7 +325,7 @@ describe("Search components", () => {
         );
       };
 
-      renderWithProviders(<TestWrapper />, emptyPreloadedState);
+      renderWithProviders(<TestWrapper />);
 
       await expect
         .element(page.getByText("Accessibility Filters"))
@@ -385,7 +382,7 @@ describe("Search components", () => {
         );
       };
 
-      renderWithProviders(<TestWrapper />, emptyPreloadedState);
+      renderWithProviders(<TestWrapper />);
 
       const applyButton = page.getByRole("button", { name: "Apply Filters" });
       await userEvent.click(applyButton);
@@ -405,7 +402,7 @@ describe("Search components", () => {
         );
       };
 
-      renderWithProviders(<TestWrapper />, emptyPreloadedState);
+      renderWithProviders(<TestWrapper />);
 
       const clearButton = page.getByRole("button", { name: "Clear All" });
       await expect.element(clearButton).toBeVisible();
@@ -423,7 +420,7 @@ describe("Search components", () => {
         );
       };
 
-      renderWithProviders(<TestWrapper />, emptyPreloadedState);
+      renderWithProviders(<TestWrapper />);
 
       const firstFeatureLabel = topAccessibilityFilters[0][1];
       const firstCheckbox = page.getByLabelText(firstFeatureLabel);
@@ -441,7 +438,7 @@ describe("Search components", () => {
     test("is accessible", async () => {
       const { container } = renderWithProviders(
         <SearchFilterUncollapsed />,
-        emptyPreloadedState,
+        
       );
 
       await a11y.isAccessible(container);
