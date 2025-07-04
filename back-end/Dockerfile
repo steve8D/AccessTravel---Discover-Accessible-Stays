@@ -17,4 +17,5 @@ COPY . .
 EXPOSE 8080
 
 # Define the command to run your app
-CMD node ./src/utils/seed.ts && npm run dev
+# CMD node ./src/utils/seed.ts && npm run dev
+CMD ["sh", "-c", "npx tsx src/utils/seed.ts && npm run dev"]

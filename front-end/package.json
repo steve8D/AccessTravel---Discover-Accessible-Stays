@@ -23,6 +23,7 @@
     "@mui/x-date-pickers": "^8.5.2",
     "@open-wc/testing": "^4.0.0",
     "@reduxjs/toolkit": "^2.8.2",
+    "axios": "^1.10.0",
     "dayjs": "^1.11.13",
     "formik": "^2.4.6",
     "husky": "^9.1.7",

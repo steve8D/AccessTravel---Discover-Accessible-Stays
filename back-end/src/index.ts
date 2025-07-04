@@ -1,11 +1,16 @@
 import express from "express";
 import bodyParser from "body-parser";
 import cors from "cors";
+import dotenv from "dotenv";
 import { connectToDatabase } from "./utils/database.ts";
+import hotelRoutes from "./controller/hotel";
+
+dotenv.config();
 
 const app = express();
-const PORT = 4000;
+const PORT = process.env.PORT || 8080;
 
+// MIDDLEWARES
 app.use(bodyParser.json());
 app.use(
   cors({
@@ -14,16 +19,24 @@ app.use(
   }),
 );
 
+// ROUTES
+app.use("/api/hotels", hotelRoutes);
+
 app.get("/", (_req, res) => {
-  res.send("Hello, Express!");
+  res.send(" Hotel booking backend is running");
 });
 
-app.listen(PORT, () => {
-  console.log(`Server is running on http://localhost:${PORT}`);
-});
+const startServer = async () => {
+  try {
+    await connectToDatabase();
+    console.log("Database connected successfully.");
+    app.listen(PORT, () => {
+      console.log(`Server is running on http://localhost:${PORT}`);
+    });
+  } catch (error) {
+    console.error("Failed to connect to the database.", error);
+    process.exit(1);
+  }
+};
 
-try {
-  connectToDatabase();
-} catch (error) {
-  console.error(error);
-}
+startServer();

@@ -1,7 +1,6 @@
 import { mockHotels } from "./data/hoteldata.ts";
 import { Button, Chip, Stack } from "@mui/material";
 import ReviewModal from "./ReviewModal.tsx";
-import React from "react";
 import RoomCard from "./RoomCard.tsx";
 import type { Hotel, Room, Review } from "./types";
 import { Box, Typography } from "@mui/material";
@@ -32,7 +31,7 @@ function HotelImage({ image }: { image: string }) {
 
 export default function HotelDetailsPage() {
   const dispatch = useAppDispatch();
-  const [isOpen, setIsOpen] = React.useState(false);
+  const [isOpen, setIsOpen] = useState(false);
   const reduxReviews = useAppSelector((state) => state.reviews.reviews);
   const { filters } = useAppSelector((state) => state.search);
 
