@@ -29,6 +29,9 @@ const AuthNav = ({ name }: AuthNavProps) => {
     if (setting === "View Bookings") {
       navigate("/account/trips");
     }
+    if (setting === "Manage Account") {
+      navigate("/account");
+    }
     setAnchorElUser(null);
   };
   return (

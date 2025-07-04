@@ -8,6 +8,7 @@ import SearchResultsPage from "./SearchResultsPage";
 import CheckoutForm from "./Checkout";
 import HotelDetailsPage from "./HotelDetailsPage.tsx";
 import Reservations from "./components/Reservations.tsx";
+import ManageAccount from "./ManageAccount.tsx";
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -47,6 +48,7 @@ export default function AppRouter() {
         <Route path="/checkout" element={<CheckoutForm />} />,
         <Route path="search" element={<SearchResultsPage />} />
         <Route path="/account/trips" element={<Reservations />} />
+        <Route path="/account" element={<ManageAccount />} />
         <Route path="hotels/:id" element={<HotelDetailsPage />} />
       </Route>
     </Routes>
