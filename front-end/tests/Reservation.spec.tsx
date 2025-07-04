@@ -1,14 +1,16 @@
 import React from "react";
-import { describe, test, expect, vi, beforeEach } from "vitest";
+import { describe, test, expect } from "vitest";
 import { page } from "@vitest/browser/context";
 import { assert as a11y } from "@open-wc/testing";
 import Reservations from "../src/components/Reservations";
 import { mockReservations } from "../src/data/reservations";
 import { renderWithProviders } from "./utilities";
 
+const emptyPreloadedState = {};
+
 describe.skip("Reservations Component", () => {
   test("renders headings", async () => {
-    renderWithProviders(<Reservations />);
+    renderWithProviders(<Reservations />, emptyPreloadedState);
     await expect
       .element(page.getByRole("heading", { name: "Current Bookings" }))
       .toBeVisible();
@@ -19,7 +21,7 @@ describe.skip("Reservations Component", () => {
   });
 
   test("renders current reservations with cancel buttons", async () => {
-    renderWithProviders(<Reservations />);
+    renderWithProviders(<Reservations />, emptyPreloadedState);
     const current = mockReservations.filter((r) => r.status === "confirmed");
 
     // Get the tables
@@ -41,7 +43,7 @@ describe.skip("Reservations Component", () => {
   });
 
   test("renders past reservations with correct review button state", async () => {
-    renderWithProviders(<Reservations />);
+    renderWithProviders(<Reservations />, emptyPreloadedState);
     const past = mockReservations.filter((r) => r.status !== "confirmed");
     const reviewed = past.filter((r) => r.status === "reviewed");
     const notReviewed = past.filter((r) => r.status !== "reviewed");
@@ -79,7 +81,7 @@ describe.skip("Reservations Component", () => {
   test.skip(
     "displays all reservation data fields correctly",
     async () => {
-      renderWithProviders(<Reservations />);
+      renderWithProviders(<Reservations />, emptyPreloadedState);
 
       const reservation = mockReservations[0];
 
@@ -114,7 +116,10 @@ describe.skip("Reservations Component", () => {
   );
 
   test("is accessible", async () => {
-    const { container } = renderWithProviders(<Reservations />);
+    const { container } = renderWithProviders(
+      <Reservations />,
+      emptyPreloadedState,
+    );
 
     // Check accessibility of the rendered component
     await a11y.isAccessible(container);

@@ -21,6 +21,11 @@ type ReviewCardProps = {
   review: Review;
 };
 
+/**
+ * ReviewCard component displays a single review with user details, rating, photo, and review text.
+ * @param {Review} review - The review object containing user details, rating, photo, and review text.
+ */
+
 const ReviewCard = ({ review }: ReviewCardProps) => {
   const theme = useTheme();
   const {

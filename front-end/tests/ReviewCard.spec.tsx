@@ -8,6 +8,8 @@ import { Review } from "../src/types";
 
 describe("ReviewCard component", () => {
   const mockReview: Review = {
+    id: "review1",
+    hotelId: "hotel1",
     firstName: "Jane",
     lastInitial: "D.",
     createdAt: "2023-10-27T10:00:00Z",

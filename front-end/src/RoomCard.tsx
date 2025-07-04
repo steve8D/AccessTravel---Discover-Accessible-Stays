@@ -16,8 +16,8 @@ type RoomCardProps = {
 };
 
 /**
- * ReviewCard component displays a single review with user details, rating, photo, and review text.
- * @param {Review} review - The review object containing user details, rating, photo, and review text.
+ * RoomCard component displays information about a single hotel room
+ * @param {RoomCardProps} room, hotel - The room card object containing the room and hotel
  */
 
 const RoomCard = ({ room, hotel }: RoomCardProps) => {

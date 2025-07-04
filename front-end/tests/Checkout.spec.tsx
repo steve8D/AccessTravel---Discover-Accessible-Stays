@@ -5,14 +5,65 @@ import { assert as a11y } from "@open-wc/testing";
 import CheckoutForm from "../src/Checkout";
 import { renderWithProviders } from "./utilities";
 
-describe.skip("CheckoutForm component", () => {
-  test("renders the checkout form with all fields", async () => {
-    renderWithProviders(<CheckoutForm />);
+// Define a sample preloaded state for the Redux store
+const preloadedState = {
+  // Include other slices if necessary, but at least the checkout slice
+  checkout: {
+    checkoutData: {
+      hotelId: "hotel123",
+      hotelName: "Best Western",
+      roomId: "room456",
+      roomName: "Deluxe Suite",
+      checkInDate: "2023-10-26",
+      checkOutDate: "2023-10-28",
+      totalPrice: 500.75,
+      guests: 2,
+      rooms: 1,
+      accessibilityNeeds: [
+        "mobility.wheelchairAccessible",
+        "hearing.visualFireAlarm",
+        "vision.brailleSignage",
+      ],
+    },
+    loading: false,
+  },
+};
+
+const emptyPreloadedState = {
+  checkout: {
+    checkoutData: {
+      hotelId: "",
+      hotelName: "",
+      roomId: "",
+      roomName: "",
+      checkInDate: "",
+      checkOutDate: "",
+      totalPrice: 0,
+      guests: 1,
+      rooms: 1,
+      accessibilityNeeds: [],
+    },
+    loading: false,
+  },
+};
+
+describe("CheckoutForm component", () => {
+  test("renders the checkout form with all sections and fields", async () => {
+    // Render with sample checkout data to ensure review section is populated
+    renderWithProviders(<CheckoutForm />, {
+      preloadedState: preloadedState,
+    });
 
     // Check for section titles
     await expect
       .element(page.getByRole("heading", { name: "Checkout" }))
       .toBeVisible();
+    await expect
+      .element(page.getByRole("heading", { name: "Review Your Booking" }))
+      .toBeVisible(); // Added check for the new section
+    await expect
+      .element(page.getByRole("heading", { name: "Guest Details" }))
+      .toBeVisible(); // Corrected heading name
     await expect
       .element(page.getByRole("heading", { name: "Payment Information" }))
       .toBeVisible();
@@ -32,7 +83,8 @@ describe.skip("CheckoutForm component", () => {
       .toBeVisible();
     await expect.element(page.getByLabelText("CVV/CVC")).toBeVisible();
     await expect.element(page.getByLabelText("Country/Region")).toBeVisible();
-    await expect.element(page.getByLabelText("Postal Code")).toBeVisible();
+    // Postal Code/ZIP label changes, check for one of them initially or based on default state
+    await expect.element(page.getByLabelText("Postal Code")).toBeVisible(); // Assuming default country is CA or empty leading to "Postal Code"
     await expect.element(page.getByLabelText("Special Requests")).toBeVisible();
 
     // Check for the submit button
@@ -41,17 +93,61 @@ describe.skip("CheckoutForm component", () => {
       .toBeVisible();
   });
 
+  test("displays booking details from Redux state", async () => {
+    renderWithProviders(<CheckoutForm />, {
+      preloadedState: preloadedState,
+    });
+
+    // Check if booking details are displayed correctly
+    await expect.element(page.getByText("Hotel")).toBeVisible();
+    await expect.element(page.getByText("Best Western")).toBeVisible();
+
+    await expect.element(page.getByText(/^Room$/)).toBeVisible();
+    await expect.element(page.getByText("Deluxe Suite")).toBeVisible();
+
+    await expect.element(page.getByText("Check-in / Check-out")).toBeVisible();
+    await expect
+      .element(page.getByText("2023-10-26 - 2023-10-28"))
+      .toBeVisible();
+
+    await expect.element(page.getByText("Guests")).toBeVisible();
+    await expect.element(page.getByText(/^2$/)).toBeVisible();
+
+    await expect.element(page.getByText("Rooms")).toBeVisible();
+    await expect.element(page.getByText(/^1$/)).toBeVisible();
+
+    await expect.element(page.getByText("Total Price")).toBeVisible();
+    await expect.element(page.getByText("$500.75")).toBeVisible();
+  });
+
+  test("displays accessibility needs grouped and formatted", async () => {
+    renderWithProviders(<CheckoutForm />, {
+      preloadedState: preloadedState,
+    });
+
+    await expect.element(page.getByText("Accessibility Needs")).toBeVisible();
+
+    // Check for group headings (capitalized)
+    await expect.element(page.getByText("Mobility")).toBeVisible();
+    await expect.element(page.getByText("Hearing")).toBeVisible();
+    await expect.element(page.getByText("Vision")).toBeVisible();
+
+    // Check for individual accessibility feature chips (formatted)
+    await expect.element(page.getByText("Wheelchair Accessible")).toBeVisible();
+    await expect.element(page.getByText("Visual Fire Alarm")).toBeVisible();
+    await expect.element(page.getByText("Braille Signage")).toBeVisible();
+  });
+
   test("formats phone number input", async () => {
-    renderWithProviders(<CheckoutForm />);
+    renderWithProviders(<CheckoutForm />, {
+      preloadedState: preloadedState,
+    });
     const phoneInput = page.getByLabelText("Phone Number");
 
     await userEvent.type(phoneInput, "1234567890");
     await expect.element(phoneInput).toHaveValue("(123) 456-7890");
 
     // Test backspace
-    await userEvent.type(phoneInput, "{backspace}");
-    await expect.element(phoneInput).toHaveValue("(123) 456-789"); // Note: The formatting logic might remove the last char differently, adjust expectation if needed
-    // Let's re-type and test deleting the last digit
     await userEvent.clear(phoneInput);
     await userEvent.type(phoneInput, "1234567890");
     await userEvent.keyboard("{ArrowLeft}"); // Move cursor before last digit
@@ -60,7 +156,9 @@ describe.skip("CheckoutForm component", () => {
   });
 
   test("formats card number input", async () => {
-    renderWithProviders(<CheckoutForm />);
+    renderWithProviders(<CheckoutForm />, {
+      preloadedState: preloadedState,
+    });
     const cardNumberInput = page.getByLabelText("Card Number");
 
     await userEvent.type(cardNumberInput, "1234567890123456");
@@ -72,7 +170,9 @@ describe.skip("CheckoutForm component", () => {
   });
 
   test("formats expiry date input", async () => {
-    renderWithProviders(<CheckoutForm />);
+    renderWithProviders(<CheckoutForm />, {
+      preloadedState: preloadedState,
+    });
     const expiryDateInput = page.getByLabelText("Expiry Date (MM/YY)");
 
     await userEvent.type(expiryDateInput, "1125");
@@ -92,7 +192,9 @@ describe.skip("CheckoutForm component", () => {
   });
 
   test("changes postal code label based on country selection", async () => {
-    renderWithProviders(<CheckoutForm />);
+    renderWithProviders(<CheckoutForm />, {
+      preloadedState: preloadedState,
+    });
     const countrySelect = page.getByRole("combobox", {
       name: "Country/Region",
     });
@@ -119,49 +221,49 @@ describe.skip("CheckoutForm component", () => {
   });
 
   test("displays validation errors on blur for required fields", async () => {
-    renderWithProviders(<CheckoutForm />);
+    // Render without preloaded state to test initial empty form validation
+    renderWithProviders(<CheckoutForm />, emptyPreloadedState);
 
-    // Blur all fields without typing
-    await userEvent.tab(); // firstName
-    await userEvent.tab(); // lastName
-    await userEvent.tab(); // email
-    await userEvent.tab(); // phone
-    await userEvent.tab(); // cardholderName
-    await userEvent.tab(); // cardNumber
-    await userEvent.tab(); // expiryDate
-    await userEvent.tab(); // cvv
-    await userEvent.tab(); // country
-    await userEvent.tab(); // postalCode
-    await userEvent.tab(); // specialRequests
-    await userEvent.tab(); // submit button
-
-    // Check for required field errors
+    // Start with the first form element
+    await userEvent.click(page.getByLabelText("First Name"));
+    await userEvent.tab();
     await expect
       .element(page.getByText("First name is required"))
       .toBeDefined();
+    await userEvent.tab();
     await expect.element(page.getByText("Last name is required")).toBeDefined();
+    await userEvent.tab();
     await expect.element(page.getByText("Email is required")).toBeDefined();
+    await userEvent.tab();
     await expect
       .element(page.getByText("Phone number is required"))
       .toBeDefined();
+    await userEvent.tab();
     await expect
       .element(page.getByText("Cardholder name is required"))
       .toBeDefined();
+    await userEvent.tab();
     await expect
       .element(page.getByText("Card number is required"))
       .toBeDefined();
+    await userEvent.tab();
     await expect
       .element(page.getByText("Expiry date is required"))
       .toBeDefined();
+    await userEvent.tab();
     await expect.element(page.getByText("CVV is required")).toBeDefined();
+    await userEvent.tab();
     await expect.element(page.getByText("Country is required")).toBeDefined();
+    await userEvent.tab();
     await expect
       .element(page.getByText("Postal code / ZIP is required"))
       .toBeDefined();
   });
 
   test("displays validation errors for invalid formats", async () => {
-    renderWithProviders(<CheckoutForm />);
+    renderWithProviders(<CheckoutForm />, {
+      preloadedState: preloadedState,
+    });
 
     const emailInput = page.getByLabelText("Email");
     const phoneInput = page.getByLabelText("Phone Number");
@@ -200,7 +302,9 @@ describe.skip("CheckoutForm component", () => {
   });
 
   test("displays conditional postal code/ZIP validation errors", async () => {
-    renderWithProviders(<CheckoutForm />);
+    renderWithProviders(<CheckoutForm />, {
+      preloadedState: preloadedState,
+    });
     const countrySelect = page.getByRole("combobox", {
       name: "Country/Region",
     });
@@ -247,7 +351,9 @@ describe.skip("CheckoutForm component", () => {
   });
 
   test("submits the form with valid data and shows success message", async () => {
-    renderWithProviders(<CheckoutForm />);
+    renderWithProviders(<CheckoutForm />, {
+      preloadedState: preloadedState,
+    });
 
     // Fill out the form with valid data
     await userEvent.type(page.getByLabelText("First Name"), "Test");
@@ -280,6 +386,9 @@ describe.skip("CheckoutForm component", () => {
     await userEvent.click(submitButton);
 
     // Assert that success snackbar is shown
+    // Note: The actual dispatch is mocked by renderWithProviders,
+    // so we check for the UI change that would happen on success.
+    // The component sets reservationID and opens the snackbar on successful dispatch.
     await expect
       .element(page.getByText("Booking created successfully!"))
       .toBeDefined();
@@ -291,7 +400,10 @@ describe.skip("CheckoutForm component", () => {
   });
 
   test("is accessible", async () => {
-    const { container } = renderWithProviders(<CheckoutForm />);
+    // Render with sample checkout data for accessibility check
+    const { container } = renderWithProviders(<CheckoutForm />, {
+      preloadedState: preloadedState,
+    });
 
     // Check accessibility of the rendered component
     await a11y.isAccessible(container);

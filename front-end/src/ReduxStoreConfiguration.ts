@@ -1,17 +1,23 @@
-import { configureStore } from "@reduxjs/toolkit";
+import { combineReducers, configureStore } from "@reduxjs/toolkit";
 import searchReducer from "./slices/searchAccommodationSlice.ts";
 import checkoutReducer from "./slices/checkoutSlice.ts";
 import reservationReducer from "./slices/reservationSlice.ts";
 import reviewsReducer from "./slices/reviewSlice.ts";
 
-export const store = configureStore({
-  reducer: {
-    search: searchReducer,
-    checkout: checkoutReducer,
-    reservation: reservationReducer,
-    reviews: reviewsReducer,
-  },
+const rootReducer = combineReducers({
+  search: searchReducer,
+  checkout: checkoutReducer,
+  reservation: reservationReducer,
+  reviews: reviewsReducer,
 });
 
-export type RootState = ReturnType<typeof store.getState>;
-export type AppDispatch = typeof store.dispatch;
+export const setupStore = (preloadedState?: Partial<RootState>) => {
+  return configureStore({
+    reducer: rootReducer,
+    preloadedState,
+  });
+};
+
+export type RootState = ReturnType<typeof rootReducer>;
+export type AppStore = ReturnType<typeof setupStore>;
+export type AppDispatch = AppStore["dispatch"];

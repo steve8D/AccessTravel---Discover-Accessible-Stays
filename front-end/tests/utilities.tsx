@@ -1,22 +1,20 @@
-import React from "react";
+import React, { PropsWithChildren } from "react";
 import { render } from "vitest-browser-react";
-import { store } from "../src/ReduxStoreConfiguration";
+import { setupStore } from "../src/ReduxStoreConfiguration";
 import { Provider } from "react-redux";
-import { AccessibilityFeatures } from "../src/types";
 
 // This utility function wraps the provided React element with the Redux Provider
-export const renderWithProviders = (
+export function renderWithProviders(
   ui: React.ReactElement,
-  p0?: {
-    preloadedState: {
-      search: {
-        filters: { accessibilityFeatures: AccessibilityFeatures[] };
-        isLoading: boolean;
-      };
-    };
+  {
+    preloadedState = {},
+    // Automatically create a store instance if no store was passed in
+    store = setupStore(preloadedState),
+    ...renderOptions
   },
-) => {
-  return render(
-    <Provider store={store}>{React.cloneElement(ui, { ...p0 })}</Provider>,
-  );
-};
+) {
+  function Wrapper({ children }: PropsWithChildren<unknown>): JSX.Element {
+    return <Provider store={store}>{children}</Provider>;
+  }
+  return { store, ...render(ui, { wrapper: Wrapper, ...renderOptions }) };
+}

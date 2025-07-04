@@ -9,6 +9,8 @@ import { Review } from "../src/types";
 describe("ReviewModal component", () => {
   const mockReviews: Review[] = [
     {
+      id: "review1",
+      hotelId: "hotel1",
       firstName: "Jane",
       lastInitial: "D.",
       createdAt: "2023-10-27T10:00:00Z",
@@ -18,6 +20,8 @@ describe("ReviewModal component", () => {
       thumbnailAlt: "Hotel exterior",
     },
     {
+      id: "review2",
+      hotelId: "hotel2",
       firstName: "John",
       lastInitial: "S.",
       createdAt: "2023-10-28T11:00:00Z",
