@@ -37,9 +37,9 @@ const RoomCard = ({ room, hotel }: RoomCardProps) => {
   const handleClick = () => {
     dispatch(
       setCheckoutData({
-        roomId: room.id,
-        roomName: room.name,
-        hotelId: hotel.id,
+        roomId: room._id,
+        roomName: room.roomName,
+        hotelId: hotel._id,
         hotelName: hotel.name,
         checkInDate: dayjs(filters.checkIn).format("YYYY-MM-DD"),
         checkOutDate: dayjs(filters.checkOut).format("YYYY-MM-DD"),
@@ -72,19 +72,20 @@ const RoomCard = ({ room, hotel }: RoomCardProps) => {
                   sx={{ alignItems: "center" }}
                   gutterBottom
                 >
-                  {room.name}
+                  {room.roomName}
                 </Typography>
                 <Box
                   sx={{
                     alignItems: "normal",
                     width: "100%",
-                    overflow: "hidden",
-                    textWrap: "nowrap",
                   }}
                 >
-                  <Typography variant="body1" gutterBottom>
-                    {room.desc.length > 0 ? room.desc : "No description."}
-                  </Typography>
+                  {/* <Typography variant="body1" gutterBottom>
+                    {room.description.length > 0
+                      ? room.description
+                      : "No description."}
+                  </Typography> */}
+                  {/* ^ too long for current component size */}
                   <Typography variant="body1" gutterBottom>
                     Price per Night: <br /> ${room.pricePerNight.toString()}
                   </Typography>
@@ -117,8 +118,8 @@ const RoomCard = ({ room, hotel }: RoomCardProps) => {
                     width: "100%",
                     height: "100%",
                   }}
-                  src={room.image}
-                  alt="User generated image."
+                  src={room.images[0].url}
+                  alt={room.images[0].imageDescription || "Room Image"}
                 />
               </Box>
             </Grid>

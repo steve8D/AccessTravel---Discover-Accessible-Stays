@@ -1,10 +1,14 @@
-import express, { type Request, type Response } from "express";
+import express, {
+  type Request,
+  type Response,
+  type RequestHandler,
+} from "express";
 import { HotelModel } from "../models/hotel";
 
 const router = express.Router();
 
 // Returns list of cities from the DB
-router.get("/cities", async (req, res) => {
+router.get("/cities", async (_req, res) => {
   try {
     const rawCities = await HotelModel.distinct("city");
 
@@ -60,4 +64,14 @@ router.get("/search", async (req: Request, res: Response) => {
   }
 });
 
+const getHotelById: RequestHandler = async (req, res): Promise<void> => {
+  const hotel = await HotelModel.findById(req.params.id).populate("rooms");
+  if (!hotel) {
+    res.status(404).json({ message: "Hotel not found" });
+    return;
+  }
+  res.json(hotel);
+};
+
+router.get("/:id", getHotelById);
 export default router;

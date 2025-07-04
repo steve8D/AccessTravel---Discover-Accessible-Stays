@@ -1,4 +1,3 @@
-import { mockHotels } from "./data/hoteldata.ts";
 import { Button, Chip, Stack } from "@mui/material";
 import ReviewModal from "./ReviewModal.tsx";
 import RoomCard from "./RoomCard.tsx";
@@ -12,6 +11,14 @@ import dayjs from "dayjs";
 import { useParams } from "react-router";
 import { useAppDispatch, useAppSelector } from "./ReduxHooks.ts";
 import { updateFilters } from "./slices/searchAccommodationSlice.ts";
+import { useEffect, useState } from "react";
+import axios from "axios";
+
+function decodeHtml(html: string): string {
+  const txt = document.createElement("textarea");
+  txt.innerHTML = html;
+  return txt.value;
+}
 
 function HotelImage({ image }: { image: string }) {
   return (
@@ -34,29 +41,45 @@ export default function HotelDetailsPage() {
   const [isOpen, setIsOpen] = useState(false);
   const reduxReviews = useAppSelector((state) => state.reviews.reviews);
   const { filters } = useAppSelector((state) => state.search);
-
   const { id } = useParams();
-  if (!id) {
-    return <Box>Invalid ID</Box>;
-  }
-  let hotel = mockHotels.find((x) => x.id === id);
-  if (!hotel) {
-    return <Box>No Item</Box>;
-  }
-  hotel = hotel as Hotel;
-  const rooms = hotel.rooms;
+
+  const [hotel, setHotel] = useState<Hotel | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const API_BASE_URL = "http://localhost:8080/api";
+
+    const fetchHotel = async () => {
+      try {
+        const res = await axios.get(`${API_BASE_URL}/hotels/${id}`);
+        setHotel(res.data);
+      } catch (err) {
+        console.error("Failed to fetch hotel:", err);
+        setError("Hotel not found");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchHotel();
+  }, [id]);
+
+  if (loading) return <Box>Loading...</Box>;
+  if (error || !hotel) return <Box>{error || "Hotel not found"}</Box>;
+
+  const rooms = hotel.rooms || [];
   let ratingSum = 0;
-  hotel.reviews.map((review) => {
+  hotel.reviews?.forEach((review) => {
     ratingSum += review.rating;
   });
-  const averageRating = ratingSum / hotel.reviews.length;
+  const averageRating = hotel.reviews?.length
+    ? ratingSum / hotel.reviews.length
+    : 0;
 
   const staticReviews = hotel.reviews || [];
-
   const dynamicReviews = reduxReviews.filter(
-    (r: Review) => r.hotelId === hotel.id,
+    (r: Review) => r.hotelId === hotel._id,
   );
-
   const hotelReviews = [...staticReviews, ...dynamicReviews];
 
   const handleInputChange = (field: string, value: string) => {
@@ -94,7 +117,7 @@ export default function HotelDetailsPage() {
             </Typography>
             <Rating
               size="large"
-              defaultValue={averageRating}
+              value={averageRating}
               precision={0.5}
               readOnly
             />
@@ -113,9 +136,14 @@ export default function HotelDetailsPage() {
               Description
             </Typography>
             <Box sx={{ marginTop: "scale400" }}>
-              <Typography variant="body1">
-                {hotel.desc.length > 0 ? hotel.desc : "No description."}
-              </Typography>
+              {hotel.desc.length > 0 ? (
+                <Typography
+                  variant="body1"
+                  dangerouslySetInnerHTML={{ __html: decodeHtml(hotel.desc) }} // check about potential XSS
+                />
+              ) : (
+                <Typography variant="body1">No description.</Typography>
+              )}
             </Box>
           </Box>
         </Grid>
@@ -200,8 +228,8 @@ export default function HotelDetailsPage() {
             >
               {hotel.accessibilityFeatures.map((feature) => (
                 <Chip
-                  key={feature[0]}
-                  label={feature[1]}
+                  key={feature.key}
+                  label={feature.label}
                   variant="outlined"
                   sx={{ margin: "2px" }}
                 />
@@ -257,7 +285,7 @@ export default function HotelDetailsPage() {
         {rooms.map((room: Room) => {
           return (
             <Grid
-              key={room.id}
+              key={room._id}
               size={{ xs: 12, md: 4 }}
               sx={{ minHeight: "230px" }}
             >

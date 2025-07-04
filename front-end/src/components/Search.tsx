@@ -93,8 +93,10 @@ function Search() {
   }, [filters.checkIn, filters.checkOut, handleInputChange]);
 
   useEffect(() => {
+    const API_BASE_URL = "http://localhost:8080/api";
+
     axios
-      .get("/api/hotels/cities")
+      .get(`${API_BASE_URL}/hotels/cities`)
       .then((res) => {
         // console.log("Fetched cities:", res.data);
         const data = res.data;
@@ -119,7 +121,7 @@ function Search() {
     if (filters.accessibilityFeatures.length > 0) {
       for (const f of filters.accessibilityFeatures) {
         for (const category in f) {
-          const subKeys = Object.keys(f[category]);
+          const subKeys = Object.keys(f[category as keyof typeof f]);
           for (const subKey of subKeys) {
             params.append("features", `${category}.${subKey}`);
           }

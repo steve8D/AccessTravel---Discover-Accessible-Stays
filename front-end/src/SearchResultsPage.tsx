@@ -87,7 +87,7 @@ const SearchResultsPage = () => {
           ) : (
             filteredHotels.map((hotel) => (
               <Card
-                key={hotel.id}
+                key={hotel._id}
                 sx={{
                   mb: 2,
                   display: "flex",
@@ -175,7 +175,7 @@ const SearchResultsPage = () => {
               />
               {filteredHotels.map((hotel) => (
                 <Marker
-                  key={hotel.id}
+                  key={hotel._id}
                   position={[hotel.latitude, hotel.longitude]}
                   icon={customMarker}
                 >
@@ -185,7 +185,7 @@ const SearchResultsPage = () => {
                     <Button
                       variant="contained"
                       size="small"
-                      onClick={() => handleClick(hotel.id)}
+                      onClick={() => handleClick(hotel._id)}
                     >
                       View Details
                     </Button>

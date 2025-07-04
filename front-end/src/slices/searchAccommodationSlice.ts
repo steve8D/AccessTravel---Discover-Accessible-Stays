@@ -7,6 +7,8 @@ import type { SearchFilters, SearchState, Hotel } from "../types";
 import dayjs from "dayjs";
 import axios from "axios";
 
+const API_BASE_URL = "http://localhost:8080/api";
+
 // Async thunk to fetch hotels
 export const fetchHotels = createAsyncThunk(
   "search/fetchHotels",
@@ -25,7 +27,9 @@ export const fetchHotels = createAsyncThunk(
       }
     });
 
-    const res = await axios.get(`/api/hotels/search?${params.toString()}`);
+    const res = await axios.get(
+      `${API_BASE_URL}/hotels/search?${params.toString()}`,
+    );
     return res.data as Hotel[];
   },
 );

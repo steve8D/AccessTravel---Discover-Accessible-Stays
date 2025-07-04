@@ -1,7 +1,13 @@
 export interface Room {
-  id: string;
-  name: string;
-  desc: string;
+  _id: string;
+  roomName: string;
+  description: string;
   pricePerNight: number;
-  image: string;
+  images: IRoomImage[];
+}
+
+export interface IRoomImage {
+  url: string;
+  imageDescription: string;
+  mainPhoto: boolean;
 }
