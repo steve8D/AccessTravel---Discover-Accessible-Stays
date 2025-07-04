@@ -3,7 +3,7 @@ import bodyParser from "body-parser";
 import cors from "cors";
 import dotenv from "dotenv";
 import { connectToDatabase } from "./utils/database.ts";
-import hotelRoutes from "./routes/hotel";
+import hotelRoutes from "./controller/hotel";
 
 dotenv.config();
 
@@ -26,14 +26,17 @@ app.get("/", (_req, res) => {
   res.send(" Hotel booking backend is running");
 });
 
-// START SERVER
-app.listen(PORT, () => {
-  console.log(`Server is running on http://localhost:${PORT}`);
-});
+const startServer = async () => {
+  try {
+    await connectToDatabase();
+    console.log("Database connected successfully.");
+    app.listen(PORT, () => {
+      console.log(`Server is running on http://localhost:${PORT}`);
+    });
+  } catch (error) {
+    console.error("Failed to connect to the database.", error);
+    process.exit(1);
+  }
+};
 
-// CONNECT TO DB
-try {
-  connectToDatabase();
-} catch (error) {
-  console.error("DB connection failed:", error);
-}
+startServer();

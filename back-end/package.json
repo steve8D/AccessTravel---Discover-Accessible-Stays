@@ -6,16 +6,14 @@
   "private": true,
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "npx tsx --watch src/index.ts",
-    "start": "node app.js"
-  },
+    "dev": "npx tsx --watch src/index.ts"
+    },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "description": "",
   "dependencies": {
     "@types/node": "^22.15.30",
-    "axios": "^1.10.0",
     "body-parser": "^2.2.0",
     "cookie-parser": "~1.4.4",
     "cors": "^2.8.5",

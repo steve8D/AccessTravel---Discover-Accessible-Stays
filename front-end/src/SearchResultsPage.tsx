@@ -1,6 +1,5 @@
-import { useSelector } from "react-redux";
-import { useEffect, useState } from "react";
-import axios from "axios";
+import { useAppDispatch, useAppSelector } from "./ReduxHooks.ts";
+import { useEffect } from "react";
 import {
   Box,
   Card,
@@ -13,11 +12,12 @@ import {
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import type { Hotel, SearchState } from "./types";
+import type { SearchState } from "./types";
 import type { AccessibilityFeatures } from "./types/accessibilityFeatures";
 import Grid from "@mui/material/Grid";
 import Search from "./components/Search";
 import { useNavigate } from "react-router";
+import { fetchHotels } from "./slices/searchAccommodationSlice";
 
 const customMarker = new L.Icon({
   iconUrl: "/map_marker.svg",
@@ -27,49 +27,17 @@ const customMarker = new L.Icon({
 });
 
 const SearchResultsPage = () => {
-  type RootState = {
-    search: SearchState;
-  };
-
   const navigate = useNavigate();
-  const { filters } = useSelector((state: RootState) => state.search);
+  const dispatch = useAppDispatch();
+  const { filters, hotels, isLoading } = useAppSelector(
+    (state: { search: SearchState }) => state.search,
+  );
+
   const selectedFeatures = filters.accessibilityFeatures;
 
-  const [hotels, setHotels] = useState<Hotel[]>([]);
-  const [loading, setLoading] = useState(true);
-
   useEffect(() => {
-    const fetchHotels = async () => {
-      try {
-        const params = new URLSearchParams();
-
-        if (filters.location) {
-          params.append("city", filters.location.split(",")[0]);
-        }
-
-        // Accessibility features
-        filters.accessibilityFeatures.forEach((f) => {
-          for (const cat in f) {
-            for (const feat in f[cat as keyof AccessibilityFeatures]) {
-              if (f[cat as keyof AccessibilityFeatures][feat]) {
-                params.append("features", `${cat}.${feat}`);
-              }
-            }
-          }
-        });
-
-        const res = await axios.get(`/api/hotels/search?${params.toString()}`);
-        setHotels(res.data);
-      } catch (err) {
-        console.error("Failed to fetch hotels:", err);
-        setHotels([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchHotels();
-  }, [filters]);
+    dispatch(fetchHotels(filters));
+  }, [dispatch, filters]);
 
   const filteredHotels = hotels;
   const cityCenters: Record<string, [number, number]> = {
@@ -108,7 +76,7 @@ const SearchResultsPage = () => {
       >
         <Search />
         <Grid size={{ xs: 12, md: 4.5 }}>
-          {loading ? (
+          {isLoading ? (
             <Typography color="text.secondary" align="center" mt={4}>
               Loading hotels...
             </Typography>
@@ -151,8 +119,7 @@ const SearchResultsPage = () => {
                       : "N/A"}
                   </Typography>
                   <Typography variant="body2" gutterBottom>
-                    {hotel.stars ? `${hotel.stars} Stars` : "N/A"} | Rating:{" "}
-                    {hotel.externalRating > 0 ? hotel.externalRating : "N/A"}
+                    {hotel.stars ? `${hotel.stars} Stars` : "N/A"}
                   </Typography>
                   <Box mt={1} display="flex" flexWrap="wrap" gap={1}>
                     {hotel.accessibilityFeatures.map(({ key, label }) =>
@@ -178,7 +145,7 @@ const SearchResultsPage = () => {
                   <Button
                     variant="contained"
                     size="small"
-                    onClick={() => handleClick(hotel.id)}
+                    onClick={() => handleClick(hotel._id)}
                   >
                     View Details
                   </Button>

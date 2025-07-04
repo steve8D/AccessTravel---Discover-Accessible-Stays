@@ -37,8 +37,5 @@
   "workspaces": [
     "front-end",
     "back-end"
-  ],
-  "dependencies": {
-    "axios": "^1.10.0"
-  }
+  ]
 }
