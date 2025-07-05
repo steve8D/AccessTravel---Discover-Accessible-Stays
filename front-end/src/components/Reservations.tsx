@@ -12,7 +12,7 @@ import {
   Box,
   CircularProgress,
 } from "@mui/material";
-import type { Reservation, Review } from "../types";
+import type { Reservation } from "../types";
 import { useAppDispatch, useAppSelector } from "../ReduxHooks.ts";
 import { useEffect, useState } from "react";
 import { fetchReservations } from "../slices/reservationSlice.ts";
@@ -29,7 +29,6 @@ const Reservations = () => {
   const { reservations, isLoading, error } = useAppSelector(
     (state) => state.reservation,
   );
-  const reviews = useAppSelector((state) => state.reviews.reviews);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
@@ -110,9 +109,8 @@ const Reservations = () => {
                   new Date(a.checkInDate).getTime(),
               )
               .map((reservation: Reservation) => {
-                const hasReview = reviews.some(
-                  (r: Review) => r.hotelId === reservation.hotelId,
-                );
+                // Use reservation status to determine if it has been reviewed
+                const hasReview = reservation.status === "reviewed";
 
                 return (
                   <TableRow key={reservation.id}>
@@ -136,7 +134,6 @@ const Reservations = () => {
                         <Button
                           variant="contained"
                           color="primary"
-                          disabled={reservation.status !== "reviewed"}
                           onClick={() => {
                             setSelectedReservation({ ...reservation });
                             setModalOpen(true);
@@ -187,6 +184,7 @@ const Reservations = () => {
             setSelectedReservation(null);
           }}
           reservation={selectedReservation}
+          onSubmitSuccess={() => dispatch(fetchReservations({ page, limit }))}
         />
       )}
     </>

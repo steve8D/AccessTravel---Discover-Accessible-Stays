@@ -12,17 +12,20 @@ import PhotoCamera from "@mui/icons-material/PhotoCamera";
 import { useState } from "react";
 import type { Reservation, Review } from "./types";
 import { useAppDispatch } from "./ReduxHooks.ts";
-import { addReview } from "./slices/reviewSlice.ts";
+import { addReviewAndUpdateStatus } from "./slices/reviewSlice.ts";
+import { fetchReservations } from "./slices/reservationSlice.ts";
 type AddReviewModalProps = {
   open: boolean;
   onClose: () => void;
   reservation: Reservation;
+  onSubmitSuccess?: () => void;
 };
 
 const AddReviewModal = ({
   open,
   onClose,
   reservation,
+  onSubmitSuccess,
 }: AddReviewModalProps) => {
   const dispatch = useAppDispatch();
 
@@ -37,7 +40,7 @@ const AddReviewModal = ({
     }
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!rating) return;
 
     const tempUrl = image ? URL.createObjectURL(image) : "/bed.png";
@@ -53,7 +56,22 @@ const AddReviewModal = ({
       thumbnailSrc: tempUrl,
       thumbnailAlt: "User uploaded image",
     };
-    dispatch(addReview(newReview));
+
+    await dispatch(
+      addReviewAndUpdateStatus({
+        review: newReview,
+        reservationId: reservation.id,
+      }),
+    );
+
+    // After successful submission, refresh the reservations list
+    if (onSubmitSuccess) {
+      onSubmitSuccess();
+    } else {
+      // As a fallback, refresh reservations with default values if onSubmitSuccess not provided
+      dispatch(fetchReservations({ page: 1, limit: 10 }));
+    }
+
     setOpenSnackbar(true);
     setTimeout(() => onClose(), 1500);
   };

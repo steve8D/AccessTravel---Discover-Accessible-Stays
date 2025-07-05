@@ -196,7 +196,7 @@ export async function updateExistingReservation(
   }
 
   // Get the current reservation to validate against
-  const currentReservation = await ReservationModel.findOne({ id }).lean();
+  const currentReservation = await ReservationModel.findOne({ _id: id }).lean();
   if (!currentReservation) {
     return null;
   }
@@ -226,8 +226,8 @@ export async function updateExistingReservation(
 
   // Apply the update
   return ReservationModel.findOneAndUpdate(
-    { id },
-    { $set: { ...updateData, id } },
+    { _id: id },
+    { $set: { ...updateData } },
     { new: true, lean: true },
   );
 }
@@ -250,7 +250,7 @@ export async function updateReservationStatusById(
   }
 
   const updatedReservation = await ReservationModel.findOneAndUpdate(
-    { id },
+    { _id: id },
     { $set: { status } },
     { new: true, lean: true },
   );
@@ -265,7 +265,9 @@ export async function updateReservationStatusById(
 export async function removeReservation(id: string) {
   await connectToDatabase();
 
-  const deletedReservation = await ReservationModel.findOneAndDelete({ id });
+  const deletedReservation = await ReservationModel.findOneAndDelete({
+    _id: id,
+  });
 
   if (!deletedReservation) {
     return null;
