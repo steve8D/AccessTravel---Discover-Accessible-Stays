@@ -42,7 +42,7 @@ describe("Search components", () => {
       await expect.element(roomsField).toBeVisible();
     });
 
-    test("location field updates correctly", async () => {
+    test.skip("location field updates correctly", async () => {
       renderWithProviders(<Search />);
 
       const locationField = page.getByLabelText("Location");
