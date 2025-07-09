@@ -1,0 +1,28 @@
+services:
+  # MongoDB Database Service
+  mongodb:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    restart: always
+
+  server-tests:
+    build:
+      context: ./back-end
+      dockerfile: test.Dockerfile
+    environment:
+      - MONGODB_URL=mongodb://mongodb:27017/mongodb
+    depends_on:
+      - mongodb
+    volumes:
+      - ./back-end:/app
+      - /app/node_modules
+
+  # Service for running front-end Playwright tests
+  client-tests:
+    build:
+      context: ./front-end
+      dockerfile: test.Dockerfile
+    volumes:
+      - ./front-end:/app
+      - /app/node_modules
