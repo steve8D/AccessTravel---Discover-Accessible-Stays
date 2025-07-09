@@ -18,8 +18,7 @@
     "test": "run-s test:backend test:frontend",
     "typecheck:frontend": "tsc --noEmit -p tsconfig.app.json",
     "typecheck:backend": "tsc --noEmit -p tsconfig.node.json",
-    "prettier": "prettier --write ./back-end/src ./front-end/src",
-    "prepare": "husky"
+    "prettier": "prettier --write ./back-end/src ./front-end/src"
   },
   "devDependencies": {
     "@eslint/js": "^9.25.0",
