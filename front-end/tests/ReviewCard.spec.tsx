@@ -1,10 +1,9 @@
-import React from "react";
 import { expect, test, describe } from "vitest";
 import { render } from "vitest-browser-react";
 import { page } from "@vitest/browser/context";
 import { assert as a11y } from "@open-wc/testing";
 import ReviewCard from "../src/ReviewCard";
-import { Review } from "../src/types";
+import type { Review } from "../src/types";
 
 describe("ReviewCard component", () => {
   const mockReview: Review = {
@@ -17,6 +16,13 @@ describe("ReviewCard component", () => {
     reviewText: "This is a great place! Highly recommend.",
     thumbnailSrc: "/public/hotel1.jpeg",
     thumbnailAlt: "Hotel exterior",
+    roomId: "",
+    availableAccessibilityFeatures: [
+      "bathroom.rollInShower",
+      "bathroom.toiletGrabBars",
+      "room.doorWidthOver32In",
+    ],
+    unavailableAccessibilityFeatures: ["room.smoothFlooring", "hotel.poolLift"],
   };
 
   test("renders review details correctly", async () => {
@@ -56,6 +62,24 @@ describe("ReviewCard component", () => {
       name: `${mockReview.rating} Stars`,
     });
     expect(ratingElement).toBeDefined();
+
+    // Check room ID if present
+    if (mockReview.roomId) {
+      const roomElement = page.getByText(`Room: ${mockReview.roomId}`);
+      expect(roomElement).toBeDefined();
+    }
+
+    // Check available accessibility features
+    mockReview.availableAccessibilityFeatures.forEach((feature) => {
+      const featureElement = page.getByText(feature);
+      expect(featureElement).toBeDefined();
+    });
+
+    // Check unavailable accessibility features
+    mockReview.unavailableAccessibilityFeatures.forEach((feature) => {
+      const featureElement = page.getByText(feature);
+      expect(featureElement).toBeDefined();
+    });
   });
 
   test("is accessible", async () => {

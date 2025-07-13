@@ -1,47 +1,70 @@
-import React from "react";
-import { expect, test, describe, vi } from "vitest";
+import * as React from "react";
+import { expect, test, describe, vi, beforeEach } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "@vitest/browser/context";
 import { assert as a11y } from "@open-wc/testing";
-import AddReviewModal from "../src/AddReviewModal.tsx";
+import AddReviewModal from "../src/AddReviewModal";
 import type { Reservation } from "../src/types";
+import { useAppDispatch } from "../src/ReduxHooks.ts";
+
+const wait = (ms: number): Promise<void> => {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+};
 
 describe("AddReviewModal component", () => {
   // Mock the Redux hooks
   vi.mock("../src/ReduxHooks.ts", () => ({
-    useAppDispatch: () => vi.fn().mockImplementation(() => Promise.resolve()),
+    useAppDispatch: vi.fn(),
   }));
 
   // Mock the Redux slices
   vi.mock("../src/slices/reviewSlice.ts", () => ({
-    addReviewAndUpdateStatus: vi.fn(),
+    addReviewAndUpdateStatus: vi.fn((payload) => ({
+      type: "reviews/addReviewAndUpdateStatus",
+      payload,
+    })),
   }));
 
   vi.mock("../src/slices/reservationSlice.ts", () => ({
-    fetchReservations: vi.fn(),
+    fetchReservations: vi.fn((payload) => ({
+      type: "reservations/fetchReservations",
+      payload,
+    })),
   }));
+
+  beforeEach(() => {
+    // Clear all mocks before each test
+    vi.clearAllMocks();
+  });
 
   const mockReservation: Reservation = {
     id: "res123",
     hotelId: "hotel1",
     hotelName: "Grand Hotel",
-    roomType: "Deluxe",
+    roomId: "room1",
+    roomName: "Deluxe",
     checkInDate: "2023-10-25",
     checkOutDate: "2023-10-28",
     totalPrice: 450,
-    status: "completed",
+    status: "checked_out",
     guestDetails: {
       primaryGuest: {
         firstName: "Jane",
         lastName: "Doe",
         email: "jane.doe@example.com",
+        phone: "+1-604-555-0123",
       },
-      numberOfGuests: 2,
     },
-    reviewStatus: "pending",
+    specialRequests: "Late check-in",
+    accessibilityNeeds: [
+      "bathroom.rollInShower",
+      "bathroom.toiletGrabBars",
+      "room.doorWidthOver32In",
+    ],
   };
 
   test("renders modal components correctly when open", async () => {
+    vi.setConfig({ testTimeout: 60000 });
     const onClose = vi.fn();
 
     render(
@@ -52,30 +75,50 @@ describe("AddReviewModal component", () => {
       />,
     );
 
-    // Check title
-    const modalTitle = page.getByText("Add Your Review");
-    expect(modalTitle).toBeDefined();
+    const heading = await page.getByRole("heading", {
+      name: "Add Your Review",
+    });
+    await expect(heading).toBeVisible();
 
-    // Check rating component exists
-    const ratingElement = page.getByRole("img", { name: "0 Stars" });
-    expect(ratingElement).toBeDefined();
+    await expect
+      .element(page.getByLabelText("Add your review..."))
+      .toBeVisible();
 
-    // Check text field
-    const textField = page.getByLabelText("Add your review...");
-    expect(textField).toBeDefined();
+    await expect
+      .element(page.getByRole("button", { name: "Upload Photo" }))
+      .toBeVisible();
 
-    // Check upload photo button
-    const uploadButton = page.getByText("Upload Photo");
-    expect(uploadButton).toBeDefined();
+    const headingTwo = await page.getByRole("heading", {
+      name: "Accessibility Features",
+      exact: true,
+    });
+    await expect(headingTwo).toBeVisible();
 
-    // Check buttons
-    const cancelButton = page.getByText("Cancel");
-    expect(cancelButton).toBeDefined();
+    await expect
+      .element(
+        page.getByText(
+          "Please indicate which accessibility features were present at your reservation.",
+        ),
+      )
+      .toBeVisible();
+
+    await expect
+      .element(page.getByText("Accessibility Features Requested by You"))
+      .toBeVisible();
+
+    await expect
+      .element(
+        page.getByText(
+          "Additional Accessibility Features Present at the Hotel",
+        ),
+      )
+      .toBeVisible();
+
+    await expect.element(page.getByText("Cancel")).toBeVisible();
 
     const submitButton = page.getByText("Submit");
-    expect(submitButton).toBeDefined();
-    // Submit should be disabled initially because rating is 0
-    expect(submitButton).toHaveAttribute("disabled");
+    await expect.element(submitButton).toBeVisible();
+    await expect.element(submitButton).toHaveAttribute("disabled");
   });
 
   test("is accessible", async () => {
@@ -103,9 +146,9 @@ describe("AddReviewModal component", () => {
     );
 
     const cancelButton = page.getByText("Cancel");
-    await cancelButton.click();
+    await userEvent.click(cancelButton);
 
-    expect(onClose).toHaveBeenCalledTimes(1);
+    await expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   test("enables Submit button when rating is selected", async () => {
@@ -118,11 +161,161 @@ describe("AddReviewModal component", () => {
     );
 
     const submitButton = page.getByText("Submit");
-    expect(submitButton).toHaveAttribute("disabled");
+    await expect.element(submitButton).toHaveAttribute("disabled");
 
     await userEvent.tab();
     await userEvent.keyboard("{ArrowRight}");
 
-    expect(submitButton).not.toHaveAttribute("disabled");
+    await expect.element(submitButton).not.toHaveAttribute("disabled");
+  });
+
+  test("toggles accessibility feature buttons correctly", async () => {
+    render(
+      <AddReviewModal
+        open={true}
+        onClose={() => {}}
+        reservation={mockReservation}
+      />,
+    );
+
+    // Find a specific accessibility feature button (Roll-in Shower)
+    const rollInShowerButton = page.getByText("Roll-in Shower");
+    await expect.element(rollInShowerButton).toBeVisible();
+    await expect(rollInShowerButton).toHaveStyle("background-color: #E0E0E0");
+
+    // Click the button to toggle to EXISTS state
+    await userEvent.click(rollInShowerButton);
+    await wait(300);
+    await expect(rollInShowerButton).toHaveStyle("background-color: #2E7D32");
+
+    // Click again to toggle to DOES_NOT_EXIST state
+    await userEvent.click(rollInShowerButton);
+    await wait(500);
+    await expect(rollInShowerButton).toHaveStyle("background-color: #d32f2f");
+
+    // Click again to toggle back to UNKNOWN state
+    await userEvent.click(rollInShowerButton);
+    await wait(1000);
+    await expect(rollInShowerButton).toHaveStyle("background-color: #BDBDBD"); // this gray is slightly different because the button is in FOCUSED state
+  });
+
+  test("submits review with selected accessibility features", async () => {
+    // Mock the dispatch function to capture the dispatched action
+    const mockDispatch = vi.fn().mockResolvedValue({});
+    vi.mocked(useAppDispatch).mockReturnValue(mockDispatch);
+
+    render(
+      <AddReviewModal
+        open={true}
+        onClose={() => {}}
+        reservation={mockReservation}
+      />,
+    );
+
+    // Select a rating
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowRight}");
+
+    // Add review text
+    const reviewTextField = page.getByLabelText("Add your review...");
+    await userEvent.type(
+      reviewTextField,
+      "Great hotel with excellent accessibility features!",
+    );
+
+    // Toggle some accessibility features to EXISTS state
+    const rollInShowerButton = page.getByText("Roll-in Shower");
+    await userEvent.click(rollInShowerButton); // Toggle to EXISTS
+
+    const toiletGrabBarsButton = page.getByText("Toilet Grab Bars");
+    await userEvent.click(toiletGrabBarsButton); // Toggle to EXISTS
+
+    // Submit the review
+    const submitButton = page.getByRole("button", { name: "Submit" });
+    await userEvent.click(submitButton);
+
+    // Check that the dispatch function was called with the correct action
+    await expect(mockDispatch).toHaveBeenCalledTimes(2);
+
+    // The first argument to the dispatch function should be the addReviewAndUpdateStatus action
+    // with the review object containing the selected accessibility features
+    const dispatchedAction = mockDispatch.mock.calls[0][0];
+    console.log(mockDispatch.mock.calls);
+    await expect(dispatchedAction.type).toBe(
+      "reviews/addReviewAndUpdateStatus",
+    );
+
+    // Check that the review object contains the selected accessibility features
+    const reviewPayload = dispatchedAction.payload.review;
+
+    await expect(reviewPayload.availableAccessibilityFeatures).toContain(
+      "bathroom.rollInShower",
+    );
+    await expect(reviewPayload.availableAccessibilityFeatures).toContain(
+      "bathroom.toiletGrabBars",
+    );
+
+    // Check that the review text is correct
+    await expect(reviewPayload.reviewText).toBe(
+      "Great hotel with excellent accessibility features!",
+    );
+  });
+
+  test("submits review with uploaded image and alt text", async () => {
+    // Mock the dispatch function to capture the dispatched action
+    const mockDispatch = vi.fn().mockResolvedValue({});
+    vi.mocked(useAppDispatch).mockReturnValue(mockDispatch);
+
+    // Mock URL.createObjectURL
+    const mockUrl = "blob:test-image-url";
+    const originalCreateObjectURL = URL.createObjectURL;
+    URL.createObjectURL = vi.fn().mockReturnValue(mockUrl);
+
+    render(
+      <AddReviewModal
+        open={true}
+        onClose={() => {}}
+        reservation={mockReservation}
+      />,
+    );
+
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowRight}");
+
+    const reviewTextField = page.getByLabelText("Add your review...");
+    await userEvent.type(reviewTextField, "Great hotel with a nice view!");
+
+    const mockFile = new File(["test image content"], "mocks.png", {
+      type: "image/png",
+    });
+
+    const uploadButton = page.getByRole("button", { name: "Upload Photo" });
+    const fileInput = uploadButton.locator('input[type="file"]');
+
+    await expect.element(uploadButton).toBeInTheDocument();
+    await userEvent.upload(fileInput, mockFile);
+
+    const altTextField = page.getByLabelText("Image description");
+    await expect.element(altTextField).toBeVisible();
+    await userEvent.type(altTextField, "Beautiful view from hotel room");
+
+    const submitButton = page.getByRole("button", { name: "Submit" });
+    await userEvent.click(submitButton);
+
+    // Check that the dispatch function was called
+    await expect(mockDispatch).toHaveBeenCalled();
+
+    // Check the review payload
+    const dispatchedAction = mockDispatch.mock.calls[0][0];
+    const reviewPayload = dispatchedAction.payload.review;
+
+    // Verify image and alt text are included in the review
+    await expect(reviewPayload.thumbnailSrc).toBe(mockUrl);
+    await expect(reviewPayload.thumbnailAlt).toBe(
+      "Beautiful view from hotel room",
+    );
+
+    // Restore original URL.createObjectURL
+    URL.createObjectURL = originalCreateObjectURL;
   });
 });

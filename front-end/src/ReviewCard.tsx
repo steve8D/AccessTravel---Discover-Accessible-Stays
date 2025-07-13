@@ -6,16 +6,11 @@ import Box from "@mui/material/Box";
 import Rating from "@mui/material/Rating";
 import { useTheme } from "@mui/material/styles";
 import AccountCircleIcon from "@mui/icons-material/AccountCircle";
-
-export interface Review {
-  firstName: string;
-  lastInitial: string;
-  createdAt: string;
-  rating: number;
-  reviewText: string;
-  thumbnailSrc: string;
-  thumbnailAlt: string;
-}
+import CheckIcon from "@mui/icons-material/Check";
+import ClearIcon from "@mui/icons-material/Clear";
+import { Chip } from "@mui/material";
+import { accessibilityKeyToLabel } from "./utilities.ts";
+import type { Review } from "./types/review";
 
 type ReviewCardProps = {
   review: Review;
@@ -36,6 +31,8 @@ const ReviewCard = ({ review }: ReviewCardProps) => {
     reviewText,
     thumbnailSrc,
     thumbnailAlt,
+    availableAccessibilityFeatures,
+    unavailableAccessibilityFeatures,
   } = review;
 
   const name = `${firstName} ${lastInitial}`;
@@ -102,6 +99,27 @@ const ReviewCard = ({ review }: ReviewCardProps) => {
               <Typography variant="body2" sx={{ mt: theme.spacing(1) }}>
                 {reviewText}
               </Typography>
+            </Grid>
+
+            <Grid size={{ xs: 12 }}>
+              <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mt: 2 }}>
+                {availableAccessibilityFeatures.map((feature: string) => (
+                  <Chip
+                    key={feature}
+                    label={accessibilityKeyToLabel(feature)}
+                    color="success"
+                    icon={<CheckIcon />}
+                  />
+                ))}
+                {unavailableAccessibilityFeatures.map((feature: string) => (
+                  <Chip
+                    key={feature}
+                    label={accessibilityKeyToLabel(feature)}
+                    color="error"
+                    icon={<ClearIcon />}
+                  />
+                ))}
+              </Box>
             </Grid>
           </Grid>
         </CardContent>

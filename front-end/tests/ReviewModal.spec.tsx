@@ -1,16 +1,16 @@
-import React from "react";
 import { expect, test, describe, vi, beforeEach } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "@vitest/browser/context";
 import { assert as a11y } from "@open-wc/testing";
 import ReviewModal from "../src/ReviewModal";
-import { Review } from "../src/types";
+import type { Review } from "../src/types";
 
 describe("ReviewModal component", () => {
   const mockReviews: Review[] = [
     {
       id: "review1",
       hotelId: "hotel1",
+      roomId: "room1",
       firstName: "Jane",
       lastInitial: "D.",
       createdAt: "2023-10-27T10:00:00Z",
@@ -18,10 +18,21 @@ describe("ReviewModal component", () => {
       reviewText: "This is a great place!",
       thumbnailSrc: "/public/hotel1.jpeg",
       thumbnailAlt: "Hotel exterior",
+      availableAccessibilityFeatures: [
+        "bathroom.rollInShower",
+        "bathroom.toiletGrabBars",
+        "room.doorWidthOver32In",
+      ],
+      unavailableAccessibilityFeatures: [
+        "bathroom.heightAdjustableSink",
+        "bathroom.bathtubGrabBars",
+        "room.automaticDoors",
+      ],
     },
     {
       id: "review2",
       hotelId: "hotel2",
+      roomId: "room2",
       firstName: "John",
       lastInitial: "S.",
       createdAt: "2023-10-28T11:00:00Z",
@@ -29,6 +40,12 @@ describe("ReviewModal component", () => {
       reviewText: "Loved it!",
       thumbnailSrc: "/public/hotel2.jpeg",
       thumbnailAlt: "Hotel interior",
+      availableAccessibilityFeatures: [
+        "bathroom.showerSeat",
+        "hotel.stepFreeEntrance",
+        "bathroom.toiletGrabBars",
+      ],
+      unavailableAccessibilityFeatures: [],
     },
   ];
 
@@ -90,7 +107,7 @@ describe("ReviewModal component", () => {
     const closeButton = page.getByRole("button", { name: "Close" });
     await userEvent.click(closeButton);
 
-    expect(mockOnClose).toHaveBeenCalledTimes(1);
+    await expect(mockOnClose).toHaveBeenCalledTimes(1);
   });
 
   test("calls onClose when moving away from modal", async () => {
@@ -99,7 +116,7 @@ describe("ReviewModal component", () => {
     );
     // Simulate moving focus away from the modal
     await userEvent.keyboard("{Escape}");
-    expect(mockOnClose).toHaveBeenCalledTimes(1);
+    await expect(mockOnClose).toHaveBeenCalledTimes(1);
   });
 
   test("is accessible", async () => {
