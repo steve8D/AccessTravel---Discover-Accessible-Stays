@@ -3,12 +3,14 @@ import searchReducer from "./slices/searchAccommodationSlice.ts";
 import checkoutReducer from "./slices/checkoutSlice.ts";
 import reservationReducer from "./slices/reservationSlice.ts";
 import reviewsReducer from "./slices/reviewSlice.ts";
+import hotelDetailsReducer from "./slices/hotelDetailsSlice.ts";
 
 const rootReducer = combineReducers({
   search: searchReducer,
   checkout: checkoutReducer,
   reservation: reservationReducer,
   reviews: reviewsReducer,
+  hotelDetails: hotelDetailsReducer,
 });
 
 export const setupStore = (preloadedState?: Partial<RootState>) => {

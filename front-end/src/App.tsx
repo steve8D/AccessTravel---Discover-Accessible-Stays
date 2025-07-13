@@ -6,7 +6,7 @@ import AuthNav from "./AuthNav";
 import HomePage from "./HomePage";
 import SearchResultsPage from "./SearchResultsPage";
 import CheckoutForm from "./Checkout";
-import HotelDetailsPage from "./HotelDetailsPage.tsx";
+import HotelDetailsPage from "./components/HotelDetailsPage/HotelDetailsPage.tsx";
 import Reservations from "./components/Reservations.tsx";
 import ManageAccount from "./ManageAccount.tsx";
 import NotFoundPage from "./NotFoundPage.tsx";

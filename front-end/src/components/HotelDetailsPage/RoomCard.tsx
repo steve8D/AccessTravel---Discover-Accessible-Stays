@@ -1,14 +1,16 @@
 import Card from "@mui/material/Card";
 import { Button, Typography } from "@mui/material";
-import type { Hotel, Room } from "./types";
+import type { Hotel, Room } from "../../types";
 import { Box } from "@mui/material";
 import Grid from "@mui/material/Grid";
 import CardContent from "@mui/material/CardContent";
 import dayjs from "dayjs";
 import { useNavigate } from "react-router";
-import { useAppDispatch, useAppSelector } from "./ReduxHooks";
-import { setCheckoutData } from "./slices/checkoutSlice";
-import { transformAccessibilityFeatures } from "./utilities.ts";
+import { useAppDispatch, useAppSelector } from "../../ReduxHooks.ts";
+import { setCheckoutData } from "../../slices/checkoutSlice.ts";
+import { transformAccessibilityFeatures } from "../../utilities.ts";
+import { useState } from "react";
+import ImageGalleryModal from "./ImageGalleryModal.tsx";
 
 type RoomCardProps = {
   room: Room;
@@ -24,6 +26,7 @@ const RoomCard = ({ room, hotel }: RoomCardProps) => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { filters } = useAppSelector((state) => state.search);
+  const [imageModalOpen, setImageModalOpen] = useState(false);
 
   const checkInDate = dayjs(filters.checkIn).startOf("day");
   const checkOutDate = dayjs(filters.checkOut).startOf("day");
@@ -33,6 +36,14 @@ const RoomCard = ({ room, hotel }: RoomCardProps) => {
   const accessiblityNeeds = transformAccessibilityFeatures(
     filters.accessibilityFeatures,
   );
+
+  const handleImageClick = () => {
+    setImageModalOpen(true);
+  };
+
+  const handleCloseImageModal = () => {
+    setImageModalOpen(false);
+  };
 
   const handleClick = () => {
     dispatch(
@@ -54,6 +65,12 @@ const RoomCard = ({ room, hotel }: RoomCardProps) => {
 
   return (
     <Box sx={{ width: "100%", height: "100%" }}>
+      <ImageGalleryModal
+        open={imageModalOpen}
+        onClose={handleCloseImageModal}
+        title={`${room.roomName} - Photo Gallery`}
+        images={room.images}
+      />
       <Card sx={{ height: "100%" }}>
         <CardContent>
           <Grid container spacing={2} sx={{ padding: "16px", height: "100%" }}>
@@ -80,16 +97,10 @@ const RoomCard = ({ room, hotel }: RoomCardProps) => {
                     width: "100%",
                   }}
                 >
-                  {/* <Typography variant="body1" gutterBottom>
-                    {room.description.length > 0
-                      ? room.description
-                      : "No description."}
-                  </Typography> */}
-                  {/* ^ too long for current component size */}
                   <Typography variant="body1" gutterBottom>
                     Price per Night: <br /> ${room.pricePerNight.toString()}
                   </Typography>
-                  <Button variant="outlined" onClick={() => handleClick()}>
+                  <Button variant="contained" onClick={() => handleClick()}>
                     Book
                   </Button>
                 </Box>
@@ -107,19 +118,21 @@ const RoomCard = ({ room, hotel }: RoomCardProps) => {
               <Box
                 sx={{
                   width: "100%",
-                  height: "100%",
+                  height: "200px",
                   display: "flex",
                   alignItems: "center",
                 }}
               >
                 <img
                   style={{
-                    objectFit: "contain",
+                    objectFit: "cover",
                     width: "100%",
                     height: "100%",
+                    cursor: "pointer",
                   }}
                   src={room.images[0].url}
                   alt={room.images[0].imageDescription || "Room Image"}
+                  onClick={handleImageClick}
                 />
               </Box>
             </Grid>
