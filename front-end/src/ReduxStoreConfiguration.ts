@@ -3,6 +3,8 @@ import searchReducer from "./slices/searchAccommodationSlice.ts";
 import checkoutReducer from "./slices/checkoutSlice.ts";
 import reservationReducer from "./slices/reservationSlice.ts";
 import reviewsReducer from "./slices/reviewSlice.ts";
+import userReducer from "./slices/userSlice.ts";
+import notificationReducer from "./slices/notificationSlice";
 import hotelDetailsReducer from "./slices/hotelDetailsSlice.ts";
 
 const rootReducer = combineReducers({
@@ -10,6 +12,8 @@ const rootReducer = combineReducers({
   checkout: checkoutReducer,
   reservation: reservationReducer,
   reviews: reviewsReducer,
+  user: userReducer,
+  notification: notificationReducer,
   hotelDetails: hotelDetailsReducer,
 });
 

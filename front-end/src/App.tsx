@@ -1,5 +1,4 @@
 import { Routes, Route, Outlet } from "react-router";
-import { useState } from "react";
 import { Button } from "@mui/material";
 import Nav from "./Nav";
 import AuthNav from "./AuthNav";
@@ -8,26 +7,47 @@ import SearchResultsPage from "./SearchResultsPage";
 import CheckoutForm from "./Checkout";
 import HotelDetailsPage from "./components/HotelDetailsPage/HotelDetailsPage.tsx";
 import Reservations from "./components/Reservations.tsx";
+import Login from "./Login.tsx";
+import CreateUser from "./CreateUser.tsx";
 import ManageAccount from "./ManageAccount.tsx";
 import NotFoundPage from "./NotFoundPage.tsx";
+import { useAppDispatch, useAppSelector } from "./ReduxHooks.ts";
+import { auth } from "./config/firebase-config.ts";
+import NotificationSnackbar from "./components/NotificationSnackbar";
+import { onAuthStateChanged } from "firebase/auth";
+import { setUser } from "./slices/userSlice.ts";
 
 function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const toggleLogin = () => {
-    setIsLoggedIn(!isLoggedIn);
+  const loggedIn = useAppSelector((state) => state.user.loggedIn);
+  const user = useAppSelector((state) => state.user.user);
+  const dispatch = useAppDispatch();
+  let displayName = "John Smith";
+  if (user) {
+    displayName = user.firstName + user.lastName;
+  }
+  const printTokenForDebug = async () => {
+    if (auth.currentUser) {
+      const val = await auth.currentUser.getIdToken();
+      console.log(val);
+    }
   };
 
+  onAuthStateChanged(auth, (currentUser) => {
+    if (currentUser && currentUser.email) {
+      dispatch(setUser({ email: currentUser.email, uid: currentUser.uid }));
+    }
+  });
+
   return (
-    <div>
-      {isLoggedIn ? <AuthNav name={"Richard Stallman"} /> : <Nav />}
+    <>
+      {loggedIn ? <AuthNav name={displayName} /> : <Nav />}
       <main>
         <Outlet />
       </main>
-      {/* Auth Toggle UI --- To be removed later in dev */}
       <Button
         variant="contained"
         size="small"
-        onClick={toggleLogin}
+        onClick={printTokenForDebug}
         sx={{
           position: "fixed",
           bottom: "20px",
@@ -35,9 +55,10 @@ function App() {
           zIndex: 1000,
         }}
       >
-        {isLoggedIn ? "Log Out" : "Log In"}
+        Put token in console
       </Button>
-    </div>
+      <NotificationSnackbar />
+    </>
   );
 }
 
@@ -51,6 +72,8 @@ export default function AppRouter() {
         <Route path="/account/trips" element={<Reservations />} />
         <Route path="/account" element={<ManageAccount />} />
         <Route path="hotels/:id" element={<HotelDetailsPage />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/create-user" element={<CreateUser />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

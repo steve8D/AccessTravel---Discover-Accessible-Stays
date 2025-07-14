@@ -8,6 +8,10 @@ import {
 } from "./database.ts";
 import sourceHotelData from "../data/transformed_hotel_data.json" with { type: "json" };
 import mockReservations from "../data/reservations.json" with { type: "json" };
+import mockUsers from "../data/users.json" with { type: "json" };
+import type { IUserInput } from "../models/user.ts";
+import { createNewUser } from "../services/userService.ts";
+import { admin } from "../config/firebase-config.ts";
 
 await connectToDatabase();
 await dropDatabase();
@@ -33,6 +37,21 @@ for (const reservation of mockReservations) {
     console.log("Created Reservation:", createdReservation);
   } catch (error) {
     console.error("Error creating reservation:", error);
+  }
+}
+
+for (const user of mockUsers) {
+  try {
+    const uid = (await admin.auth().getUserByEmail(user.email)).uid;
+    const userData = {
+      ...user,
+      uid: uid,
+    } as IUserInput;
+
+    const createdUser = await createNewUser(userData);
+    console.log("Created User:", createdUser);
+  } catch (error) {
+    console.error("Error creating user:", error);
   }
 }
 

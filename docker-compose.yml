@@ -15,6 +15,8 @@ services:
       # Pass the database connection string as an environment variable
       # 'mongodb' is the service name, which Docker resolves to the container's IP
       - MONGODB_URL=mongodb://mongodb:27017/mongodb
+      - ACCESS_TOKEN_SECRET=63025f470490df3a9311340c413b77bc954cf2066d63bd513535d43fb98bbec6bde72b137ee57e387a2eb9bca47671ea3f519f729274ce63e8793c4c25320d17
+      - REFRESH_TOKEN_SECRET=36041ab137247ec1a57deb11c2ef56c85e726d9fbda0f7f442be2283524b4417d62134246a5feb6a6f71e8adcd3fa9cb8313e990e720a44f30d8ba9bc8b1b69f
     depends_on:
       - mongodb # This service will not start until the 'mongodb' service is running
     restart: always

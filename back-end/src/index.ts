@@ -1,8 +1,9 @@
 import express from "express";
 import bodyParser from "body-parser";
 import cors from "cors";
-import dotenv from "dotenv";
 import { connectToDatabase } from "./utils/database.ts";
+import userRouter from "./router/userRouter.ts";
+import dotenv from "dotenv";
 import hotelRoutes from "./controller/hotel";
 
 dotenv.config();
@@ -10,7 +11,6 @@ import reservationRouter from "./router/reservationRouter";
 
 const app = express();
 const PORT = process.env.PORT || 8080;
-
 // MIDDLEWARES
 app.use(bodyParser.json());
 app.use(
@@ -23,6 +23,7 @@ app.use(
 // ROUTES
 app.use("/api/hotels", hotelRoutes);
 app.use("/api/reservations", reservationRouter);
+app.use("/api/users", userRouter);
 
 app.get("/", (_req, res) => {
   res.send(" Hotel booking backend is running");

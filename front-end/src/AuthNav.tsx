@@ -12,6 +12,8 @@ import {
 } from "@mui/material";
 import TravelExploreIcon from "@mui/icons-material/TravelExplore";
 import { useNavigate } from "react-router";
+import { useAppDispatch } from "./ReduxHooks.ts";
+import { logoutUser } from "./slices/userSlice.ts";
 
 interface AuthNavProps {
   name: string;
@@ -25,12 +27,16 @@ const AuthNav = ({ name }: AuthNavProps) => {
   const handleOpenUserMenu = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorElUser(event.currentTarget);
   };
-  const handleCloseUserMenu = (setting: string) => {
+  const dispatch = useAppDispatch();
+  const handleCloseUserMenu = async (setting: string) => {
     if (setting === "View Bookings") {
       navigate("/account/trips");
     }
     if (setting === "Manage Account") {
       navigate("/account");
+    }
+    if (setting === "Logout") {
+      await dispatch(logoutUser());
     }
     setAnchorElUser(null);
   };

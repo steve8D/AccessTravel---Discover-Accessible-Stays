@@ -10,7 +10,6 @@ export const connectToDatabase = (): Promise<void> => {
       console.error("✖ MONGODB_URL is not set in environment variables.");
       console.error("Using default connection string:", MONGODB_URL);
     }
-
     if (
       mongoose.connection.readyState === 1 ||
       mongoose.connection.readyState === 2

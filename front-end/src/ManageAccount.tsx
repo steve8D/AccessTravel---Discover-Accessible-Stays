@@ -14,6 +14,7 @@ import { styled } from "@mui/material/styles";
 import { Save } from "@mui/icons-material";
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import { useAppSelector } from "./ReduxHooks.ts";
 
 const FormContainer = styled(Container)(({ theme }) => ({
   marginTop: theme.spacing(5),
@@ -50,13 +51,13 @@ const validationSchema = Yup.object({
 const ManageAccount = () => {
   const [loading, setLoading] = useState(false);
   const [openSnackbar, setOpenSnackbar] = useState(false);
+  const user = useAppSelector((state) => state.user.user);
 
   const formik = useFormik({
     initialValues: {
-      // TODO: Replace with actual user data from Redux user state or API
-      firstName: "",
-      lastName: "",
-      phone: "",
+      firstName: user.firstName ? user.firstName : "",
+      lastName: user.lastName ? user.lastName : "",
+      phone: user.phone ? user.phone.toString() : "",
       currentPassword: "",
       newPassword: "",
       confirmPassword: "",
