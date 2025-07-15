@@ -12,20 +12,35 @@ const HotelCard = ({
   hotel,
   selectedFeatures,
   onViewDetails,
+  highlight,
 }: HotelCardProps) => (
   <Card
     sx={{
       mb: 2,
       display: "flex",
       flexDirection: "column",
+      ...(highlight && {
+        border: "solid #1976d2",
+        boxShadow: "0 0 10px rgba(25, 118, 210, 0.5)",
+      }),
     }}
   >
     <Box
       onClick={() => onViewDetails(hotel._id)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onViewDetails(hotel._id);
+        }
+      }}
+      tabIndex={0}
+      role="button"
+      aria-label={`View details for ${hotel.name}, rated ${hotel.stars ? hotel.stars : "N/A"} stars`}
       sx={{
         cursor: "pointer",
+        outline: "none",
         transition: "box-shadow 0.3s, border 0.3s",
-        "&:hover": {
+        "&:hover, &:focus": {
           border: "solid #1976d2",
           boxShadow: "0 0 10px rgba(25, 118, 210, 0.5)",
         },
@@ -55,7 +70,15 @@ const HotelCard = ({
             ? `$${Math.min(...hotel.rooms.map((r) => r.pricePerNight))}`
             : "N/A"}
         </Typography>
-        <Typography variant="body2" gutterBottom>
+        <Typography
+          variant="body2"
+          gutterBottom
+          aria-label={
+            hotel.stars
+              ? `${hotel.stars} star${hotel.stars === 1 ? "" : "s"}`
+              : "No star rating"
+          }
+        >
           {hotel.stars ? `${hotel.stars} Stars` : "N/A"}
         </Typography>
         <Box mt={1} display="flex" flexWrap="wrap" gap={1}>
