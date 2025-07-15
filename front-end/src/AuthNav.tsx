@@ -36,7 +36,7 @@ const AuthNav = ({ name }: AuthNavProps) => {
       navigate("/account");
     }
     if (setting === "Logout") {
-      await dispatch(logoutUser());
+      dispatch(logoutUser());
     }
     setAnchorElUser(null);
   };

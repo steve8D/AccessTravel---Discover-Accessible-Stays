@@ -1,5 +1,6 @@
+import { useEffect, useState } from "react";
 import { Routes, Route, Outlet } from "react-router";
-import { Button } from "@mui/material";
+import { CircularProgress, Box } from "@mui/material";
 import Nav from "./Nav";
 import AuthNav from "./AuthNav";
 import HomePage from "./HomePage";
@@ -15,28 +16,15 @@ import { useAppDispatch, useAppSelector } from "./ReduxHooks.ts";
 import { auth } from "./config/firebase-config.ts";
 import NotificationSnackbar from "./components/NotificationSnackbar";
 import { onAuthStateChanged } from "firebase/auth";
-import { setUser } from "./slices/userSlice.ts";
+import { setUser, performLogout } from "./slices/userSlice.ts";
 
-function App() {
+const AppLayout = () => {
   const loggedIn = useAppSelector((state) => state.user.loggedIn);
   const user = useAppSelector((state) => state.user.user);
-  const dispatch = useAppDispatch();
-  let displayName = "John Smith";
-  if (user) {
-    displayName = user.firstName + user.lastName;
+  let displayName = "User";
+  if (user && user.firstName) {
+    displayName = `${user.firstName} ${user.lastName}`;
   }
-  const printTokenForDebug = async () => {
-    if (auth.currentUser) {
-      const val = await auth.currentUser.getIdToken();
-      console.log(val);
-    }
-  };
-
-  onAuthStateChanged(auth, (currentUser) => {
-    if (currentUser && currentUser.email) {
-      dispatch(setUser({ email: currentUser.email, uid: currentUser.uid }));
-    }
-  });
 
   return (
     <>
@@ -44,30 +32,47 @@ function App() {
       <main>
         <Outlet />
       </main>
-      <Button
-        variant="contained"
-        size="small"
-        onClick={printTokenForDebug}
-        sx={{
-          position: "fixed",
-          bottom: "20px",
-          right: "20px",
-          zIndex: 1000,
-        }}
-      >
-        Put token in console
-      </Button>
       <NotificationSnackbar />
     </>
   );
-}
+};
 
 export default function AppRouter() {
+  const dispatch = useAppDispatch();
+  const [authReady, setAuthReady] = useState(false);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      if (currentUser && currentUser.email) {
+        dispatch(setUser({ email: currentUser.email, uid: currentUser.uid }));
+      } else {
+        dispatch(performLogout());
+      }
+      setAuthReady(true);
+    });
+    return () => unsubscribe();
+  }, [dispatch]);
+
+  if (!authReady) {
+    return (
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          height: "100vh",
+        }}
+      >
+        <CircularProgress />
+      </Box>
+    );
+  }
+
   return (
     <Routes>
-      <Route path="/" element={<App />}>
+      <Route path="/" element={<AppLayout />}>
         <Route index element={<HomePage />} />
-        <Route path="/checkout" element={<CheckoutForm />} />,
+        <Route path="/checkout" element={<CheckoutForm />} />
         <Route path="search" element={<SearchResultsPage />} />
         <Route path="/account/trips" element={<Reservations />} />
         <Route path="/account" element={<ManageAccount />} />

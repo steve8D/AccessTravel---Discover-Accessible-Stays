@@ -144,13 +144,17 @@ export const loginUser = createAsyncThunk(
   },
 );
 
-export const logoutUser = createAsyncThunk("users/logout", async () => {
-  try {
-    await signOut(auth);
-  } catch (error) {
-    console.log(error);
-  }
-});
+export const logoutUser = createAsyncThunk(
+  "users/logout",
+  async (_, { dispatch }) => {
+    dispatch(performLogout());
+    try {
+      await signOut(auth);
+    } catch (error) {
+      console.log(error);
+    }
+  },
+);
 
 export const setUser = createAsyncThunk(
   "users/set",
@@ -175,7 +179,12 @@ export const setUser = createAsyncThunk(
 const userSlice = createSlice({
   name: "users",
   initialState,
-  reducers: {},
+  reducers: {
+    performLogout: (state) => {
+      state.user = initialState.user;
+      state.loggedIn = false;
+    },
+  },
   extraReducers: (builder) => {
     builder.addCase(createUser.fulfilled, (state, action) => {
       state.user = action.payload;
@@ -185,22 +194,13 @@ const userSlice = createSlice({
       state.user = action.payload;
       state.loggedIn = true;
     });
-    builder.addCase(logoutUser.fulfilled, (state) => {
-      state.user = {
-        _id: "",
-        uid: "",
-        email: "",
-        phone: "",
-        firstName: "",
-        lastName: "",
-      };
-      state.loggedIn = false;
-    });
     builder.addCase(setUser.fulfilled, (state, action) => {
       state.user = action.payload;
       state.loggedIn = true;
     });
   },
 });
+
+export const { performLogout } = userSlice.actions;
 
 export default userSlice.reducer;
