@@ -123,7 +123,6 @@ const SearchResultsPage = () => {
                 key={hotel._id}
                 hotel={hotel}
                 selectedFeatures={selectedFeatures}
-                onViewDetails={handleViewDetails}
                 highlight={selectedHotelId === hotel._id}
               />
             ))
