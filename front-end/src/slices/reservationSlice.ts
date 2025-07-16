@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import type { Reservation } from "../types";
+import { auth } from "../config/firebase-config";
 
 const API_BASE_URL = "http://localhost:8080/api";
 
@@ -59,15 +60,20 @@ export const fetchReservations = createAsyncThunk(
 export const createReservation = createAsyncThunk(
   "reservations/createReservation",
   async (
-    reservation: Omit<Reservation, "id" | "status">,
+    reservation: Omit<Reservation, "id" | "status" | "userId">,
     { rejectWithValue },
   ) => {
     try {
+      // get current users firebase token
+      const user = auth.currentUser;
+      const token = user ? await user.getIdToken() : "";
+
       const response = await fetch(`${API_BASE_URL}/reservations`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           ...reservation,

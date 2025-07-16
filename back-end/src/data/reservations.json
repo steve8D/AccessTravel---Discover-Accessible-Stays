@@ -1,5 +1,7 @@
 [
   {
+    "userId": "68775763f0145b957c209c79",
+    "userUid": "SrBAgrqDlDXxqrPKjVj3q1nG4i13",
     "hotelId": "lp19e58",
     "hotelName": "Hyatt Regency Vancouver",
     "roomId": "6865e4a89b17ae10bdfc08e6",
@@ -27,6 +29,8 @@
     "status": "confirmed"
   },
   {
+    "userId": "68775763f0145b957c209c79",
+    "userUid": "SrBAgrqDlDXxqrPKjVj3q1nG4i13",
     "hotelId": "lp19e58",
     "hotelName": "Hyatt Regency Vancouver",
     "roomId": "6865e4a89b17ae10bdfc0970",
@@ -54,6 +58,8 @@
     "status": "confirmed"
   },
   {
+    "userId": "68775763f0145b957c209c79",
+    "userUid": "SrBAgrqDlDXxqrPKjVj3q1nG4i13",
     "hotelId": "lp19e58",
     "hotelName": "Hyatt Regency Vancouver",
     "roomId": "6865e4a89b17ae10bdfc08e8",
@@ -81,6 +87,8 @@
     "status": "checked_out"
   },
   {
+    "userId": "68775763f0145b957c209c79",
+    "userUid": "SrBAgrqDlDXxqrPKjVj3q1nG4i13",
     "hotelId": "lp19e58",
     "hotelName": "Hyatt Regency Vancouver",
     "roomId": "6865e4a89b17ae10bdfc08e7",
@@ -108,6 +116,8 @@
     "status": "confirmed"
   },
   {
+    "userId": "68775763f0145b957c209c79",
+    "userUid": "SrBAgrqDlDXxqrPKjVj3q1nG4i13",
     "hotelId": "lp19e58",
     "hotelName": "Hyatt Regency Vancouver",
     "roomId": "6865e4a89b17ae10bdfc08e8",

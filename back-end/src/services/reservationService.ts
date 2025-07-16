@@ -280,3 +280,8 @@ export async function fetchReservationsByHotelId(hotelId: string) {
   await connectToDatabase();
   return ReservationModel.find({ hotelId }).lean();
 }
+
+export async function fetchReservationsByUserId(userId: string) {
+  await connectToDatabase();
+  return ReservationModel.find({ userId }).lean();
+}

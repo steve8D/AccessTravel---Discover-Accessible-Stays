@@ -112,7 +112,10 @@ export const createReservation = async (
   res: Response,
 ): Promise<Response> => {
   try {
-    const reservationData = req.body as Omit<Reservation, "id"> & {
+    const reservationData = {
+      ...req.body,
+      userId: req.user?._id, // use mongodb user id for security
+    } as Omit<Reservation, "id"> & {
       status?: ReservationStatus;
     };
     const newReservation = await createNewReservation(reservationData);

@@ -26,6 +26,26 @@ for (const hotelInput of sourceHotelData) {
   }
 }
 
+const userIdMap: Record<string, string> = {};
+for (const reservation of mockReservations) {
+  try {
+    const userId = userIdMap[reservation.userUid]; // mock data stores userUid
+    if (!userId) {
+      throw new Error("No user found for reservation (check userUid)");
+    }
+    const reservationData = {
+      ...reservation,
+      userId,
+      status: (reservation.status as ReservationStatus) || "confirmed",
+    } as Omit<Reservation, "id"> & { status?: ReservationStatus };
+
+    const createdReservation = await createNewReservation(reservationData);
+    console.log("Created Reservation:", createdReservation);
+  } catch (error) {
+    console.error("Error creating reservation:", error);
+  }
+}
+
 for (const reservation of mockReservations) {
   try {
     const reservationData = {
@@ -40,20 +60,6 @@ for (const reservation of mockReservations) {
   }
 }
 
-for (const user of mockUsers) {
-  try {
-    const uid = (await admin.auth().getUserByEmail(user.email)).uid;
-    const userData = {
-      ...user,
-      uid: uid,
-    } as IUserInput;
-
-    const createdUser = await createNewUser(userData);
-    console.log("Created User:", createdUser);
-  } catch (error) {
-    console.error("Error creating user:", error);
-  }
-}
 
 await closeDatabaseConnection();
 console.log("Database seeding completed successfully.");
