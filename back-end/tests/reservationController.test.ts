@@ -10,6 +10,7 @@ import {
 describe("Reservation Controller", () => {
   let mockRequest: Partial<Request>;
   let mockResponse: Partial<Response>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let responseObject: any = {};
 
   beforeEach(() => {

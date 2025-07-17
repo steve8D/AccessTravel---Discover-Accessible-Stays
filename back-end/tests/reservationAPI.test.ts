@@ -87,6 +87,7 @@ describe("Reservation API", () => {
             lean: vi.fn().mockResolvedValue(mockReservations),
           }),
         }),
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } as any);
 
       vi.spyOn(ReservationModel, "countDocuments").mockResolvedValue(
@@ -111,6 +112,7 @@ describe("Reservation API", () => {
             lean: vi.fn().mockResolvedValue([]),
           }),
         }),
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } as any);
 
       vi.spyOn(ReservationModel, "countDocuments").mockResolvedValue(0);
@@ -131,6 +133,7 @@ describe("Reservation API", () => {
             lean: vi.fn().mockResolvedValue([]),
           }),
         }),
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } as any);
 
       vi.spyOn(ReservationModel, "countDocuments").mockResolvedValue(0);
@@ -190,6 +193,7 @@ describe("Reservation API", () => {
         .fn()
         .mockImplementation(() => mockCreatedReservation);
       vi.spyOn(global, "ReservationModel").mockImplementation(
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         mockReservationModelConstructor as any,
       );
 
@@ -228,6 +232,7 @@ describe("Reservation API", () => {
             phone: "555-123-4567",
           },
         },
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } as any;
 
       // Mock the created reservation
@@ -260,6 +265,7 @@ describe("Reservation API", () => {
         .fn()
         .mockImplementation(() => mockCreatedReservation);
       vi.spyOn(global, "ReservationModel").mockImplementation(
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         mockReservationModelConstructor as any,
       );
 

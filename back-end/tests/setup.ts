@@ -2,6 +2,7 @@ import { vi } from "vitest";
 
 // Mock mongoose
 vi.mock("mongoose", async () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const actual = (await vi.importActual("mongoose")) as any;
   return {
     ...actual,
