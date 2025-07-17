@@ -1,35 +1,45 @@
-import { styled } from "@mui/material/styles";
 import {
   Box,
   Button,
   CircularProgress,
-  Container,
   Grid,
   TextField,
   Typography,
+  Modal,
+  IconButton,
+  Link,
 } from "@mui/material";
 import * as Yup from "yup";
 import { useState } from "react";
 import { useFormik } from "formik";
-import { useAppDispatch } from "./ReduxHooks.ts";
-import { useNavigate } from "react-router";
-import { loginUser } from "./slices/userSlice.ts";
+import { useAppDispatch } from "../ReduxHooks.ts";
+import { loginUser } from "../slices/userSlice.ts";
 import { FirebaseError } from "@firebase/util";
 import { AuthErrorCodes } from "firebase/auth";
-import { showNotification } from "./slices/notificationSlice.ts";
+import { showNotification } from "../slices/notificationSlice.ts";
+import CloseIcon from "@mui/icons-material/Close";
 
-const FormContainer = styled(Container)(({ theme }) => ({
-  marginTop: theme.spacing(5),
-  marginBottom: theme.spacing(5),
-  padding: theme.spacing(3),
-  backgroundColor: theme.palette.background.paper,
-  borderRadius: theme.shape.borderRadius,
-  boxShadow: theme.shadows[3],
-}));
-
-const Section = styled("div")(({ theme }) => ({
-  marginBottom: theme.spacing(4),
-}));
+const modalStyle = {
+  position: "absolute",
+  top: "50%",
+  left: "50%",
+  transform: "translate(-50%, -50%)",
+  width: {
+    xs: "90%",
+    sm: 500,
+    md: 500,
+  },
+  maxHeight: "90vh",
+  overflowY: "auto",
+  bgcolor: "background.paper",
+  boxShadow: 24,
+  p: {
+    xs: 2,
+    sm: 3,
+    md: 4,
+  },
+  borderRadius: 2,
+};
 
 const validationSchema = Yup.object({
   email: Yup.string()
@@ -38,14 +48,18 @@ const validationSchema = Yup.object({
   password: Yup.string()
     .nullable()
     .required("Please enter password")
-    .max(256, "Password too long")
     .min(8, "Password too short"),
 });
 
-const Login = () => {
+interface LoginModalProps {
+  open: boolean;
+  onClose: () => void;
+  onSwitchToSignup: () => void;
+}
+
+const LoginModal = ({ open, onClose, onSwitchToSignup }: LoginModalProps) => {
   const [loading, setLoading] = useState(false);
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
 
   const formik = useFormik({
     initialValues: {
@@ -53,28 +67,27 @@ const Login = () => {
       password: "",
     },
     validationSchema: validationSchema,
-    onSubmit: async (values) => {
+    onSubmit: async (values, { resetForm }) => {
       setLoading(true);
       try {
         await dispatch(
           loginUser({ email: values.email, password: values.password }),
         ).unwrap();
-        setLoading(false);
-        navigate("/");
+
+        onClose();
         dispatch(
           showNotification({
-            message: "Welcome to AccessTravel!",
+            message: "Welcome back!",
             severity: "success",
           }),
         );
+        resetForm();
       } catch (error) {
-        setLoading(false);
         if (
           (error as Error).name === "FirebaseError" &&
           (error as FirebaseError).code ===
             AuthErrorCodes.INVALID_LOGIN_CREDENTIALS
         ) {
-          values.password = "";
           dispatch(
             showNotification({
               message: "Wrong email or password.",
@@ -85,33 +98,58 @@ const Login = () => {
           console.log(error);
           dispatch(
             showNotification({
-              message: "Unexpected error occurred during log in.",
+              message: "An unexpected error occurred during login.",
               severity: "error",
             }),
           );
         }
+      } finally {
+        setLoading(false);
       }
     },
   });
 
+  const handleClose = () => {
+    onClose();
+    formik.resetForm();
+  };
+
   return (
-    <FormContainer maxWidth="md">
-      <Typography variant="h5" component="h1" gutterBottom>
-        Login
-      </Typography>
-      <form onSubmit={formik.handleSubmit}>
-        <Section>
-          <Typography variant="h6" component="h2" gutterBottom>
-            Account Information
-          </Typography>
-          <Grid container spacing={3}>
-            <Grid size={{ xs: 12, sm: 6 }}>
+    <Modal
+      open={open}
+      onClose={handleClose}
+      aria-labelledby="login-modal-title"
+    >
+      <Box sx={modalStyle}>
+        <IconButton
+          aria-label="close"
+          onClick={handleClose}
+          sx={{
+            position: "absolute",
+            right: 8,
+            top: 8,
+            color: (theme) => theme.palette.grey[500],
+          }}
+        >
+          <CloseIcon />
+        </IconButton>
+        <Typography id="login-modal-title" variant="h6" component="h2">
+          Login
+        </Typography>
+        <Typography variant="body2" sx={{ mr: "auto" }}>
+          No account?{" "}
+          <Link component="button" variant="body2" onClick={onSwitchToSignup}>
+            Sign Up
+          </Link>
+        </Typography>
+        <form onSubmit={formik.handleSubmit}>
+          <Grid container spacing={2} sx={{ mt: 2 }}>
+            <Grid size={{ xs: 12 }}>
               <TextField
                 fullWidth
                 id="email"
                 name="email"
                 label="Email"
-                placeholder="example@website.com"
                 value={formik.values.email}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -119,7 +157,7 @@ const Login = () => {
                 helperText={formik.touched.email && formik.errors.email}
               />
             </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
+            <Grid size={{ xs: 12 }}>
               <TextField
                 fullWidth
                 id="password"
@@ -136,21 +174,23 @@ const Login = () => {
               />
             </Grid>
           </Grid>
-        </Section>
-        <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-          <Button
-            color="primary"
-            variant="contained"
-            type="submit"
-            disabled={loading || !formik.isValid || !formik.dirty}
-            startIcon={loading ? <CircularProgress size={24} /> : <div></div>}
-          >
-            {loading ? "Logging In..." : "Log In"}
-          </Button>
-        </Box>
-      </form>
-    </FormContainer>
+          <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 3 }}>
+            <Button onClick={handleClose} sx={{ mr: 1 }}>
+              Cancel
+            </Button>
+            <Button
+              color="primary"
+              variant="contained"
+              type="submit"
+              disabled={loading || !formik.isValid || !formik.dirty}
+            >
+              {loading ? <CircularProgress size={24} /> : "Log In"}
+            </Button>
+          </Box>
+        </form>
+      </Box>
+    </Modal>
   );
 };
 
-export default Login;
+export default LoginModal;

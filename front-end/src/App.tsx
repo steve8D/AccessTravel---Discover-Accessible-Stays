@@ -8,8 +8,6 @@ import SearchResultsPage from "./SearchResultsPage";
 import CheckoutForm from "./Checkout";
 import HotelDetailsPage from "./components/HotelDetailsPage/HotelDetailsPage.tsx";
 import Reservations from "./components/Reservations.tsx";
-import Login from "./Login.tsx";
-import CreateUser from "./CreateUser.tsx";
 import ManageAccount from "./ManageAccount.tsx";
 import NotFoundPage from "./NotFoundPage.tsx";
 import { useAppDispatch, useAppSelector } from "./ReduxHooks.ts";
@@ -19,8 +17,8 @@ import { onAuthStateChanged } from "firebase/auth";
 import { setUser, performLogout } from "./slices/userSlice.ts";
 
 const AppLayout = () => {
-  const loggedIn = useAppSelector((state) => state.user.loggedIn);
-  const user = useAppSelector((state) => state.user.user);
+  const { loggedIn, user } = useAppSelector((state) => state.user);
+
   let displayName = "User";
   if (user && user.firstName) {
     displayName = `${user.firstName} ${user.lastName}`;
@@ -42,9 +40,11 @@ export default function AppRouter() {
   const [authReady, setAuthReady] = useState(false);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       if (currentUser && currentUser.email) {
-        dispatch(setUser({ email: currentUser.email, uid: currentUser.uid }));
+        await dispatch(
+          setUser({ email: currentUser.email, uid: currentUser.uid }),
+        );
       } else {
         dispatch(performLogout());
       }
@@ -77,8 +77,6 @@ export default function AppRouter() {
         <Route path="/account/trips" element={<Reservations />} />
         <Route path="/account" element={<ManageAccount />} />
         <Route path="hotels/:id" element={<HotelDetailsPage />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/create-user" element={<CreateUser />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

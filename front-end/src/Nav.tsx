@@ -1,15 +1,30 @@
-import { useNavigate } from "react-router";
 import { AppBar, Box, Toolbar, Typography, Button } from "@mui/material";
 import TravelExploreIcon from "@mui/icons-material/TravelExplore";
+import LoginModal from "./components/LoginModal";
+import SignupModal from "./components/SignupModal";
+import { useAppDispatch, useAppSelector } from "./ReduxHooks";
+import {
+  openLoginModal,
+  closeLoginModal,
+  openSignupModal,
+  closeSignupModal,
+} from "./slices/uiSlice";
 
 const Nav = () => {
-  const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const { isLoginModalOpen, isSignupModalOpen } = useAppSelector(
+    (state) => state.ui,
+  );
 
-  const links = [{ to: "/login", label: "Login" }].map((link) => (
-    <Button key={link.to} onClick={() => navigate(link.to)} color="inherit">
-      {link.label}
-    </Button>
-  ));
+  const handleSwitchToSignup = () => {
+    dispatch(closeLoginModal());
+    dispatch(openSignupModal());
+  };
+
+  const handleSwitchToLogin = () => {
+    dispatch(closeSignupModal());
+    dispatch(openLoginModal());
+  };
 
   return (
     <Box sx={{ flexGrow: 1, mb: 1.5 }}>
@@ -33,7 +48,19 @@ const Nav = () => {
               AccessTravel
             </Typography>
           </Box>
-          <Box>{links}</Box>
+          <Button color="inherit" onClick={() => dispatch(openLoginModal())}>
+            Login
+          </Button>
+          <LoginModal
+            open={isLoginModalOpen}
+            onClose={() => dispatch(closeLoginModal())}
+            onSwitchToSignup={handleSwitchToSignup}
+          />
+          <SignupModal
+            open={isSignupModalOpen}
+            onClose={() => dispatch(closeSignupModal())}
+            onSwitchToLogin={handleSwitchToLogin}
+          />
         </Toolbar>
       </AppBar>
     </Box>

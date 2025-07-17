@@ -1,16 +1,16 @@
 import React from "react";
 import { expect, test, describe } from "vitest";
-import { render } from "vitest-browser-react"; // Using fireEvent for menu interactions as userEvent can be tricky with portals/menus
 import { page, userEvent } from "@vitest/browser/context";
 import { assert as a11y } from "@open-wc/testing";
 import AuthNav from "../src/AuthNav";
 import { BrowserRouter } from "react-router";
+import { renderWithProviders } from "./utilities";
 
 describe("AuthNav component", () => {
   const mockUserName = "Test User";
 
   test("renders AccessTravel logo and user avatar", async () => {
-    render(
+    renderWithProviders(
       <BrowserRouter>
         <AuthNav name={mockUserName} />
       </BrowserRouter>,
@@ -25,7 +25,7 @@ describe("AuthNav component", () => {
   });
 
   test("opens menu on avatar click", async () => {
-    render(
+    renderWithProviders(
       <BrowserRouter>
         <AuthNav name={mockUserName} />
       </BrowserRouter>,
@@ -60,7 +60,7 @@ describe("AuthNav component", () => {
   });
 
   test("closes menu when a menu item is clicked", async () => {
-    render(
+    renderWithProviders(
       <BrowserRouter>
         <AuthNav name={mockUserName} />
       </BrowserRouter>,
@@ -92,7 +92,7 @@ describe("AuthNav component", () => {
   });
 
   test("closes menu when clicking outside", async () => {
-    render(
+    renderWithProviders(
       <BrowserRouter>
         <AuthNav name={mockUserName} />
       </BrowserRouter>,
@@ -122,7 +122,7 @@ describe("AuthNav component", () => {
   });
 
   test("is accessible", async () => {
-    const { container, getByRole } = render(
+    const { container, getByRole } = renderWithProviders(
       <BrowserRouter>
         <AuthNav name={mockUserName} />
       </BrowserRouter>,

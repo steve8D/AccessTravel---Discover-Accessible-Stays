@@ -7,8 +7,6 @@ import {
   Button,
   MenuItem,
   CircularProgress,
-  Snackbar,
-  Alert,
   Chip,
   Box,
 } from "@mui/material";
@@ -17,7 +15,10 @@ import { ArrowForward } from "@mui/icons-material";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { createReservation } from "./slices/reservationSlice.ts";
-import { useState, type ChangeEvent } from "react";
+import { type ChangeEvent, useEffect } from "react";
+import { useNavigate } from "react-router";
+import { showNotification } from "./slices/notificationSlice.ts";
+import { openLoginModal } from "./slices/uiSlice.ts";
 
 const FormContainer = styled(Container)(({ theme }) => ({
   marginTop: theme.spacing(5),
@@ -93,16 +94,39 @@ const validationSchema = Yup.object({
 
 const CheckoutForm = () => {
   const { checkoutData, loading } = useAppSelector((state) => state.checkout);
+  const { loggedIn, user } = useAppSelector((state) => state.user);
   const dispatch = useAppDispatch();
-  const [reservationID, setReservationID] = useState<string | null>(null);
-  const [openSnackbar, setOpenSnackbar] = useState(false);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!loggedIn) {
+      dispatch(
+        showNotification({
+          message: "You must be logged in to check out.",
+          severity: "warning",
+        }),
+      );
+      dispatch(openLoginModal());
+      return;
+    }
+
+    if (!checkoutData.hotelId || !checkoutData.roomId) {
+      dispatch(
+        showNotification({
+          message: "Please select a room to book before checking out.",
+          severity: "warning",
+        }),
+      );
+      navigate("/");
+    }
+  }, [loggedIn, checkoutData, dispatch, navigate]);
 
   const formik = useFormik({
     initialValues: {
-      firstName: "",
-      lastName: "",
-      email: "",
-      phone: "",
+      firstName: user.firstName || "",
+      lastName: user.lastName || "",
+      email: user.email || "",
+      phone: user.phone || "",
       cardholderName: "",
       cardNumber: "",
       expiryDate: "",
@@ -111,6 +135,7 @@ const CheckoutForm = () => {
       postalCode: "",
       specialRequests: "",
     },
+    enableReinitialize: true,
     validationSchema: validationSchema,
     onSubmit: async (values) => {
       const reservationData = {
@@ -140,24 +165,26 @@ const CheckoutForm = () => {
         const result = await dispatch(
           createReservation(reservationData),
         ).unwrap();
-        setReservationID(result.id);
-        setOpenSnackbar(true);
+        dispatch(
+          showNotification({
+            message: `Booking created successfully! Your reservation ID is: ${result.id}`,
+            severity: "success",
+          }),
+        );
         formik.resetForm();
+        navigate(`/account/trips`);
       } catch (error) {
         console.error("Failed to create booking:", error);
+        dispatch(
+          showNotification({
+            message:
+              "There was an error creating your booking. Please try again.",
+            severity: "error",
+          }),
+        );
       }
     },
   });
-
-  const handleSnackbarClose = (
-    _event?: React.SyntheticEvent | Event,
-    reason?: string,
-  ) => {
-    if (reason === "clickaway") {
-      return;
-    }
-    setOpenSnackbar(false);
-  };
 
   const handlePhoneNumberChange = (e: ChangeEvent<HTMLInputElement>): void => {
     const curentRawValue = formik.values.phone;
@@ -242,23 +269,13 @@ const CheckoutForm = () => {
     },
     {},
   );
+
+  if (!checkoutData.hotelId || !checkoutData.roomId) {
+    return null;
+  }
+
   return (
     <FormContainer maxWidth="md">
-      <Snackbar
-        open={openSnackbar}
-        autoHideDuration={6000}
-        onClose={handleSnackbarClose}
-        anchorOrigin={{ vertical: "top", horizontal: "center" }}
-      >
-        <Alert
-          onClose={handleSnackbarClose}
-          severity="success"
-          sx={{ width: "100%" }}
-        >
-          Booking created successfully! Your reservation ID is:
-          {reservationID}
-        </Alert>
-      </Snackbar>
       <Typography variant="h5" component="h1" gutterBottom>
         Checkout
       </Typography>
@@ -578,7 +595,7 @@ const CheckoutForm = () => {
           color="primary"
           variant="contained"
           type="submit"
-          disabled={loading || !formik.isValid}
+          disabled={loading || !formik.isValid || !formik.dirty}
           startIcon={
             loading ? <CircularProgress size={24} /> : <ArrowForward />
           }
