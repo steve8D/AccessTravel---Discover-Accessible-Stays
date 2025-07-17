@@ -1,10 +1,20 @@
 import React from "react";
-import { expect, test, describe } from "vitest";
+import { expect, test, describe, vi } from "vitest";
 import { page, userEvent } from "@vitest/browser/context";
 import { assert as a11y } from "@open-wc/testing";
 import AuthNav from "../src/AuthNav";
 import { BrowserRouter } from "react-router";
 import { renderWithProviders } from "./utilities";
+
+// Mock react-router to spy on useNavigate
+const mockNavigate = vi.fn();
+vi.mock("react-router", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("react-router")>();
+  return {
+    ...actual,
+    useNavigate: () => mockNavigate,
+  };
+});
 
 describe("AuthNav component", () => {
   const mockUserName = "Test User";
@@ -16,9 +26,14 @@ describe("AuthNav component", () => {
       </BrowserRouter>,
     );
 
-    const accessTravelLink = page.getByText("AccessTravel");
-    expect(accessTravelLink).toBeDefined();
-    expect(accessTravelLink).toHaveAttribute("href", "/");
+    const accessTravelLogo = page.getByAltText("AccessTravel Logo");
+    expect(accessTravelLogo).toBeDefined();
+
+    const buttonElement = page.getByRole("button", { name: /go to homepage/i });
+    await userEvent.click(buttonElement);
+
+    expect(mockNavigate).toHaveBeenCalledTimes(1);
+    expect(mockNavigate).toHaveBeenCalledWith("/");
 
     const userAvatar = page.getByRole("img", { name: mockUserName });
     expect(userAvatar).toBeDefined();

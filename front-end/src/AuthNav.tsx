@@ -9,8 +9,8 @@ import {
   Menu,
   MenuItem,
   Toolbar,
+  Button,
 } from "@mui/material";
-import TravelExploreIcon from "@mui/icons-material/TravelExplore";
 import { useNavigate } from "react-router";
 import { useAppDispatch } from "./ReduxHooks.ts";
 import { logoutUser } from "./slices/userSlice.ts";
@@ -45,20 +45,25 @@ const AuthNav = ({ name }: AuthNavProps) => {
       <AppBar position="static">
         <Toolbar disableGutters sx={{ px: { xs: 2, sm: 3, md: 4 } }}>
           <Box sx={{ display: "flex", flexGrow: 1, alignItems: "center" }}>
-            <TravelExploreIcon sx={{ display: "flex", mr: 1 }} />
-            <Typography
-              component="a"
-              href="/"
-              variant="h6"
-              sx={{
-                mr: 2,
-                fontWeight: 700,
-                color: "inherit",
-                textDecoration: "none",
-              }}
-            >
-              AccessTravel
-            </Typography>
+            <Box sx={{ display: "flex", flexGrow: 1, alignItems: "center" }}>
+              <Button
+                onClick={() => navigate("/")}
+                disableRipple
+                sx={{
+                  "&:hover": {
+                    boxShadow: "none",
+                    backgroundColor: "transparent",
+                  },
+                }}
+                aria-label="Go to homepage"
+              >
+                <img
+                  src="/logo.png"
+                  alt="AccessTravel Logo"
+                  style={{ height: "80px", width: "auto" }}
+                />
+              </Button>
+            </Box>
           </Box>
           <Box sx={{ flexGrow: 0 }}>
             <Tooltip title="Open settings">

@@ -1,5 +1,5 @@
-import { AppBar, Box, Toolbar, Typography, Button } from "@mui/material";
-import TravelExploreIcon from "@mui/icons-material/TravelExplore";
+import { useNavigate } from "react-router";
+import { AppBar, Box, Toolbar, Button } from "@mui/material";
 import LoginModal from "./components/LoginModal";
 import SignupModal from "./components/SignupModal";
 import { useAppDispatch, useAppSelector } from "./ReduxHooks";
@@ -11,6 +11,7 @@ import {
 } from "./slices/uiSlice";
 
 const Nav = () => {
+  const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { isLoginModalOpen, isSignupModalOpen } = useAppSelector(
     (state) => state.ui,
@@ -31,24 +32,29 @@ const Nav = () => {
       <AppBar position="static">
         <Toolbar disableGutters sx={{ px: { xs: 2, sm: 3, md: 4 } }}>
           <Box sx={{ display: "flex", flexGrow: 1, alignItems: "center" }}>
-            <TravelExploreIcon sx={{ display: "flex", mr: 1 }} />
-            <Typography
-              variant="h6"
-              component="a"
-              href="/"
+            <Button
+              onClick={() => navigate("/")}
+              disableRipple
               sx={{
-                mr: 2,
-                display: "flex",
-                fontWeight: 700,
-                color: "inherit",
-                textDecoration: "none",
-                flexGrow: 1,
+                "&:hover": {
+                  boxShadow: "none",
+                  backgroundColor: "transparent",
+                },
               }}
+              aria-label="Go to homepage"
             >
-              AccessTravel
-            </Typography>
+              <img
+                src="/logo.png"
+                alt="AccessTravel Logo"
+                style={{ height: "80px", width: "auto" }}
+              />
+            </Button>
           </Box>
-          <Button color="inherit" onClick={() => dispatch(openLoginModal())}>
+          <Button
+            color="inherit"
+            onClick={() => dispatch(openLoginModal())}
+            sx={{ fontSize: "1.1rem" }}
+          >
             Login
           </Button>
           <LoginModal

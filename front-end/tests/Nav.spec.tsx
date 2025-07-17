@@ -18,17 +18,22 @@ vi.mock("react-router", async (importOriginal) => {
 
 describe("Nav component", () => {
   test("renders AccessTravel logo and Login button", async () => {
-    const { getByText } = renderWithProviders(
+    renderWithProviders(
       <BrowserRouter>
         <Nav />
       </BrowserRouter>,
     );
 
-    const accessTravelLink = getByText("AccessTravel");
-    expect(accessTravelLink).toBeDefined();
-    expect(accessTravelLink).toHaveAttribute("href", "/");
+    const accessTravelLogo = page.getByAltText("AccessTravel Logo");
+    expect(accessTravelLogo).toBeDefined();
 
-    const loginButton = getByText("Login");
+    const buttonElement = page.getByRole("button", { name: /go to homepage/i });
+    await userEvent.click(buttonElement);
+
+    expect(mockNavigate).toHaveBeenCalledTimes(1);
+    expect(mockNavigate).toHaveBeenCalledWith("/");
+
+    const loginButton = page.getByText("Login");
     expect(loginButton).toBeDefined();
     expect(loginButton).toHaveRole("button");
   });
