@@ -1,10 +1,10 @@
 import React from "react";
 import { expect, test, describe, vi } from "vitest";
-import { render } from "vitest-browser-react";
-import { userEvent } from "@vitest/browser/context";
+import { userEvent, page } from "@vitest/browser/context";
 import { assert as a11y } from "@open-wc/testing";
 import Nav from "../src/Nav";
 import { BrowserRouter } from "react-router";
+import { renderWithProviders } from "./utilities";
 
 // Mock react-router to spy on useNavigate
 const mockNavigate = vi.fn();
@@ -18,38 +18,45 @@ vi.mock("react-router", async (importOriginal) => {
 
 describe("Nav component", () => {
   test("renders AccessTravel logo and Login button", async () => {
-    const { getByText } = render(
+    renderWithProviders(
       <BrowserRouter>
         <Nav />
       </BrowserRouter>,
     );
 
-    const accessTravelLink = getByText("AccessTravel");
-    expect(accessTravelLink).toBeDefined();
-    expect(accessTravelLink).toHaveAttribute("href", "/");
+    const accessTravelLogo = page.getByAltText("AccessTravel Logo");
+    expect(accessTravelLogo).toBeDefined();
 
-    const loginButton = getByText("Login");
+    const buttonElement = page.getByRole("button", { name: /go to homepage/i });
+    await userEvent.click(buttonElement);
+
+    expect(mockNavigate).toHaveBeenCalledTimes(1);
+    expect(mockNavigate).toHaveBeenCalledWith("/");
+
+    const loginButton = page.getByText("Login");
     expect(loginButton).toBeDefined();
     expect(loginButton).toHaveRole("button");
   });
 
-  test("clicking Login button navigates to /login", async () => {
-    const { getByText } = render(
+  test("clicking Login button dispatches openLoginModal action", async () => {
+    // Render the component with a real store to check state changes
+    const { store } = renderWithProviders(
       <BrowserRouter>
         <Nav />
       </BrowserRouter>,
     );
 
-    const loginButton = getByText("Login");
-    mockNavigate.mockClear();
+    const loginButton = page.getByRole("button", { name: "Login" });
     await userEvent.click(loginButton);
 
-    expect(mockNavigate).toHaveBeenCalledTimes(1);
-    expect(mockNavigate).toHaveBeenCalledWith("/login");
+    // Assert that the state in the Redux store has been updated correctly
+    const state = store.getState();
+    expect(state.ui.isLoginModalOpen).toBe(true);
+    expect(state.ui.isSignupModalOpen).toBe(false);
   });
 
   test("is accessible", async () => {
-    const { container } = render(
+    const { container } = renderWithProviders(
       <BrowserRouter>
         <Nav />
       </BrowserRouter>,

@@ -10,7 +10,9 @@ import { useAppDispatch, useAppSelector } from "../../ReduxHooks.ts";
 import { setCheckoutData } from "../../slices/checkoutSlice.ts";
 import { transformAccessibilityFeatures } from "../../utilities.ts";
 import { useState } from "react";
+import { showNotification } from "../../slices/notificationSlice.ts";
 import ImageGalleryModal from "./ImageGalleryModal.tsx";
+import { openLoginModal } from "../../slices/uiSlice.ts";
 
 type RoomCardProps = {
   room: Room;
@@ -26,6 +28,7 @@ const RoomCard = ({ room, hotel }: RoomCardProps) => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { filters } = useAppSelector((state) => state.search);
+  const { loggedIn } = useAppSelector((state) => state.user);
   const [imageModalOpen, setImageModalOpen] = useState(false);
 
   const checkInDate = dayjs(filters.checkIn).startOf("day");
@@ -45,7 +48,43 @@ const RoomCard = ({ room, hotel }: RoomCardProps) => {
     setImageModalOpen(false);
   };
 
-  const handleClick = () => {
+  const handleBookClick = () => {
+    if (!loggedIn) {
+      dispatch(
+        showNotification({
+          message: "Please log in to book a room.",
+          severity: "warning",
+        }),
+      );
+      dispatch(openLoginModal());
+      return;
+    }
+
+    if (!room || !hotel) {
+      dispatch(
+        showNotification({
+          message: "Please select a valid room and hotel to book.",
+          severity: "warning",
+        }),
+      );
+      return;
+    }
+
+    if (
+      !checkInDate ||
+      !checkOutDate ||
+      !checkInDate.isValid() ||
+      !checkOutDate.isValid()
+    ) {
+      dispatch(
+        showNotification({
+          message: "Please select valid check-in and check-out dates",
+          severity: "warning",
+        }),
+      );
+      return;
+    }
+
     dispatch(
       setCheckoutData({
         roomId: room._id,
@@ -100,7 +139,7 @@ const RoomCard = ({ room, hotel }: RoomCardProps) => {
                   <Typography variant="body1" gutterBottom>
                     Price per Night: <br /> ${room.pricePerNight.toString()}
                   </Typography>
-                  <Button variant="contained" onClick={() => handleClick()}>
+                  <Button variant="contained" onClick={() => handleBookClick()}>
                     Book
                   </Button>
                 </Box>

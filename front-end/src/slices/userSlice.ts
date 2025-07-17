@@ -80,8 +80,6 @@ async function setTheUserIDAssociatedWithCustomData(
 
   const json = await response.json();
 
-  alert(JSON.stringify(json.data));
-
   return json.data as User;
 }
 

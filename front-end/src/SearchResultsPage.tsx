@@ -1,23 +1,14 @@
 import { useAppDispatch, useAppSelector } from "./ReduxHooks.ts";
-import { useEffect } from "react";
-import {
-  Box,
-  Card,
-  CardContent,
-  CardActions,
-  Typography,
-  Button,
-  Chip,
-} from "@mui/material";
-import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
-import type { SearchState } from "./types";
-import type { AccessibilityFeatures } from "./types/accessibilityFeatures";
-import Grid from "@mui/material/Grid";
+import { useEffect, useState, useMemo, useRef } from "react";
+import { Box, Typography, Grid, Pagination, Button } from "@mui/material";
 import Search from "./components/Search";
-import { useNavigate } from "react-router";
+import HotelCard from "./components/HotelCard";
+import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
+import L, { type LatLngTuple } from "leaflet";
+import "leaflet/dist/leaflet.css";
 import { fetchHotels } from "./slices/searchAccommodationSlice";
+import type { Hotel, SearchState } from "./types";
+import { useNavigate } from "react-router";
 
 const customMarker = new L.Icon({
   iconUrl: "/map_marker.svg",
@@ -34,25 +25,57 @@ const SearchResultsPage = () => {
   );
 
   const selectedFeatures = filters.accessibilityFeatures;
+  const [page, setPage] = useState(1);
+  const resultsPerPage = 5;
+  const resultsTopRef = useRef<HTMLDivElement>(null);
+  const [selectedHotelId, setSelectedHotelId] = useState<string | null>(null);
 
   useEffect(() => {
     dispatch(fetchHotels(filters));
+    setPage(1); // reset page on new search
+    setSelectedHotelId(null);
   }, [dispatch, filters]);
 
-  const filteredHotels = hotels;
-  const cityCenters: Record<string, [number, number]> = {
-    Vancouver: [49.28, -123.12],
-    Edmonton: [53.5461, -113.4938],
-    Montreal: [45.5017, -73.5673],
-    Toronto: [43.65, -79.38],
-    Victoria: [48.4284, -123.3656],
-    Ottawa: [45.4215, -75.6997],
-  };
+  // since our current search results are at maximum 25 per query, it makes sense to do the calculations for pagination
+  // and map centering here however, if the database grows, we might need to implement it in the backend for performance
 
-  const mapCenter: [number, number] = cityCenters[
-    filters.location?.split(",")[0] || "Vancouver"
-  ] || [49.28, -123.12];
-  const ChangeMapCenter = ({ center }: { center: [number, number] }) => {
+  // pagination
+  const paginatedHotels = hotels.slice(
+    (page - 1) * resultsPerPage,
+    page * resultsPerPage,
+  );
+
+  // if a hotel is selected on the map, move it to the top for this page
+  const displayHotels = useMemo(() => {
+    if (!selectedHotelId) return paginatedHotels;
+    const selectedIdx = paginatedHotels.findIndex(
+      (h) => h._id === selectedHotelId,
+    );
+    if (selectedIdx === -1) return paginatedHotels;
+    const selected = paginatedHotels[selectedIdx];
+    return [
+      selected,
+      ...paginatedHotels.slice(0, selectedIdx),
+      ...paginatedHotels.slice(selectedIdx + 1),
+    ];
+  }, [paginatedHotels, selectedHotelId]);
+
+  // shows a label like "Showing 1 - 5 of 25"
+  const startIdx = (page - 1) * resultsPerPage + 1;
+  const endIdx = Math.min(page * resultsPerPage, hotels.length);
+
+  // map centering
+  const getMapCenter = (hotelsArr: Hotel[]) => {
+    if (!hotelsArr.length) return [49.28, -123.12];
+    const avgLat =
+      hotelsArr.reduce((sum, h) => sum + h.latitude, 0) / hotelsArr.length;
+    const avgLng =
+      hotelsArr.reduce((sum, h) => sum + h.longitude, 0) / hotelsArr.length;
+    return [avgLat, avgLng];
+  };
+  const mapCenter = getMapCenter(paginatedHotels);
+
+  const ChangeMapCenter = ({ center }: { center: LatLngTuple }) => {
     const map = useMap();
     useEffect(() => {
       map.setView(center);
@@ -60,11 +83,11 @@ const SearchResultsPage = () => {
     return null;
   };
 
-  const zoomLevel = 12;
-
-  const handleClick = (hotelId: string) => {
+  const handleViewDetails = (hotelId: string) => {
     navigate(`/hotels/${hotelId}`);
   };
+
+  const zoomLevel = 12;
 
   return (
     <>
@@ -76,82 +99,48 @@ const SearchResultsPage = () => {
       >
         <Search />
         <Grid size={{ xs: 12, md: 4.5 }}>
+          <div ref={resultsTopRef}></div>
+          {hotels.length > 0 && (
+            <Typography
+              variant="body2"
+              sx={{ mb: 1, fontWeight: 500 }}
+              data-testid="search-results-count"
+            >
+              Showing {startIdx} - {endIdx} of {hotels.length}
+            </Typography>
+          )}
           {isLoading ? (
             <Typography color="text.secondary" align="center" mt={4}>
               Loading hotels...
             </Typography>
-          ) : filteredHotels.length === 0 ? (
+          ) : displayHotels.length === 0 ? (
             <Typography color="text.secondary" align="center" mt={4}>
               No hotels match your filters☹️
             </Typography>
           ) : (
-            filteredHotels.map((hotel) => (
-              <Card
+            displayHotels.map((hotel) => (
+              <HotelCard
                 key={hotel._id}
-                sx={{
-                  mb: 2,
-                  display: "flex",
-                  flexDirection: "column",
-                }}
-              >
-                <CardContent sx={{ mb: 2 }}>
-                  <Box sx={{ height: 200, overflow: "hidden", mb: 1 }}>
-                    <img
-                      src={hotel.image}
-                      alt={hotel.name}
-                      style={{
-                        width: "100%",
-                        height: "200px",
-                        objectFit: "cover",
-                        objectPosition: "center",
-                        borderRadius: 4,
-                        marginBottom: 8,
-                      }}
-                    />
-                  </Box>
-                  <Typography variant="h6" gutterBottom>
-                    {hotel.name}
-                  </Typography>
-                  <Typography fontWeight="bold" gutterBottom>
-                    Starting at:{" "}
-                    {Array.isArray(hotel.rooms) && hotel.rooms.length > 0
-                      ? `$${Math.min(...hotel.rooms.map((r) => r.pricePerNight))}`
-                      : "N/A"}
-                  </Typography>
-                  <Typography variant="body2" gutterBottom>
-                    {hotel.stars ? `${hotel.stars} Stars` : "N/A"}
-                  </Typography>
-                  <Box mt={1} display="flex" flexWrap="wrap" gap={1}>
-                    {hotel.accessibilityFeatures.map(({ key, label }) =>
-                      selectedFeatures.some((f) => {
-                        const [cat, feat] = key.split(".");
-                        return f[cat as keyof AccessibilityFeatures]?.[feat];
-                      }) ? (
-                        <Chip
-                          key={key}
-                          label={label}
-                          sx={{
-                            backgroundColor: "#3677ea59",
-                            color: "#00008b",
-                            pointerEvents: "none",
-                          }}
-                          size="small"
-                        />
-                      ) : null,
-                    )}
-                  </Box>
-                </CardContent>
-                <CardActions>
-                  <Button
-                    variant="contained"
-                    size="small"
-                    onClick={() => handleClick(hotel._id)}
-                  >
-                    View Details
-                  </Button>
-                </CardActions>
-              </Card>
+                hotel={hotel}
+                selectedFeatures={selectedFeatures}
+                highlight={selectedHotelId === hotel._id}
+              />
             ))
+          )}
+          {hotels.length > resultsPerPage && (
+            <Box display="flex" justifyContent="center" mt={2}>
+              <Pagination
+                count={Math.ceil(hotels.length / resultsPerPage)}
+                page={page}
+                onChange={(_, value) => {
+                  setPage(value);
+                  setSelectedHotelId(null); // clears highlight on page change
+                  resultsTopRef.current?.scrollIntoView({ behavior: "smooth" });
+                }}
+                color="primary"
+                siblingCount={0}
+              />
+            </Box>
           )}
         </Grid>
         <Grid size={{ xs: 12, md: 7 }}>
@@ -164,20 +153,23 @@ const SearchResultsPage = () => {
             }}
           >
             <MapContainer
-              center={mapCenter}
+              center={mapCenter as LatLngTuple}
               zoom={zoomLevel}
               style={{ height: "100%", width: "100%", minHeight: "600px" }}
             >
-              <ChangeMapCenter center={mapCenter} />
+              <ChangeMapCenter center={mapCenter as LatLngTuple} />
               <TileLayer
                 attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
               />
-              {filteredHotels.map((hotel) => (
+              {paginatedHotels.map((hotel) => (
                 <Marker
                   key={hotel._id}
                   position={[hotel.latitude, hotel.longitude]}
                   icon={customMarker}
+                  eventHandlers={{
+                    click: () => setSelectedHotelId(hotel._id),
+                  }}
                 >
                   <Popup>
                     <strong>{hotel.name}</strong>
@@ -185,7 +177,7 @@ const SearchResultsPage = () => {
                     <Button
                       variant="contained"
                       size="small"
-                      onClick={() => handleClick(hotel._id)}
+                      onClick={() => handleViewDetails(hotel._id)}
                     >
                       View Details
                     </Button>

@@ -1,31 +1,46 @@
 import React from "react";
-import { expect, test, describe } from "vitest";
-import { render } from "vitest-browser-react"; // Using fireEvent for menu interactions as userEvent can be tricky with portals/menus
+import { expect, test, describe, vi } from "vitest";
 import { page, userEvent } from "@vitest/browser/context";
 import { assert as a11y } from "@open-wc/testing";
 import AuthNav from "../src/AuthNav";
 import { BrowserRouter } from "react-router";
+import { renderWithProviders } from "./utilities";
+
+// Mock react-router to spy on useNavigate
+const mockNavigate = vi.fn();
+vi.mock("react-router", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("react-router")>();
+  return {
+    ...actual,
+    useNavigate: () => mockNavigate,
+  };
+});
 
 describe("AuthNav component", () => {
   const mockUserName = "Test User";
 
   test("renders AccessTravel logo and user avatar", async () => {
-    render(
+    renderWithProviders(
       <BrowserRouter>
         <AuthNav name={mockUserName} />
       </BrowserRouter>,
     );
 
-    const accessTravelLink = page.getByText("AccessTravel");
-    expect(accessTravelLink).toBeDefined();
-    expect(accessTravelLink).toHaveAttribute("href", "/");
+    const accessTravelLogo = page.getByAltText("AccessTravel Logo");
+    expect(accessTravelLogo).toBeDefined();
+
+    const buttonElement = page.getByRole("button", { name: /go to homepage/i });
+    await userEvent.click(buttonElement);
+
+    expect(mockNavigate).toHaveBeenCalledTimes(1);
+    expect(mockNavigate).toHaveBeenCalledWith("/");
 
     const userAvatar = page.getByRole("img", { name: mockUserName });
     expect(userAvatar).toBeDefined();
   });
 
   test("opens menu on avatar click", async () => {
-    render(
+    renderWithProviders(
       <BrowserRouter>
         <AuthNav name={mockUserName} />
       </BrowserRouter>,
@@ -60,7 +75,7 @@ describe("AuthNav component", () => {
   });
 
   test("closes menu when a menu item is clicked", async () => {
-    render(
+    renderWithProviders(
       <BrowserRouter>
         <AuthNav name={mockUserName} />
       </BrowserRouter>,
@@ -92,7 +107,7 @@ describe("AuthNav component", () => {
   });
 
   test("closes menu when clicking outside", async () => {
-    render(
+    renderWithProviders(
       <BrowserRouter>
         <AuthNav name={mockUserName} />
       </BrowserRouter>,
@@ -122,7 +137,7 @@ describe("AuthNav component", () => {
   });
 
   test("is accessible", async () => {
-    const { container, getByRole } = render(
+    const { container, getByRole } = renderWithProviders(
       <BrowserRouter>
         <AuthNav name={mockUserName} />
       </BrowserRouter>,
