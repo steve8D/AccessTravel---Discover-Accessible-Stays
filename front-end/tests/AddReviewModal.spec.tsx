@@ -5,7 +5,7 @@ import { page, userEvent } from "@vitest/browser/context";
 import { assert as a11y } from "@open-wc/testing";
 import AddReviewModal from "../src/AddReviewModal";
 import type { Reservation } from "../src/types";
-import { useAppDispatch } from "../src/ReduxHooks.ts";
+import { useAppDispatch, useAppSelector } from "../src/ReduxHooks.ts";
 
 const wait = (ms: number): Promise<void> => {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -15,6 +15,15 @@ describe("AddReviewModal component", () => {
   // Mock the Redux hooks
   vi.mock("../src/ReduxHooks.ts", () => ({
     useAppDispatch: vi.fn(),
+    useAppSelector: vi.fn().mockImplementation((selector) => ({
+      loggedIn: true,
+      user: {
+        id: "user123",
+        firstName: "John",
+        lastName: "Doe",
+        email: "john.doe@example.com",
+      },
+    })),
   }));
 
   // Mock the Redux slices
@@ -35,6 +44,17 @@ describe("AddReviewModal component", () => {
   beforeEach(() => {
     // Clear all mocks before each test
     vi.clearAllMocks();
+
+    // Reset mock implementation for useAppSelector
+    vi.mocked(useAppSelector).mockImplementation((selector) => ({
+      loggedIn: true,
+      user: {
+        id: "user123",
+        firstName: "John",
+        lastName: "Doe",
+        email: "john.doe@example.com",
+      },
+    }));
   });
 
   const mockReservation: Reservation = {
@@ -235,7 +255,7 @@ describe("AddReviewModal component", () => {
     await userEvent.click(submitButton);
 
     // Check that the dispatch function was called with the correct action
-    await expect(mockDispatch).toHaveBeenCalledTimes(2);
+    await expect(mockDispatch).toHaveBeenCalledTimes(1);
 
     // The first argument to the dispatch function should be the addReviewAndUpdateStatus action
     // with the review object containing the selected accessibility features

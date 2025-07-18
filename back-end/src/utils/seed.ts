@@ -1,17 +1,21 @@
 import createHotelAndRooms from "../services/hotelService.ts";
 import { createNewReservation } from "../services/reservationService.ts";
-import type { Reservation, ReservationStatus } from "../models/reservation";
+import { createNewUser } from "../services/userService.ts";
+import { createNewReview } from "../services/reviewService.ts";
+import { admin } from "../config/firebase-config.ts";
 import {
   connectToDatabase,
   closeDatabaseConnection,
   dropDatabase,
 } from "./database.ts";
+
+import type { Reservation, ReservationStatus } from "../models/reservation";
+import type { IUserInput } from "../models/user.ts";
+
 import sourceHotelData from "../data/transformed_hotel_data.json" with { type: "json" };
 import mockReservations from "../data/reservations.json" with { type: "json" };
 import mockUsers from "../data/users.json" with { type: "json" };
-import type { IUserInput } from "../models/user.ts";
-import { createNewUser } from "../services/userService.ts";
-import { admin } from "../config/firebase-config.ts";
+import mockReviews from "../data/reviews.json" with { type: "json" };
 
 await connectToDatabase();
 await dropDatabase();
@@ -22,14 +26,13 @@ const userUidToMongoId: Record<string, string> = {};
 for (const user of mockUsers) {
   try {
     const fbUser = await admin.auth().getUserByEmail(user.email);
-    const userData = {
+    const userData: IUserInput = {
       ...user,
       uid: fbUser.uid,
-    } as IUserInput;
+    };
 
     const createdUser = await createNewUser(userData);
     userUidToMongoId[fbUser.uid] = createdUser._id.toString();
-
     console.log("Created User:", createdUser);
   } catch (error) {
     console.error("Error creating user:", error);
@@ -53,6 +56,7 @@ for (const reservation of mockReservations) {
         `No seeded user found for reservation.userUid = ${reservation.userUid}`,
       );
     }
+
     const reservationData = {
       ...reservation,
       userId: mongoUserId,
@@ -63,6 +67,25 @@ for (const reservation of mockReservations) {
     console.log("Created Reservation:", createdReservation);
   } catch (error) {
     console.error("Error creating reservation:", error);
+  }
+}
+
+for (const review of mockReviews) {
+  try {
+    const mongoUserId = mockUsers.length
+      ? userUidToMongoId[
+          (await admin.auth().getUserByEmail(mockUsers[0].email)).uid
+        ]
+      : undefined;
+
+    if (mongoUserId) {
+      review.userId = mongoUserId;
+    }
+
+    const createdReview = await createNewReview(review);
+    console.log("Created Review:", createdReview);
+  } catch (error) {
+    console.error("Error creating review:", error);
   }
 }
 
