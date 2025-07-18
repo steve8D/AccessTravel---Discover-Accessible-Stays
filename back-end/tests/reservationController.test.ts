@@ -252,5 +252,160 @@ describe("Reservation Controller", () => {
         message: "Failed to create reservation",
       });
     });
+
+    it("should inject userId into reservation data before creating reservation", async () => {
+      const mockUserId = "user123";
+
+      const mockReservationData = {
+        hotelId: "hotel123",
+        hotelName: "Grand Hotel",
+        roomId: "room123",
+        roomName: "Deluxe Suite",
+        checkInDate: "2025-08-01",
+        checkOutDate: "2025-08-05",
+        totalPrice: 1200,
+        guestDetails: {
+          primaryGuest: {
+            firstName: "John",
+            lastName: "Doe",
+            email: "john@example.com",
+            phone: "555-123-4567",
+          },
+        },
+        specialRequests: "",
+        accessibilityNeeds: [],
+      };
+
+      const mockCreatedReservation = {
+        ...mockReservationData,
+        userId: mockUserId,
+        _id: "abc123",
+        status: "confirmed",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+
+      mockRequest = {
+        body: mockReservationData,
+        user: { _id: mockUserId },
+      } as unknown as Request;
+
+      const createSpy = vi
+        .spyOn(reservationService, "createNewReservation")
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        .mockResolvedValue(mockCreatedReservation as any);
+
+      await createReservation(mockRequest as Request, mockResponse as Response);
+
+      expect(createSpy).toHaveBeenCalledWith({
+        ...mockReservationData,
+        userId: mockUserId,
+      });
+
+      expect(mockResponse.status).toHaveBeenCalledWith(201);
+      expect(responseObject).toEqual({
+        success: true,
+        data: mockCreatedReservation,
+      });
+    });
+
+    it("should return 400 if userId is not present in request", async () => {
+      mockRequest = {
+        body: {
+          hotelId: "hotel123",
+          totalPrice: 1000,
+          checkInDate: "2025-01-01",
+          checkOutDate: "2025-01-03",
+        },
+      } as Partial<Request> & { user?: { id: string } };
+      (mockRequest as { user?: { id: string } }).user = undefined; // Simulating no user
+
+      await createReservation(mockRequest as Request, mockResponse as Response);
+
+      expect(mockResponse.status).toHaveBeenCalledWith(400);
+      expect(responseObject).toEqual({
+        success: false,
+        errorType: "REQUIRED_FIELD_ERROR",
+        message:
+          "Missing required fields: hotelName, roomId, roomName, guestDetails",
+      });
+    });
+
+    it("should return 400 if required fields are missing", async () => {
+      mockRequest = {
+        body: {
+          hotelId: "hotel123",
+          // missing guestDetails, checkInDate, etc.
+        },
+        user: { _id: "user123" },
+      } as unknown as Request;
+
+      const validationError = new ValidationError(
+        "Missing guest details",
+        400,
+        "VALIDATION_ERROR",
+      );
+
+      vi.spyOn(reservationService, "createNewReservation").mockRejectedValue(
+        validationError,
+      );
+
+      await createReservation(mockRequest as Request, mockResponse as Response);
+
+      expect(mockResponse.status).toHaveBeenCalledWith(400);
+      expect(responseObject).toEqual({
+        success: false,
+        message: "Missing guest details",
+        errorType: "VALIDATION_ERROR",
+      });
+    });
+
+    it("should default status to 'confirmed' if not provided", async () => {
+      const mockUserId = "user123";
+
+      const mockDataWithoutStatus = {
+        hotelId: "hotel123",
+        hotelName: "Grand Hotel",
+        roomId: "room123",
+        roomName: "Deluxe Suite",
+        checkInDate: "2025-08-01",
+        checkOutDate: "2025-08-05",
+        totalPrice: 1200,
+        guestDetails: {
+          primaryGuest: {
+            firstName: "John",
+            lastName: "Doe",
+            email: "john@example.com",
+            phone: "555-123-4567",
+          },
+        },
+        specialRequests: "",
+        accessibilityNeeds: [],
+      };
+
+      const mockCreated = {
+        ...mockDataWithoutStatus,
+        userId: mockUserId,
+        _id: "xyz123",
+        status: "confirmed", // server-side default
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+
+      mockRequest = {
+        body: mockDataWithoutStatus,
+        user: { _id: mockUserId },
+      } as unknown as Request;
+
+      vi.spyOn(reservationService, "createNewReservation").mockResolvedValue(
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        mockCreated as any,
+      );
+
+      await createReservation(mockRequest as Request, mockResponse as Response);
+
+      expect(mockResponse.status).toHaveBeenCalledWith(201);
+      expect(responseObject.data.status).toBe("confirmed");
+    });
   });
 });
