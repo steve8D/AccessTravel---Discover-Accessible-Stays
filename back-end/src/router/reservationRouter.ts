@@ -7,6 +7,7 @@ import {
   updateReservationStatus,
   deleteReservation,
   getReservationsByHotelId,
+  getReservationsByUserId,
 } from "../controller/reservationController";
 import { authenticateToken } from "../services/userService";
 
@@ -17,6 +18,15 @@ const router = express.Router();
 router.route("/").get(async (req, res, next) => {
   try {
     await getAllReservations(req, res);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// GET user's reservations
+router.route("/user").get(authenticateToken, async (req, res, next) => {
+  try {
+    await getReservationsByUserId(req, res);
   } catch (error) {
     next(error);
   }

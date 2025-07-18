@@ -3,6 +3,7 @@ import type { Reservation, ReservationStatus } from "../types";
 export const mockReservations: Reservation[] = [
   {
     id: "res001",
+    userId: "68775763f0145b957c209c79",
     hotelId: "hotel1",
     hotelName: "Sunrise Accessibility Hotel",
     roomId: "room0",
@@ -29,6 +30,7 @@ export const mockReservations: Reservation[] = [
   },
   {
     id: "res002",
+    userId: "68775763f0145b957c209c79",
     hotelId: "hotel1",
     hotelName: "Sunrise Accessibility Hotel",
     roomId: "room2",
@@ -51,6 +53,7 @@ export const mockReservations: Reservation[] = [
   },
   {
     id: "res003",
+    userId: "68775763f0145b957c209c79",
     hotelId: "hotel2",
     hotelName: "Downtown Wheelchair Suites",
     roomId: "room_suite1",
@@ -73,6 +76,7 @@ export const mockReservations: Reservation[] = [
   },
   {
     id: "res004",
+    userId: "68775763f0145b957c209c79",
     hotelId: "hotel3",
     hotelName: "Quiet Retreat Inn",
     roomId: "room_retreat1",
@@ -96,6 +100,7 @@ export const mockReservations: Reservation[] = [
   },
   {
     id: "res005",
+    userId: "68775763f0145b957c209c79",
     hotelId: "hotel1",
     hotelName: "Sunrise Accessibility Hotel",
     roomId: "room1",

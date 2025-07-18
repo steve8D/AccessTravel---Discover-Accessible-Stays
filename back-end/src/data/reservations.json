@@ -13,7 +13,7 @@
       "primaryGuest": {
         "firstName": "Sarah",
         "lastName": "Johnson",
-        "email": "sarah.johnson@email.com",
+        "email": "test@test.com",
         "phone": "6045550123"
       }
     },
@@ -42,7 +42,7 @@
       "primaryGuest": {
         "firstName": "David",
         "lastName": "Chen",
-        "email": "d.chen@email.com",
+        "email": "test@test.com",
         "phone": "7785550456"
       }
     },
@@ -71,7 +71,7 @@
       "primaryGuest": {
         "firstName": "Maria",
         "lastName": "Rodriguez",
-        "email": "maria.r@email.com",
+        "email": "test@test.com",
         "phone": "6045550789"
       }
     },
@@ -100,7 +100,7 @@
       "primaryGuest": {
         "firstName": "Emily",
         "lastName": "Thompson",
-        "email": "emily.thompson@email.com",
+        "email": "test@test.com",
         "phone": "6045550321"
       }
     },

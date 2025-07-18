@@ -138,7 +138,6 @@ const CheckoutForm = () => {
     enableReinitialize: true,
     validationSchema: validationSchema,
     onSubmit: async (values) => {
-      console.log("Form submitted!", values);
       const reservationData = {
         hotelId: checkoutData.hotelId,
         hotelName: checkoutData.hotelName,

@@ -15,7 +15,7 @@ import {
 import type { Reservation } from "../types";
 import { useAppDispatch, useAppSelector } from "../ReduxHooks.ts";
 import { useEffect, useState } from "react";
-import { fetchReservations } from "../slices/reservationSlice.ts";
+import { fetchUserReservations } from "../slices/reservationSlice.ts";
 import AddReviewModal from "../AddReviewModal.tsx";
 import { useNavigate } from "react-router";
 
@@ -33,7 +33,7 @@ const Reservations = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    dispatch(fetchReservations({ page, limit }));
+    dispatch(fetchUserReservations({ page, limit }));
   }, [dispatch, page, limit]);
 
   const currentReservations = reservations.filter(
@@ -184,7 +184,9 @@ const Reservations = () => {
             setSelectedReservation(null);
           }}
           reservation={selectedReservation}
-          onSubmitSuccess={() => dispatch(fetchReservations({ page, limit }))}
+          onSubmitSuccess={() =>
+            dispatch(fetchUserReservations({ page, limit }))
+          }
         />
       )}
     </>

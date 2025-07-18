@@ -57,6 +57,50 @@ export const fetchReservations = createAsyncThunk(
   },
 );
 
+export const fetchUserReservations = createAsyncThunk(
+  "reservations/fetchUserReservations",
+  async (
+    { page, limit }: { page: number; limit: number },
+    { rejectWithValue },
+  ) => {
+    try {
+      const user = auth.currentUser;
+      const token = user ? await user.getIdToken() : "";
+
+      const response = await fetch(
+        `${API_BASE_URL}/reservations/user?page=${page}&limit=${limit}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      const jsonResponse = await response.json();
+
+      if (jsonResponse.success && Array.isArray(jsonResponse.data)) {
+        const transformedData = jsonResponse.data.map(
+          (reservation: { _id: string; [key: string]: unknown }) => {
+            const { _id, ...rest } = reservation;
+            return {
+              ...rest,
+              id: _id.toString(),
+            };
+          },
+        );
+        return transformedData;
+      }
+
+      return [];
+    } catch {
+      return rejectWithValue("Failed to fetch user reservations");
+    }
+  },
+);
+
 export const createReservation = createAsyncThunk(
   "reservations/createReservation",
   async (
@@ -140,6 +184,18 @@ const reservationSlice = createSlice({
         state.reservations.push(action.payload);
       })
       .addCase(createReservation.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      })
+      .addCase(fetchUserReservations.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(fetchUserReservations.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.reservations = action.payload;
+      })
+      .addCase(fetchUserReservations.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload as string;
       });
