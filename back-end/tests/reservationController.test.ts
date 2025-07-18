@@ -310,6 +310,8 @@ describe("Reservation Controller", () => {
     });
 
     it("should return 400 if userId is not present in request", async () => {
+      vi.spyOn(console, "log").mockImplementation(() => {});
+      vi.spyOn(console, "error").mockImplementation(() => {});
       mockRequest = {
         body: {
           hotelId: "hotel123",
@@ -332,6 +334,9 @@ describe("Reservation Controller", () => {
     });
 
     it("should return 400 if required fields are missing", async () => {
+      vi.spyOn(console, "log").mockImplementation(() => {});
+      vi.spyOn(console, "error").mockImplementation(() => {});
+
       mockRequest = {
         body: {
           hotelId: "hotel123",

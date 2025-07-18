@@ -11,6 +11,8 @@ vi.mock("../utils/database", () => ({
 describe("Reservation API", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => {});
   });
 
   afterEach(() => {
