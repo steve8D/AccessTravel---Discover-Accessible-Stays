@@ -54,7 +54,8 @@ describe("Reservation Controller", () => {
 
       // Mock the service function
       vi.spyOn(reservationService, "fetchAllReservations").mockResolvedValue({
-        reservations: mockReservations,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        reservations: mockReservations as any,
         pagination: mockPagination,
       });
 
@@ -169,8 +170,10 @@ describe("Reservation Controller", () => {
       };
 
       // Mock service function
-      vi.spyOn(reservationService, "createNewReservation").mockResolvedValue(
-        mockCreatedReservation,
+      vi.spyOn(reservationService, "createNewReservation").mockImplementation(
+        async () =>
+          mockCreatedReservation as unknown as import("../src/models/reservation").IReservation &
+            Required<{ _id: unknown }> & { __v: number },
       );
 
       // Call controller function

@@ -13,9 +13,8 @@ import { authenticateToken } from "../services/userService";
 
 const router = express.Router();
 
-// TODO: add authentication for get routes after debugging
 // GET all reservations
-router.route("/").get(async (req, res, next) => {
+router.route("/").get(authenticateToken, async (req, res, next) => {
   try {
     await getAllReservations(req, res);
   } catch (error) {
@@ -33,7 +32,7 @@ router.route("/user").get(authenticateToken, async (req, res, next) => {
 });
 
 // GET a specific reservation by ID
-router.route("/:id").get(async (req, res, next) => {
+router.route("/:id").get(authenticateToken, async (req, res, next) => {
   try {
     await getReservationById(req, res);
   } catch (error) {
