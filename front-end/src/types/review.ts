@@ -2,6 +2,7 @@ export type Review = {
   id: string;
   hotelId: string;
   roomId: string;
+  userId: string;
   firstName: string;
   lastInitial: string;
   createdAt: string;

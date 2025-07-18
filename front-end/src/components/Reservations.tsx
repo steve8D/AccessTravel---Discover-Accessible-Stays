@@ -24,7 +24,7 @@ const Reservations = () => {
   const [selectedReservation, setSelectedReservation] =
     useState<Reservation | null>(null);
   const [page, setPage] = useState(1);
-  const [limit] = useState(10); // Default limit per page
+  const [limit] = useState(10); // Default reservations limit per page
 
   const { reservations, isLoading, error } = useAppSelector(
     (state) => state.reservation,
@@ -109,7 +109,6 @@ const Reservations = () => {
                   new Date(a.checkInDate).getTime(),
               )
               .map((reservation: Reservation) => {
-                // Use reservation status to determine if it has been reviewed
                 const hasReview = reservation.status === "reviewed";
 
                 return (
@@ -150,24 +149,21 @@ const Reservations = () => {
         </Table>
       </TableContainer>
 
-      {/* Loading indicator */}
       {isLoading && (
         <Box sx={{ display: "flex", justifyContent: "center", mt: 3 }}>
           <CircularProgress />
         </Box>
       )}
 
-      {/* Error message */}
       {error && (
         <Box sx={{ color: "error.main", textAlign: "center", mt: 3 }}>
           {error}
         </Box>
       )}
 
-      {/* Pagination controls */}
       <Box sx={{ display: "flex", justifyContent: "center", mt: 3, mb: 3 }}>
         <Pagination
-          count={10} // This should be replaced with actual total pages from API response
+          count={Math.ceil(reservations.length / limit)}
           page={page}
           onChange={(_, newPage) => setPage(newPage)}
           color="primary"
