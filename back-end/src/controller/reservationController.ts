@@ -72,7 +72,7 @@ export const getReservationById = async (
 
 export const getReservationsByUserId = async (req: Request, res: Response) => {
   try {
-    const userId = req.user?._id; // Assumes authenticateToken populates req.user
+    const userId = req.user?._id; // authenticateToken populates req.user
     const page = parseInt(req.query.page as string) || 1;
     const limit = parseInt(req.query.limit as string) || 10;
 

@@ -2,7 +2,7 @@ import mongoose, { Document, Schema, Model, Types } from "mongoose";
 
 export interface Reservation {
   id: string;
-  userId: string | Types.ObjectId; // <-- Added userId
+  userId: string | Types.ObjectId;
   hotelId: string;
   hotelName: string;
   roomId: string | Types.ObjectId;
