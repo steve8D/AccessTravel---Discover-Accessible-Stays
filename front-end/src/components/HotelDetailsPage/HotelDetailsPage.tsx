@@ -14,6 +14,7 @@ import { useAppDispatch, useAppSelector } from "../../ReduxHooks.ts";
 import { updateFilters } from "../../slices/searchAccommodationSlice.ts";
 import { useEffect, useState } from "react";
 import { fetchHotelById } from "../../slices/hotelDetailsSlice";
+import { fetchReviewsByHotelId } from "../../slices/reviewSlice";
 
 function decodeHtml(html: string): string {
   const txt = document.createElement("textarea");
@@ -82,6 +83,7 @@ export default function HotelDetailsPage() {
   useEffect(() => {
     if (id) {
       dispatch(fetchHotelById(id));
+      dispatch(fetchReviewsByHotelId(id));
     }
   }, [id, dispatch]);
 

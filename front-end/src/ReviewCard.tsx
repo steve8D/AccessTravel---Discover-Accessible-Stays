@@ -79,8 +79,7 @@ const ReviewCard = ({ review }: ReviewCardProps) => {
                 component="img"
                 sx={{
                   width: "100%",
-                  height: "auto",
-                  maxHeight: { xs: 200, sm: 150 },
+                  height: { xs: 200, sm: 150 },
                   objectFit: "cover",
                   borderRadius: theme.shape.borderRadius,
                 }}

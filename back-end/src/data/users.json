@@ -1,7 +1,14 @@
 [
   {
+    "email": "janedoe4@gmail.com",
+    "uid": "IhweKDJg4mYK7ogISAnfTdpOHyw1",
+    "firstName": "Danny",
+    "lastName": "Ngo",
+    "phone": "0000000000"
+  },
+  {
     "email": "test@test.com",
-    "uid": "",
+    "uid": "SrBAgrqDlDXxqrPKjVj3q1nG4i13",
     "firstName": "testName",
     "lastName": "testName2",
     "phone": "1000000001"

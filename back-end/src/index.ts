@@ -5,12 +5,14 @@ import { connectToDatabase } from "./utils/database.ts";
 import userRouter from "./router/userRouter.ts";
 import dotenv from "dotenv";
 import hotelRoutes from "./controller/hotel";
+import reviewsRouter from "./router/reviewRouter.ts";
 
 dotenv.config();
 import reservationRouter from "./router/reservationRouter";
 
 const app = express();
 const PORT = process.env.PORT || 8080;
+
 // MIDDLEWARES
 app.use(bodyParser.json());
 app.use(
@@ -23,6 +25,7 @@ app.use(
 // ROUTES
 app.use("/api/hotels", hotelRoutes);
 app.use("/api/reservations", reservationRouter);
+app.use("/api/reviews", reviewsRouter);
 app.use("/api/users", userRouter);
 
 app.get("/", (_req, res) => {
