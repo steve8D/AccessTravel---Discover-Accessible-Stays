@@ -1,6 +1,5 @@
 [
   {
-    "userId": "68775763f0145b957c209c79",
     "userUid": "SrBAgrqDlDXxqrPKjVj3q1nG4i13",
     "hotelId": "lp19e58",
     "hotelName": "Hyatt Regency Vancouver",
@@ -29,7 +28,6 @@
     "status": "confirmed"
   },
   {
-    "userId": "68775763f0145b957c209c79",
     "userUid": "SrBAgrqDlDXxqrPKjVj3q1nG4i13",
     "hotelId": "lp19e58",
     "hotelName": "Hyatt Regency Vancouver",
@@ -58,7 +56,6 @@
     "status": "confirmed"
   },
   {
-    "userId": "68775763f0145b957c209c79",
     "userUid": "SrBAgrqDlDXxqrPKjVj3q1nG4i13",
     "hotelId": "lp19e58",
     "hotelName": "Hyatt Regency Vancouver",
@@ -87,7 +84,6 @@
     "status": "checked_out"
   },
   {
-    "userId": "68775763f0145b957c209c79",
     "userUid": "SrBAgrqDlDXxqrPKjVj3q1nG4i13",
     "hotelId": "lp19e58",
     "hotelName": "Hyatt Regency Vancouver",
@@ -116,7 +112,6 @@
     "status": "confirmed"
   },
   {
-    "userId": "68775763f0145b957c209c79",
     "userUid": "SrBAgrqDlDXxqrPKjVj3q1nG4i13",
     "hotelId": "lp19e58",
     "hotelName": "Hyatt Regency Vancouver",
@@ -129,7 +124,7 @@
       "primaryGuest": {
         "firstName": "Daniel",
         "lastName": "A",
-        "email": "daniela@email.com",
+        "email": "test@test.com",
         "phone": "1111111234"
       }
     },

@@ -52,6 +52,7 @@ const ManageAccount = () => {
   const [loading, setLoading] = useState(false);
   const [openSnackbar, setOpenSnackbar] = useState(false);
   const user = useAppSelector((state) => state.user.user);
+  const { loggedIn } = useAppSelector((state) => state.user);
 
   const formik = useFormik({
     initialValues: {
@@ -80,6 +81,8 @@ const ManageAccount = () => {
       formik.setFieldValue("confirmPassword", "");
     },
   });
+
+  if (!loggedIn) return null;
 
   const handleSnackbarClose = (
     _event?: React.SyntheticEvent | Event,

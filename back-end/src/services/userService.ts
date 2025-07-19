@@ -69,15 +69,14 @@ export const authenticateToken = async (
   const authHeader = req.get("authorization");
   const token = authHeader && authHeader.split(" ")[1];
   if (token == null) {
-    res.status(401);
-    return;
+    //  send a response body to avoid hanging
+    return res.status(401).json({ message: "Missing auth token" });
   }
   try {
     const decodeValue = await admin.auth().verifyIdToken(token);
     const queryResults = await UserModel.find({ uid: decodeValue.uid }).lean();
     if (queryResults.length <= 0) {
-      res.status(500);
-      return;
+      return res.status(401).json({ message: "User not found" });
     }
     const fullUser = {
       ...(queryResults[0] as IUser),
@@ -86,8 +85,7 @@ export const authenticateToken = async (
     req.user = fullUser as FullUser;
     return next();
   } catch {
-    res.status(500);
-    return;
+    return res.status(401).json({ message: "Invalid token" });
   }
 };
 

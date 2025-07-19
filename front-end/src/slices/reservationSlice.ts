@@ -33,23 +33,11 @@ export const fetchReservations = createAsyncThunk(
           },
         },
       );
-
       const jsonResponse = await response.json();
 
-      if (jsonResponse.success && Array.isArray(jsonResponse.data)) {
-        // Transform _id to id for each reservation
-        const transformedData = jsonResponse.data.map(
-          (reservation: { _id: string; [key: string]: unknown }) => {
-            const { _id, ...rest } = reservation;
-            return {
-              ...rest,
-              id: _id.toString(), // Convert _id to id
-            };
-          },
-        );
-        return transformedData;
+      if (Array.isArray(jsonResponse.data)) {
+        return jsonResponse.data; // Use as is, no id mapping
       }
-
       return [];
     } catch {
       return rejectWithValue("Failed to fetch reservations");
@@ -81,17 +69,8 @@ export const fetchUserReservations = createAsyncThunk(
 
       const jsonResponse = await response.json();
 
-      if (jsonResponse.success && Array.isArray(jsonResponse.data)) {
-        const transformedData = jsonResponse.data.map(
-          (reservation: { _id: string; [key: string]: unknown }) => {
-            const { _id, ...rest } = reservation;
-            return {
-              ...rest,
-              id: _id.toString(),
-            };
-          },
-        );
-        return transformedData;
+      if (Array.isArray(jsonResponse.data)) {
+        return jsonResponse.data;
       }
 
       return [];
@@ -104,7 +83,7 @@ export const fetchUserReservations = createAsyncThunk(
 export const createReservation = createAsyncThunk(
   "reservations/createReservation",
   async (
-    reservation: Omit<Reservation, "id" | "status" | "userId">,
+    reservation: Omit<Reservation, "_id" | "status" | "userId">,
     { rejectWithValue },
   ) => {
     try {
@@ -137,16 +116,7 @@ export const createReservation = createAsyncThunk(
         throw new Error(jsonResponse.message || "Failed to create reservation");
       }
 
-      // Transform _id to id for the created reservation
-      if (jsonResponse.data && jsonResponse.data._id) {
-        const { _id, ...rest } = jsonResponse.data;
-        return {
-          ...rest,
-          id: _id.toString(),
-        };
-      }
-
-      return jsonResponse.data;
+      return jsonResponse.data; // No mapping needed
     } catch (error) {
       console.error("Error creating reservation:", error);
       return rejectWithValue(
