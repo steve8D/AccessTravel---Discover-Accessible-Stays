@@ -1,5 +1,6 @@
 [
   {
+    "userUid": "SrBAgrqDlDXxqrPKjVj3q1nG4i13",
     "hotelId": "lp19e58",
     "hotelName": "Hyatt Regency Vancouver",
     "roomId": "6865e4a89b17ae10bdfc08e6",
@@ -11,7 +12,7 @@
       "primaryGuest": {
         "firstName": "Sarah",
         "lastName": "Johnson",
-        "email": "sarah.johnson@email.com",
+        "email": "test@test.com",
         "phone": "6045550123"
       }
     },
@@ -27,6 +28,7 @@
     "status": "confirmed"
   },
   {
+    "userUid": "SrBAgrqDlDXxqrPKjVj3q1nG4i13",
     "hotelId": "lp19e58",
     "hotelName": "Hyatt Regency Vancouver",
     "roomId": "6865e4a89b17ae10bdfc0970",
@@ -38,7 +40,7 @@
       "primaryGuest": {
         "firstName": "David",
         "lastName": "Chen",
-        "email": "d.chen@email.com",
+        "email": "test@test.com",
         "phone": "7785550456"
       }
     },
@@ -54,6 +56,7 @@
     "status": "confirmed"
   },
   {
+    "userUid": "SrBAgrqDlDXxqrPKjVj3q1nG4i13",
     "hotelId": "lp19e58",
     "hotelName": "Hyatt Regency Vancouver",
     "roomId": "6865e4a89b17ae10bdfc08e8",
@@ -65,7 +68,7 @@
       "primaryGuest": {
         "firstName": "Maria",
         "lastName": "Rodriguez",
-        "email": "maria.r@email.com",
+        "email": "test@test.com",
         "phone": "6045550789"
       }
     },
@@ -81,6 +84,7 @@
     "status": "checked_out"
   },
   {
+    "userUid": "SrBAgrqDlDXxqrPKjVj3q1nG4i13",
     "hotelId": "lp19e58",
     "hotelName": "Hyatt Regency Vancouver",
     "roomId": "6865e4a89b17ae10bdfc08e7",
@@ -92,7 +96,7 @@
       "primaryGuest": {
         "firstName": "Emily",
         "lastName": "Thompson",
-        "email": "emily.thompson@email.com",
+        "email": "test@test.com",
         "phone": "6045550321"
       }
     },
@@ -108,6 +112,7 @@
     "status": "confirmed"
   },
   {
+    "userUid": "SrBAgrqDlDXxqrPKjVj3q1nG4i13",
     "hotelId": "lp19e58",
     "hotelName": "Hyatt Regency Vancouver",
     "roomId": "6865e4a89b17ae10bdfc08e8",
@@ -119,7 +124,7 @@
       "primaryGuest": {
         "firstName": "Daniel",
         "lastName": "A",
-        "email": "daniela@email.com",
+        "email": "test@test.com",
         "phone": "1111111234"
       }
     },

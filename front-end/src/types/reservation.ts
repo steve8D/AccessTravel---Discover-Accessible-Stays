@@ -1,5 +1,6 @@
 export interface Reservation {
-  id: string;
+  _id: string;
+  userId: string;
   hotelId: string;
   hotelName: string;
   roomId: string;

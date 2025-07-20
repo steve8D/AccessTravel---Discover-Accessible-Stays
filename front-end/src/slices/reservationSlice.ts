@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import type { Reservation } from "../types";
+import { auth } from "../config/firebase-config";
 
 const API_BASE_URL = "http://localhost:8080/api";
 
@@ -32,23 +33,11 @@ export const fetchReservations = createAsyncThunk(
           },
         },
       );
-
       const jsonResponse = await response.json();
 
-      if (jsonResponse.success && Array.isArray(jsonResponse.data)) {
-        // Transform _id to id for each reservation
-        const transformedData = jsonResponse.data.map(
-          (reservation: { _id: string; [key: string]: unknown }) => {
-            const { _id, ...rest } = reservation;
-            return {
-              ...rest,
-              id: _id.toString(), // Convert _id to id
-            };
-          },
-        );
-        return transformedData;
+      if (Array.isArray(jsonResponse.data)) {
+        return jsonResponse.data; // Use as is, no id mapping
       }
-
       return [];
     } catch {
       return rejectWithValue("Failed to fetch reservations");
@@ -56,18 +45,58 @@ export const fetchReservations = createAsyncThunk(
   },
 );
 
-export const createReservation = createAsyncThunk(
-  "reservations/createReservation",
+export const fetchUserReservations = createAsyncThunk(
+  "reservations/fetchUserReservations",
   async (
-    reservation: Omit<Reservation, "id" | "status">,
+    { page, limit }: { page: number; limit: number },
     { rejectWithValue },
   ) => {
     try {
+      const user = auth.currentUser;
+      const token = user ? await user.getIdToken() : "";
+
+      const response = await fetch(
+        `${API_BASE_URL}/reservations/user?page=${page}&limit=${limit}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      const jsonResponse = await response.json();
+
+      if (Array.isArray(jsonResponse.data)) {
+        return jsonResponse.data;
+      }
+
+      return [];
+    } catch {
+      return rejectWithValue("Failed to fetch user reservations");
+    }
+  },
+);
+
+export const createReservation = createAsyncThunk(
+  "reservations/createReservation",
+  async (
+    reservation: Omit<Reservation, "_id" | "status" | "userId">,
+    { rejectWithValue },
+  ) => {
+    try {
+      // get current users firebase token
+      const user = auth.currentUser;
+      const token = user ? await user.getIdToken() : "";
+
       const response = await fetch(`${API_BASE_URL}/reservations`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           ...reservation,
@@ -87,16 +116,7 @@ export const createReservation = createAsyncThunk(
         throw new Error(jsonResponse.message || "Failed to create reservation");
       }
 
-      // Transform _id to id for the created reservation
-      if (jsonResponse.data && jsonResponse.data._id) {
-        const { _id, ...rest } = jsonResponse.data;
-        return {
-          ...rest,
-          id: _id.toString(),
-        };
-      }
-
-      return jsonResponse.data;
+      return jsonResponse.data; // No mapping needed
     } catch (error) {
       console.error("Error creating reservation:", error);
       return rejectWithValue(
@@ -134,6 +154,18 @@ const reservationSlice = createSlice({
         state.reservations.push(action.payload);
       })
       .addCase(createReservation.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      })
+      .addCase(fetchUserReservations.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(fetchUserReservations.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.reservations = action.payload;
+      })
+      .addCase(fetchUserReservations.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload as string;
       });

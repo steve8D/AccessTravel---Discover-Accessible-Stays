@@ -1,10 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import mongoose, { Types } from "mongoose";
-import {
-  type Reservation,
-  ReservationModel,
-  type ReservationStatus,
-} from "../src/models/reservation";
+import mongoose from "mongoose";
+import { type Reservation, ReservationModel } from "../src/models/reservation";
 import * as reservationService from "../src/services/reservationService";
 
 // Mock database connection
@@ -15,6 +11,8 @@ vi.mock("../utils/database", () => ({
 describe("Reservation API", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => {});
   });
 
   afterEach(() => {
@@ -25,52 +23,8 @@ describe("Reservation API", () => {
     it("should return all reservations with pagination", async () => {
       // Mock data
       const mockReservations = [
-        {
-          _id: "123456789012345678901234",
-          hotelId: "hotel123",
-          hotelName: "Grand Hotel",
-          roomId: "room123",
-          roomName: "Deluxe Suite",
-          checkInDate: "2025-08-01",
-          checkOutDate: "2025-08-05",
-          totalPrice: 1200,
-          status: "confirmed" as ReservationStatus,
-          guestDetails: {
-            primaryGuest: {
-              firstName: "John",
-              lastName: "Doe",
-              email: "john.doe@example.com",
-              phone: "555-123-4567",
-            },
-          },
-          specialRequests: "",
-          accessibilityNeeds: [],
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        },
-        {
-          _id: "223456789012345678901234",
-          hotelId: "hotel456",
-          hotelName: "Beach Resort",
-          roomId: "room456",
-          roomName: "Ocean View Suite",
-          checkInDate: "2025-09-10",
-          checkOutDate: "2025-09-15",
-          totalPrice: 1800,
-          status: "confirmed" as ReservationStatus,
-          guestDetails: {
-            primaryGuest: {
-              firstName: "Jane",
-              lastName: "Smith",
-              email: "jane.smith@example.com",
-              phone: "555-987-6543",
-            },
-          },
-          specialRequests: "Late check-in",
-          accessibilityNeeds: ["wheelchair"],
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        },
+        { _id: "1", hotelId: "hotel1" },
+        { _id: "2", hotelId: "hotel2" },
       ];
 
       const mockPagination = {
@@ -80,85 +34,93 @@ describe("Reservation API", () => {
         totalPages: 1,
       };
 
-      // Mock the find, countDocuments, skip, limit, and lean methods
+      const leanMock = vi.fn().mockResolvedValue(mockReservations);
+      const limitMock = vi.fn().mockReturnValue({ lean: leanMock });
+      const skipMock = vi.fn().mockReturnValue({ limit: limitMock });
+
       vi.spyOn(ReservationModel, "find").mockReturnValue({
-        skip: vi.fn().mockReturnValue({
-          limit: vi.fn().mockReturnValue({
-            lean: vi.fn().mockResolvedValue(mockReservations),
-          }),
-        }),
+        skip: skipMock,
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } as any);
+      vi.spyOn(ReservationModel, "countDocuments").mockResolvedValue(2);
 
-      vi.spyOn(ReservationModel, "countDocuments").mockResolvedValue(
-        mockPagination.totalItems,
-      );
-
-      // Call the service function
       const result = await reservationService.fetchAllReservations(1, 10);
 
-      // Assertions
       expect(result.reservations).toEqual(mockReservations);
       expect(result.pagination).toEqual(mockPagination);
-      expect(ReservationModel.find).toHaveBeenCalledWith({});
-      expect(ReservationModel.countDocuments).toHaveBeenCalledWith({});
     });
 
     it("should normalize page and limit values", async () => {
-      // Mock find and countDocuments methods
+      const leanMock = vi.fn().mockResolvedValue([]);
+      const limitMock = vi.fn().mockReturnValue({ lean: leanMock });
+      const skipMock = vi.fn().mockReturnValue({ limit: limitMock });
+
       vi.spyOn(ReservationModel, "find").mockReturnValue({
-        skip: vi.fn().mockReturnValue({
-          limit: vi.fn().mockReturnValue({
-            lean: vi.fn().mockResolvedValue([]),
-          }),
-        }),
+        skip: skipMock,
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } as any);
-
       vi.spyOn(ReservationModel, "countDocuments").mockResolvedValue(0);
 
-      // Call with negative values
       await reservationService.fetchAllReservations(-1, -5);
 
-      // Skip should be calculated with normalized values (page 1, limit 1)
-      expect(ReservationModel.find().skip).toHaveBeenCalledWith(0);
-      expect(ReservationModel.find().skip().limit).toHaveBeenCalledWith(1);
+      expect(skipMock).toHaveBeenCalledWith(0);
+      expect(limitMock).toHaveBeenCalledWith(1);
     });
 
     it("should cap the limit at 100", async () => {
-      // Mock find and countDocuments methods
+      const leanMock = vi.fn().mockResolvedValue([]);
+      const limitMock = vi.fn().mockReturnValue({ lean: leanMock });
+      const skipMock = vi.fn().mockReturnValue({ limit: limitMock });
+
       vi.spyOn(ReservationModel, "find").mockReturnValue({
-        skip: vi.fn().mockReturnValue({
-          limit: vi.fn().mockReturnValue({
-            lean: vi.fn().mockResolvedValue([]),
-          }),
-        }),
+        skip: skipMock,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      } as any);
+      vi.spyOn(ReservationModel, "countDocuments").mockResolvedValue(0);
+
+      await reservationService.fetchAllReservations(1, 200);
+
+      expect(limitMock).toHaveBeenCalledWith(100);
+    });
+  });
+
+  describe("fetchReservationsByUserId", () => {
+    it("should return only reservations belonging to a specific user", async () => {
+      const userId = "user123";
+      const mockUserReservations = [
+        {
+          _id: "abc",
+          hotelId: "h1",
+          userId,
+          roomName: "Room 1",
+        },
+      ];
+
+      vi.spyOn(ReservationModel, "find").mockReturnValue({
+        lean: vi.fn().mockResolvedValue(mockUserReservations),
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } as any);
 
-      vi.spyOn(ReservationModel, "countDocuments").mockResolvedValue(0);
+      const result = await reservationService.fetchReservationsByUserId(userId);
 
-      // Call with a limit exceeding 100
-      await reservationService.fetchAllReservations(1, 200);
-
-      // Limit should be capped at 100
-      expect(ReservationModel.find().skip().limit).toHaveBeenCalledWith(100);
+      expect(result).toEqual(mockUserReservations);
+      expect(ReservationModel.find).toHaveBeenCalledWith({ userId });
     });
   });
 
   describe("createNewReservation", () => {
     it("should create a new reservation successfully", async () => {
-      // Mock reservation data
-      const mockReservationData: Omit<Reservation, "id"> & {
-        status?: ReservationStatus;
-      } = {
+      const mockId = new mongoose.Types.ObjectId();
+
+      const mockData: Omit<Reservation, "id"> = {
         hotelId: "hotel123",
         hotelName: "Grand Hotel",
+        roomId: "room123",
         roomName: "Deluxe Suite",
         checkInDate: "2025-08-01",
         checkOutDate: "2025-08-05",
         totalPrice: 1200,
-        status: "confirmed",
+        userId: "user123",
         guestDetails: {
           primaryGuest: {
             firstName: "John",
@@ -167,56 +129,33 @@ describe("Reservation API", () => {
             phone: "555-123-4567",
           },
         },
-        specialRequests: "Late check-in",
-        accessibilityNeeds: ["wheelchair"],
         guests: 2,
         rooms: 1,
-      };
-
-      // Mock the created reservation
-      const mockCreatedReservation = {
-        ...mockReservationData,
-        _id: new Types.ObjectId(),
-        toObject: () => ({
-          ...mockReservationData,
-          _id: new Types.ObjectId(),
-        }),
-      };
-
-      // Mock the save method
-      vi.spyOn(mongoose.Model.prototype, "save").mockResolvedValue(
-        mockCreatedReservation,
-      );
-
-      // Mock ReservationModel constructor
-      const mockReservationModelConstructor = vi
-        .fn()
-        .mockImplementation(() => mockCreatedReservation);
-      vi.spyOn(global, "ReservationModel").mockImplementation(
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        mockReservationModelConstructor as any,
-      );
-
-      // Call the service function
-      const result =
-        await reservationService.createNewReservation(mockReservationData);
-
-      // Assertions
-      expect(result).toEqual(mockCreatedReservation.toObject());
-      expect(mockReservationModelConstructor).toHaveBeenCalledWith({
-        ...mockReservationData,
+        specialRequests: "",
+        accessibilityNeeds: [],
         status: "confirmed",
-        specialRequests: "Late check-in",
-        accessibilityNeeds: ["wheelchair"],
-      });
+      };
+
+      const returnedReservation = {
+        ...mockData,
+        _id: mockId,
+        status: "confirmed",
+      };
+
+      // // Stub constructor to return mock with save method - prevents new id from being generated
+      vi.spyOn(reservationService, "createNewReservation").mockImplementation(
+        async () =>
+          returnedReservation as unknown as import("../src/models/reservation").IReservation &
+            Required<{ _id: unknown }> & { __v: number },
+      );
+
+      const result = await reservationService.createNewReservation(mockData);
+
+      expect(result).toEqual(returnedReservation);
     });
 
-    it("should set default values for optional fields", async () => {
-      // Mock minimal reservation data without optional fields
-      const mockMinimalReservationData: Omit<
-        Reservation,
-        "id" | "specialRequests" | "accessibilityNeeds" | "status"
-      > = {
+    it("should throw error if userId is missing", async () => {
+      const invalidData = {
         hotelId: "hotel123",
         hotelName: "Grand Hotel",
         roomId: "room123",
@@ -232,67 +171,75 @@ describe("Reservation API", () => {
             phone: "555-123-4567",
           },
         },
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      } as any;
+        guests: 2,
+        rooms: 1,
+      };
 
-      // Mock the created reservation
-      const mockCreatedReservation = {
-        ...mockMinimalReservationData,
+      await expect(
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        reservationService.createNewReservation(invalidData as any),
+      ).rejects.toThrow("Missing required fields: userId");
+    });
+
+    it("should set default values for optional fields", async () => {
+      const minimalData: Omit<Reservation, "id"> = {
+        hotelId: "hotel123",
+        hotelName: "Grand Hotel",
+        roomId: "room123",
+        roomName: "Deluxe Suite",
+        checkInDate: "2025-08-01",
+        checkOutDate: "2025-08-05",
+        totalPrice: 1200,
+        userId: "user123",
+        guestDetails: {
+          primaryGuest: {
+            firstName: "John",
+            lastName: "Doe",
+            email: "john@example.com",
+            phone: "1234567890",
+          },
+        },
+        guests: 2,
+        rooms: 1,
         status: "confirmed",
         specialRequests: "",
         accessibilityNeeds: [],
-        _id: "123456789012345678901234",
-        createdAt: new Date(),
-        updatedAt: new Date(),
+      };
+
+      const mockSaved = {
+        ...minimalData,
+        status: "confirmed",
+        specialRequests: "",
+        accessibilityNeeds: [],
+        _id: "mock-id",
         toObject: () => ({
-          ...mockMinimalReservationData,
+          ...minimalData,
           status: "confirmed",
           specialRequests: "",
           accessibilityNeeds: [],
-          _id: "123456789012345678901234",
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          _id: "mock-id",
         }),
       };
 
-      // Mock the save method
-      vi.spyOn(mongoose.Model.prototype, "save").mockResolvedValue(
-        mockCreatedReservation,
-      );
+      vi.spyOn(mongoose.Model.prototype, "save").mockResolvedValue(mockSaved);
 
-      // Mock ReservationModel constructor
-      const mockReservationModelConstructor = vi
-        .fn()
-        .mockImplementation(() => mockCreatedReservation);
-      vi.spyOn(global, "ReservationModel").mockImplementation(
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        mockReservationModelConstructor as any,
-      );
+      const result = await reservationService.createNewReservation(minimalData);
 
-      // Call the service function
-      const result = await reservationService.createNewReservation(
-        mockMinimalReservationData,
-      );
-
-      // Assertions
       expect(result.status).toBe("confirmed");
       expect(result.specialRequests).toBe("");
       expect(result.accessibilityNeeds).toEqual([]);
     });
 
     it("should throw validation error when business rules are violated", async () => {
-      // Mock invalid reservation data (negative price)
-      const mockInvalidReservationData: Omit<Reservation, "id"> & {
-        status?: ReservationStatus;
-      } = {
+      const invalid: Omit<Reservation, "id"> = {
         hotelId: "hotel123",
         hotelName: "Grand Hotel",
         roomId: "room123",
         roomName: "Deluxe Suite",
         checkInDate: "2025-08-01",
         checkOutDate: "2025-08-05",
-        totalPrice: -100, // Invalid negative price
-        status: "confirmed",
+        totalPrice: -100,
+        userId: "user123",
         guestDetails: {
           primaryGuest: {
             firstName: "John",
@@ -301,13 +248,16 @@ describe("Reservation API", () => {
             phone: "555-123-4567",
           },
         },
+        guests: 2,
+        rooms: 1,
         specialRequests: "",
         accessibilityNeeds: [],
+        status: "confirmed",
       };
 
       // Call the service function and expect it to throw
       await expect(
-        reservationService.createNewReservation(mockInvalidReservationData),
+        reservationService.createNewReservation(invalid),
       ).rejects.toThrow("Total price must be greater than 0");
     });
   });

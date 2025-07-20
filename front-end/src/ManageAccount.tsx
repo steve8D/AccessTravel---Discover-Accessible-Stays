@@ -60,6 +60,7 @@ const ManageAccount = () => {
   const [loading, setLoading] = useState(false);
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.user.user);
+  const { loggedIn } = useAppSelector((state) => state.user);
 
   const dispatchUserProfile = async ({
     firstName,
@@ -109,6 +110,17 @@ const ManageAccount = () => {
           passwordUpdated = true;
         }
 
+  if (!loggedIn) return null;
+
+  const handleSnackbarClose = (
+    _event?: React.SyntheticEvent | Event,
+    reason?: string,
+  ) => {
+    if (reason === "clickaway") {
+      return;
+    }
+    setOpenSnackbar(false);
+  };
         await dispatchUserProfile(values);
 
         const profileMessage = "Account details saved successfully!";

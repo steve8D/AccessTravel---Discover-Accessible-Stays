@@ -2,6 +2,7 @@ import mongoose, { Document, Schema, Model, Types } from "mongoose";
 
 export interface Reservation {
   id: string;
+  userId: string | Types.ObjectId;
   hotelId: string;
   hotelName: string;
   roomId: string | Types.ObjectId;
@@ -29,6 +30,7 @@ export type ReservationStatus = "confirmed" | "checked_out" | "reviewed";
 
 // Mongoose Document interface
 export interface IReservation extends Document {
+  userId: Types.ObjectId;
   hotelId: string;
   hotelName: string;
   roomId: string | Types.ObjectId;
@@ -55,6 +57,11 @@ export interface IReservation extends Document {
 // Mongoose Schema
 const reservationSchema = new Schema<IReservation>(
   {
+    userId: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
     hotelId: {
       type: String,
       required: true,

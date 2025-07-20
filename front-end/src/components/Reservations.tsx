@@ -15,16 +15,18 @@ import {
 import type { Reservation } from "../types";
 import { useAppDispatch, useAppSelector } from "../ReduxHooks.ts";
 import { useEffect, useState } from "react";
-import { fetchReservations } from "../slices/reservationSlice.ts";
+import { fetchUserReservations } from "../slices/reservationSlice.ts";
 import AddReviewModal from "../AddReviewModal.tsx";
 import { useNavigate } from "react-router";
+import { auth } from "../config/firebase-config.ts";
 
 const Reservations = () => {
   const [isModalOpen, setModalOpen] = useState(false);
   const [selectedReservation, setSelectedReservation] =
     useState<Reservation | null>(null);
   const [page, setPage] = useState(1);
-  const [limit] = useState(10); // Default reservations limit per page
+  const [limit] = useState(10); // Default limit per page
+  const { loggedIn } = useAppSelector((state) => state.user);
 
   const { reservations, isLoading, error } = useAppSelector(
     (state) => state.reservation,
@@ -33,8 +35,14 @@ const Reservations = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    dispatch(fetchReservations({ page, limit }));
-  }, [dispatch, page, limit]);
+    if (loggedIn && auth.currentUser) {
+      auth.currentUser.getIdToken().then(() => {
+        dispatch(fetchUserReservations({ page, limit }));
+      });
+    }
+  }, [dispatch, page, limit, loggedIn]);
+
+  if (!loggedIn) return null;
 
   const currentReservations = reservations.filter(
     (reservation: Reservation) => reservation.status === "confirmed",
@@ -61,7 +69,7 @@ const Reservations = () => {
           </TableHead>
           <TableBody>
             {currentReservations.map((reservation: Reservation) => (
-              <TableRow key={reservation.id}>
+              <TableRow key={reservation._id}>
                 <TableCell>{reservation.checkInDate}</TableCell>
                 <TableCell>{reservation.checkOutDate}</TableCell>
                 <TableCell>{reservation.hotelName}</TableCell>
@@ -112,7 +120,7 @@ const Reservations = () => {
                 const hasReview = reservation.status === "reviewed";
 
                 return (
-                  <TableRow key={reservation.id}>
+                  <TableRow key={reservation._id}>
                     <TableCell>{reservation.checkInDate}</TableCell>
                     <TableCell>{reservation.checkOutDate}</TableCell>
                     <TableCell>{reservation.hotelName}</TableCell>
@@ -173,14 +181,16 @@ const Reservations = () => {
 
       {selectedReservation && (
         <AddReviewModal
-          key={selectedReservation.id}
+          key={selectedReservation._id}
           open={isModalOpen}
           onClose={() => {
             setModalOpen(false);
             setSelectedReservation(null);
           }}
           reservation={selectedReservation}
-          onSubmitSuccess={() => dispatch(fetchReservations({ page, limit }))}
+          onSubmitSuccess={() =>
+            dispatch(fetchUserReservations({ page, limit }))
+          }
         />
       )}
     </>

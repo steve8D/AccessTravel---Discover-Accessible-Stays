@@ -7,33 +7,34 @@ import {
   BusinessRuleError,
   ConflictError,
   DateValidationError,
-  // RequiredFieldError,
+  RequiredFieldError,
   ResourceNotFoundError,
 } from "../errors/ReservationValidationError.ts";
 import mongoose, { Types } from "mongoose";
 
-// function hasRequiredFields(
-//   reservationData: Omit<Reservation, "id" | "status">,
-// ) {
-//   const requiredFields = [
-//     "hotelId",
-//     "hotelName",
-//     "roomId",
-//     "roomName",
-//     "checkInDate",
-//     "checkOutDate",
-//     "totalPrice",
-//     "guestDetails",
-//   ];
-//
-//   const missingFields = requiredFields.filter(
-//     (field) => !(field in reservationData),
-//   );
-//
-//   if (missingFields.length > 0) {
-//     throw new RequiredFieldError(missingFields);
-//   }
-// }
+function hasRequiredFields(
+  reservationData: Omit<Reservation, "id" | "status">,
+) {
+  const requiredFields = [
+    "hotelId",
+    "hotelName",
+    "roomId",
+    "roomName",
+    "checkInDate",
+    "checkOutDate",
+    "totalPrice",
+    "guestDetails",
+    "userId",
+  ];
+
+  const missingFields = requiredFields.filter(
+    (field) => !(field in reservationData),
+  );
+
+  if (missingFields.length > 0) {
+    throw new RequiredFieldError(missingFields);
+  }
+}
 
 function hasValidDates(checkInDate: string, checkOutDate: string) {
   const checkIn = new Date(checkInDate);
@@ -169,6 +170,7 @@ export async function createNewReservation(
       reservationData.roomId,
     );
   */
+  hasRequiredFields(reservationData);
   validateBusinessRules(reservationData);
 
   const newReservationData = {
@@ -279,4 +281,8 @@ export async function removeReservation(id: string) {
 export async function fetchReservationsByHotelId(hotelId: string) {
   await connectToDatabase();
   return ReservationModel.find({ hotelId }).lean();
+}
+
+export async function fetchReservationsByUserId(userId: string) {
+  return ReservationModel.find({ userId }).lean();
 }

@@ -1,5 +1,9 @@
 import type { Request, Response } from "express";
-import type { Reservation, ReservationStatus } from "../models/reservation";
+import {
+  ReservationModel,
+  type Reservation,
+  type ReservationStatus,
+} from "../models/reservation";
 import {
   fetchAllReservations,
   fetchReservationById,
@@ -66,6 +70,36 @@ export const getReservationById = async (
   }
 };
 
+export const getReservationsByUserId = async (req: Request, res: Response) => {
+  try {
+    const userId = req.user?._id; // authenticateToken populates req.user
+    const page = parseInt(req.query.page as string) || 1;
+    const limit = parseInt(req.query.limit as string) || 10;
+
+    const skip = (page - 1) * limit;
+    const [reservations, total] = await Promise.all([
+      ReservationModel.find({ userId }).skip(skip).limit(limit).lean(),
+      ReservationModel.countDocuments({ userId }),
+    ]);
+
+    res.status(200).json({
+      success: true,
+      data: reservations,
+      pagination: {
+        currentPage: page,
+        limit,
+        totalItems: total,
+        totalPages: Math.ceil(total / limit),
+      },
+    });
+  } catch {
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch user reservations",
+    });
+  }
+};
+
 export const updateReservation = async (
   req: Request,
   res: Response,
@@ -112,7 +146,10 @@ export const createReservation = async (
   res: Response,
 ): Promise<Response> => {
   try {
-    const reservationData = req.body as Omit<Reservation, "id"> & {
+    const reservationData = {
+      ...req.body,
+      userId: req.user?._id, // use mongodb user id for security
+    } as Omit<Reservation, "id"> & {
       status?: ReservationStatus;
     };
     const newReservation = await createNewReservation(reservationData);

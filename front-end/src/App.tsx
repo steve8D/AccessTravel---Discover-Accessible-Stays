@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Routes, Route, Outlet } from "react-router";
+import { Routes, Route, Outlet, useLocation } from "react-router";
 import { CircularProgress, Box } from "@mui/material";
 import Nav from "./Nav";
 import AuthNav from "./AuthNav";
@@ -15,6 +15,8 @@ import { auth } from "./config/firebase-config.ts";
 import NotificationSnackbar from "./components/NotificationSnackbar";
 import { onAuthStateChanged } from "firebase/auth";
 import { setUser, performLogout } from "./slices/userSlice.ts";
+import { showNotification } from "./slices/notificationSlice.ts";
+import { openLoginModal } from "./slices/uiSlice.ts";
 
 const AppLayout = () => {
   const { loggedIn, user } = useAppSelector((state) => state.user);
@@ -38,6 +40,8 @@ const AppLayout = () => {
 export default function AppRouter() {
   const dispatch = useAppDispatch();
   const [authReady, setAuthReady] = useState(false);
+  const { loggedIn } = useAppSelector((state) => state.user);
+  const location = useLocation();
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
@@ -52,6 +56,22 @@ export default function AppRouter() {
     });
     return () => unsubscribe();
   }, [dispatch]);
+
+  useEffect(() => {
+    if (!authReady) return;
+    const pathname = location.pathname;
+    const isAccountRoute = pathname.startsWith("/account");
+
+    if (isAccountRoute && !loggedIn) {
+      dispatch(
+        showNotification({
+          message: "You must be logged in to access this page.",
+          severity: "warning",
+        }),
+      );
+      dispatch(openLoginModal());
+    }
+  }, [authReady, location, loggedIn, dispatch]);
 
   if (!authReady) {
     return (

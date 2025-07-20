@@ -7,12 +7,14 @@ import {
   updateReservationStatus,
   deleteReservation,
   getReservationsByHotelId,
+  getReservationsByUserId,
 } from "../controller/reservationController";
+import { authenticateToken } from "../services/userService";
 
 const router = express.Router();
 
 // GET all reservations
-router.route("/").get(async (req, res, next) => {
+router.route("/").get(authenticateToken, async (req, res, next) => {
   try {
     await getAllReservations(req, res);
   } catch (error) {
@@ -20,8 +22,17 @@ router.route("/").get(async (req, res, next) => {
   }
 });
 
+// GET user's reservations
+router.route("/user").get(authenticateToken, async (req, res, next) => {
+  try {
+    await getReservationsByUserId(req, res);
+  } catch (error) {
+    next(error);
+  }
+});
+
 // GET a specific reservation by ID
-router.route("/:id").get(async (req, res, next) => {
+router.route("/:id").get(authenticateToken, async (req, res, next) => {
   try {
     await getReservationById(req, res);
   } catch (error) {
@@ -30,7 +41,7 @@ router.route("/:id").get(async (req, res, next) => {
 });
 
 // POST create a new reservation
-router.route("/").post(async (req, res, next) => {
+router.route("/").post(authenticateToken, async (req, res, next) => {
   try {
     await createReservation(req, res);
   } catch (error) {
@@ -39,7 +50,7 @@ router.route("/").post(async (req, res, next) => {
 });
 
 // PUT update a reservation
-router.route("/:id").put(async (req, res, next) => {
+router.route("/:id").put(authenticateToken, async (req, res, next) => {
   try {
     await updateReservation(req, res);
   } catch (error) {
@@ -48,7 +59,7 @@ router.route("/:id").put(async (req, res, next) => {
 });
 
 // PATCH update reservation status
-router.route("/:id/status").patch(async (req, res, next) => {
+router.route("/:id/status").patch(authenticateToken, async (req, res, next) => {
   try {
     await updateReservationStatus(req, res);
   } catch (error) {
@@ -57,7 +68,7 @@ router.route("/:id/status").patch(async (req, res, next) => {
 });
 
 // DELETE a reservation
-router.route("/:id").delete(async (req, res, next) => {
+router.route("/:id").delete(authenticateToken, async (req, res, next) => {
   try {
     await deleteReservation(req, res);
   } catch (error) {

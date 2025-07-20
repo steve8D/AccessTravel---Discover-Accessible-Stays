@@ -114,9 +114,7 @@ describe.skip("Reservations Component", () => {
   );
 
   test("is accessible", async () => {
-    const { container } = renderWithProviders(
-      <Reservations />
-    );
+    const { container } = renderWithProviders(<Reservations />);
 
     // Check accessibility of the rendered component
     await a11y.isAccessible(container);
