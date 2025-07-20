@@ -81,23 +81,11 @@ export const updateUserWithUId = async (
   res: Response,
 ): Promise<Response> => {
   if (!req.user) {
-    return res
-      .status(400)
-      .json({ success: false, data: { message: "No token provided" } });
+    return res.status(401).json({ message: "Authentication failed" });
   }
 
-  try {
-    const userData = req.body as Partial<IUserInput>;
-    await updateUser(req.user._id, userData);
-    return res
-      .status(200)
-      .json({ success: true, data: { message: "Updated user" } });
-  } catch (error) {
-    console.error("Error updating user:", error);
+  const userData = req.body as Partial<IUserInput>;
+  const result = await updateUser(req.user._id, userData);
 
-    return res.status(500).json({
-      success: false,
-      data: { message: "Failed to update user" + (error as Error).message },
-    });
-  }
+  return res.status(200).json({ result });
 };

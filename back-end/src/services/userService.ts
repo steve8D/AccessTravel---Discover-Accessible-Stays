@@ -33,17 +33,18 @@ export const deleteUser = async (id: string) => {
 
 export const updateUser = async (id: string, userData: Partial<IUserInput>) => {
   const updateUserData: Partial<IUser> = {
-    uid: userData.uid,
     firstName: userData.firstName,
     lastName: userData.lastName,
     phone: userData.phone,
   };
 
-  await UserModel.findByIdAndUpdate(
+  const updatedUser = await UserModel.findByIdAndUpdate(
     id,
-    { $set: { ...updateUserData, _id: id } },
-    { new: true },
+    { $set: updateUserData },
+    { new: true, runValidators: true },
   );
+
+  return updatedUser;
 };
 
 export async function getUserValueWithUId(

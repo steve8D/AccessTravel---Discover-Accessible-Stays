@@ -19,6 +19,10 @@ import { type ChangeEvent, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { showNotification } from "./slices/notificationSlice.ts";
 import { openLoginModal } from "./slices/uiSlice.ts";
+import {
+  getDigitsFromPhoneInput,
+  formatPhoneNumberForDisplay,
+} from "./utilities.ts";
 
 const FormContainer = styled(Container)(({ theme }) => ({
   marginTop: theme.spacing(5),
@@ -187,34 +191,11 @@ const CheckoutForm = () => {
   });
 
   const handlePhoneNumberChange = (e: ChangeEvent<HTMLInputElement>): void => {
-    const curentRawValue = formik.values.phone;
-    const newInputValue = e.target.value;
-    let newRawDigits = newInputValue.replace(/\D/g, "");
-
-    if (
-      newRawDigits === curentRawValue &&
-      newInputValue.length < formik.values.phone.length
-    ) {
-      newRawDigits = newRawDigits.slice(0, -1);
-    }
-
-    const limitedDigits = newRawDigits.slice(0, 10);
-    formik.setFieldValue("phone", limitedDigits);
-  };
-
-  const formatPhoneNumberForDisplay = (digits: string): string => {
-    if (!digits) return "";
-    const areaCode = digits.slice(0, 3);
-    const middle = digits.slice(3, 6);
-    const last = digits.slice(6, 10);
-
-    if (digits.length > 6) {
-      return `(${areaCode}) ${middle}-${last}`;
-    } else if (digits.length > 3) {
-      return `(${areaCode}) ${middle}`;
-    } else {
-      return digits;
-    }
+    const newDigits = getDigitsFromPhoneInput(
+      e.target.value,
+      formik.values.phone,
+    );
+    formik.setFieldValue("phone", newDigits);
   };
 
   const handleCardNumberChange = (e: ChangeEvent<HTMLInputElement>): void => {

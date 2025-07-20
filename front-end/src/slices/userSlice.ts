@@ -1,11 +1,16 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import type { User } from "../types/user.ts";
+import { type User, isPartialUser } from "../types/user.ts";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signOut,
+  reauthenticateWithCredential,
+  updatePassword,
+  EmailAuthProvider,
+  getAuth,
 } from "firebase/auth";
 import { auth } from "../config/firebase-config.ts";
+import { FirebaseError } from "@firebase/util";
 
 const API_BASE_URL = "http://localhost:8080/api";
 
@@ -116,6 +121,103 @@ export const createUser = createAsyncThunk(
   },
 );
 
+export const updateUserProfile = createAsyncThunk(
+  "users/updateProfile",
+  async ({
+    uid,
+    firstName,
+    lastName,
+    phone,
+  }: {
+    uid: string;
+    firstName: string;
+    lastName: string;
+    phone: string;
+  }) => {
+    const auth = getAuth();
+    const user = auth.currentUser;
+
+    if (!user) {
+      throw new Error("No user is authenticated to perform this action.");
+    }
+
+    const token = await user.getIdToken();
+
+    const response = await fetch(`${API_BASE_URL}/users/${uid}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        firstName,
+        lastName,
+        phone,
+      }),
+    });
+
+    const jsonResponse = await response.json();
+
+    if (!response.ok) {
+      throw new Error(jsonResponse.message || "Failed to update user profile.");
+    }
+
+    if (isPartialUser(jsonResponse)) {
+      return jsonResponse;
+    }
+
+    throw new Error("Invalid user data returned from server.");
+  },
+);
+
+export const updateUserPassword = createAsyncThunk(
+  "users/updatePassword",
+  async (
+    {
+      currentPassword,
+      newPassword,
+    }: {
+      currentPassword: string;
+      newPassword: string;
+    },
+    { rejectWithValue },
+  ) => {
+    const user = auth.currentUser;
+    if (!user || !user.email) {
+      return rejectWithValue("No user is currently signed in.");
+    }
+
+    const credential = EmailAuthProvider.credential(
+      user.email,
+      currentPassword,
+    );
+
+    try {
+      await reauthenticateWithCredential(user, credential);
+      await updatePassword(user, newPassword);
+
+      return { success: true };
+    } catch (error) {
+      if (error instanceof FirebaseError) {
+        if (error.code === "auth/invalid-credential") {
+          return rejectWithValue(
+            "The current password you entered is incorrect.",
+          );
+        }
+
+        if (error.code === "auth/too-many-requests") {
+          return rejectWithValue("Too many attempts. Please try again later.");
+        }
+      }
+
+      return rejectWithValue(
+        "An unexpected error occurred while updating the password.",
+      );
+    }
+  },
+);
+
 export const loginUser = createAsyncThunk(
   "users/login",
   async ({ email, password }: { email: string; password: string }) => {
@@ -195,6 +297,9 @@ const userSlice = createSlice({
     builder.addCase(setUser.fulfilled, (state, action) => {
       state.user = action.payload;
       state.loggedIn = true;
+    });
+    builder.addCase(updateUserProfile.fulfilled, (state, action) => {
+      state.user = { ...state.user, ...action.payload };
     });
   },
 });

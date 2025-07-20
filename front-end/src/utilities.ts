@@ -76,3 +76,46 @@ export const transformAccessibilityFeatures = (
 
   return Array.from(uniqueAccessibilityNeeds);
 };
+
+/**
+ * Formats a string of digits into a standard US phone number.
+ * (e.g., "1234567890" => "(123) 456-7890")
+ * @param digits - The raw digit string.
+ * @returns The formatted phone number string for display.
+ */
+export const formatPhoneNumberForDisplay = (digits: string): string => {
+  if (!digits) return "";
+  const areaCode = digits.slice(0, 3);
+  const middle = digits.slice(3, 6);
+  const last = digits.slice(6, 10);
+
+  if (digits.length > 6) {
+    return `(${areaCode}) ${middle}-${last}`;
+  } else if (digits.length > 3) {
+    return `(${areaCode}) ${middle}`;
+  } else {
+    return digits;
+  }
+};
+
+/**
+ * Processes phone number input to extract raw digits, handling backspacing.
+ * @param newInputValue - The new value from the input element (e.g., e.target.value).
+ * @param currentDigits - The current raw digits stored in your state.
+ * @returns The new string of raw digits, limited to 10.
+ */
+export const getDigitsFromPhoneInput = (
+  newInputValue: string,
+  currentDigits: string,
+): string => {
+  let newRawDigits = newInputValue.replace(/\D/g, "");
+
+  if (
+    newRawDigits === currentDigits &&
+    newInputValue.length < formatPhoneNumberForDisplay(currentDigits).length
+  ) {
+    newRawDigits = newRawDigits.slice(0, -1);
+  }
+
+  return newRawDigits.slice(0, 10);
+};
