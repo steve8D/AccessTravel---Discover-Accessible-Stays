@@ -36,7 +36,7 @@ describe("SignupModal component", () => {
     await expect.element(page.getByLabelText("Email")).toBeVisible();
     await expect.element(page.getByLabelText(/^Password$/)).toBeVisible();
     await expect.element(page.getByLabelText("Confirm Password")).toBeVisible();
-    await expect.element(page.getByLabelText("Phone (Optional)")).toBeVisible();
+    await expect.element(page.getByLabelText("Phone")).toBeVisible();
 
     // Check for the submit button
     await expect
@@ -58,6 +58,7 @@ describe("SignupModal component", () => {
     const firstNameInput = page.getByLabelText("First Name");
     const lastNameInput = page.getByLabelText("Last Name");
     const emailInput = page.getByLabelText("Email");
+    const phoneInput = page.getByLabelText("Phone");
     const passwordInput = page.getByLabelText(/^Password$/);
     const confirmPasswordInput = page.getByLabelText("Confirm Password");
     const offInput = page.getByRole("heading", { name: "Create Account" });
@@ -66,6 +67,7 @@ describe("SignupModal component", () => {
     await userEvent.click(firstNameInput);
     await userEvent.click(lastNameInput);
     await userEvent.click(emailInput);
+    await userEvent.click(phoneInput);
     await userEvent.click(passwordInput);
     await userEvent.click(confirmPasswordInput);
     await userEvent.click(offInput); // Click away to trigger blur on the last field
@@ -76,6 +78,9 @@ describe("SignupModal component", () => {
       .toBeVisible();
     await expect.element(page.getByText("Last name is required")).toBeVisible();
     await expect.element(page.getByText("Email is required")).toBeVisible();
+    await expect
+      .element(page.getByText("Phone number is required"))
+      .toBeVisible();
     await expect.element(page.getByText("Please enter password")).toBeVisible();
     await expect
       .element(page.getByText("Please confirm your password"))

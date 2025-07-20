@@ -1,20 +1,24 @@
-import React, { useState, type ChangeEvent } from "react";
+import { useState, type ChangeEvent } from "react";
 import {
   Container,
   Typography,
   Grid,
   TextField,
   Button,
-  Snackbar,
-  Alert,
   CircularProgress,
   Box,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { Save } from "@mui/icons-material";
-import { useFormik } from "formik";
+import { useFormik, type FormikValues } from "formik";
 import * as Yup from "yup";
-import { useAppSelector } from "./ReduxHooks.ts";
+import { useAppSelector, useAppDispatch } from "./ReduxHooks.ts";
+import { showNotification } from "./slices/notificationSlice.ts";
+import { updateUserPassword, updateUserProfile } from "./slices/userSlice.ts";
+import {
+  getDigitsFromPhoneInput,
+  formatPhoneNumberForDisplay,
+} from "./utilities.ts";
 
 const FormContainer = styled(Container)(({ theme }) => ({
   marginTop: theme.spacing(5),
@@ -41,17 +45,46 @@ const validationSchema = Yup.object({
       : schema;
   }),
   newPassword: Yup.string()
-    // TODO: Add same password validation requirements as signup form
+    .min(8, "Password must be at least 8 characters")
     .nullable(),
   confirmPassword: Yup.string()
     .oneOf([Yup.ref("newPassword")], "Passwords must match")
-    .nullable(),
+    .when("newPassword", (newPassword, schema) => {
+      return newPassword[0]
+        ? schema.required("Please confirm your new password")
+        : schema;
+    }),
 });
 
 const ManageAccount = () => {
   const [loading, setLoading] = useState(false);
-  const [openSnackbar, setOpenSnackbar] = useState(false);
+  const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.user.user);
+
+  const dispatchUserProfile = async ({
+    firstName,
+    lastName,
+    phone,
+  }: FormikValues) =>
+    await dispatch(
+      updateUserProfile({
+        uid: user.uid,
+        firstName,
+        lastName,
+        phone,
+      }),
+    ).unwrap();
+
+  const dispatchUserPassword = async ({
+    currentPassword,
+    newPassword,
+  }: FormikValues) =>
+    await dispatch(
+      updateUserPassword({
+        currentPassword,
+        newPassword,
+      }),
+    ).unwrap();
 
   const formik = useFormik({
     initialValues: {
@@ -65,70 +98,67 @@ const ManageAccount = () => {
     validationSchema: validationSchema,
     onSubmit: async (values) => {
       setLoading(true);
-      // TODO: Replace with actual API call to update user details
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      console.log("Updated values:", {
-        firstName: values.firstName,
-        lastName: values.lastName,
-        phone: values.phone,
-      });
 
-      setLoading(false);
-      setOpenSnackbar(true);
-      formik.setFieldValue("currentPassword", "");
-      formik.setFieldValue("newPassword", "");
-      formik.setFieldValue("confirmPassword", "");
+      try {
+        let passwordUpdated = false;
+        if (values.newPassword) {
+          await dispatchUserPassword({
+            currentPassword: values.currentPassword,
+            newPassword: values.newPassword,
+          });
+          passwordUpdated = true;
+        }
+
+        await dispatchUserProfile(values);
+
+        const profileMessage = "Account details saved successfully!";
+        const passwordMessage = "Your password has been updated.";
+        const finalMessage = passwordUpdated
+          ? `${profileMessage} ${passwordMessage}`
+          : profileMessage;
+
+        dispatch(
+          showNotification({
+            message: finalMessage,
+            severity: "success",
+          }),
+        );
+        formik.resetForm({
+          values: {
+            ...values,
+            currentPassword: "",
+            newPassword: "",
+            confirmPassword: "",
+          },
+        });
+      } catch (error) {
+        let errorMessage = "An unexpected error occurred.";
+        if (typeof error === "string") {
+          errorMessage = error;
+        }
+
+        dispatch(
+          showNotification({
+            message: errorMessage,
+            severity: "error",
+          }),
+        );
+      } finally {
+        setLoading(false);
+      }
     },
   });
 
-  const handleSnackbarClose = (
-    _event?: React.SyntheticEvent | Event,
-    reason?: string,
-  ) => {
-    if (reason === "clickaway") {
-      return;
-    }
-    setOpenSnackbar(false);
-  };
-
   const handlePhoneNumberChange = (e: ChangeEvent<HTMLInputElement>): void => {
-    const newInputValue = e.target.value;
-    const newRawDigits = newInputValue.replace(/\D/g, "");
-    const limitedDigits = newRawDigits.slice(0, 10);
-    formik.setFieldValue("phone", limitedDigits);
-  };
-
-  const formatPhoneNumberForDisplay = (digits: string): string => {
-    if (!digits) return "";
-    const areaCode = digits.slice(0, 3);
-    const middle = digits.slice(3, 6);
-    const last = digits.slice(6, 10);
-
-    if (digits.length > 6) {
-      return `(${areaCode}) ${middle}-${last}`;
-    } else if (digits.length > 3) {
-      return `(${areaCode}) ${middle}`;
-    } else {
-      return digits;
-    }
+    const newDigits = getDigitsFromPhoneInput(
+      e.target.value,
+      formik.values.phone,
+    );
+    formik.setFieldValue("phone", newDigits);
   };
 
   return (
     <FormContainer maxWidth="md">
-      <Snackbar
-        open={openSnackbar}
-        autoHideDuration={6000}
-        onClose={handleSnackbarClose}
-        anchorOrigin={{ vertical: "top", horizontal: "center" }}
-      >
-        <Alert
-          onClose={handleSnackbarClose}
-          severity="success"
-          sx={{ width: "100%" }}
-        >
-          Account details saved successfully!
-        </Alert>
-      </Snackbar>
       <Typography variant="h5" component="h1" gutterBottom>
         Manage Account
       </Typography>
@@ -201,11 +231,13 @@ const ManageAccount = () => {
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
                 error={
-                  formik.touched.currentPassword &&
+                  (formik.touched.currentPassword ||
+                    formik.touched.newPassword) &&
                   Boolean(formik.errors.currentPassword)
                 }
                 helperText={
-                  formik.touched.currentPassword &&
+                  (formik.touched.currentPassword ||
+                    formik.touched.newPassword) &&
                   formik.errors.currentPassword
                 }
               />

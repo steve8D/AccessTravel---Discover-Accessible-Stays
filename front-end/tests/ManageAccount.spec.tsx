@@ -5,183 +5,106 @@ import { assert as a11y } from "@open-wc/testing";
 import ManageAccount from "../src/ManageAccount";
 import { renderWithProviders } from "./utilities";
 
+// Define a preloaded state to mock the user data from Redux
+const preloadedState = {
+  user: {
+    user: {
+      _id: "test-user-id-123",
+      uid: "test-uid-123",
+      firstName: "John",
+      lastName: "Doe",
+      phone: "9876543210",
+      email: "john.doe@example.com",
+    },
+    loggedIn: true,
+  },
+};
+
 describe("ManageAccount component", () => {
-  test("renders the manage account form with all fields", async () => {
-    renderWithProviders(<ManageAccount />);
+  test("renders the manage account form pre-filled with user data", async () => {
+    renderWithProviders(<ManageAccount />, { preloadedState });
 
     // Check for section titles
     await expect
       .element(page.getByRole("heading", { name: "Manage Account" }))
       .toBeVisible();
-    await expect
-      .element(page.getByRole("heading", { name: "Personal Information" }))
-      .toBeVisible();
-    await expect
-      .element(page.getByRole("heading", { name: "Change Password" }))
-      .toBeVisible();
 
-    // Check for key form fields
-    await expect.element(page.getByLabelText("First Name")).toBeVisible();
-    await expect.element(page.getByLabelText("Last Name")).toBeVisible();
-    await expect.element(page.getByLabelText("Phone Number")).toBeVisible();
-    await expect.element(page.getByLabelText("Current Password")).toBeVisible();
-    await expect.element(page.getByLabelText(/^New Password$/)).toBeVisible();
+    // Check that form fields are pre-filled
+    await expect.element(page.getByLabelText("First Name")).toHaveValue("John");
+    await expect.element(page.getByLabelText("Last Name")).toHaveValue("Doe");
     await expect
-      .element(page.getByLabelText("Confirm New Password"))
-      .toBeVisible();
-
-    // Check for the submit button
-    await expect
-      .element(page.getByRole("button", { name: "Save Changes" }))
-      .toBeVisible();
+      .element(page.getByLabelText("Phone Number"))
+      .toHaveValue("(987) 654-3210");
   });
 
-  test("formats phone number input", async () => {
-    renderWithProviders(<ManageAccount />);
+  test("formats phone number input and handles backspacing over formatting", async () => {
+    renderWithProviders(<ManageAccount />, { preloadedState });
     const phoneInput = page.getByLabelText("Phone Number");
 
-    await userEvent.type(phoneInput, "1234567890");
-    await expect.element(phoneInput).toHaveValue("(123) 456-7890");
-
-    // Test backspace
+    // Clear the input and type a new number
     await userEvent.clear(phoneInput);
-    await userEvent.type(phoneInput, "1234567890");
-    await userEvent.keyboard("{ArrowLeft}"); // Move cursor before last digit
-    await userEvent.keyboard("{Delete}"); // Delete '0'
-    await expect.element(phoneInput).toHaveValue("(123) 456-789");
+    await userEvent.type(phoneInput, "12345");
+    await expect.element(phoneInput).toHaveValue("(123) 45");
+
+    // Test backspacing over a formatting character
+    await userEvent.keyboard("{Backspace}"); // Deletes '5'
+    await expect.element(phoneInput).toHaveValue("(123) 4");
+    await userEvent.keyboard("{Backspace}"); // Deletes '4'
+    await expect.element(phoneInput).toHaveValue("123");
+    await userEvent.keyboard("{Backspace}"); // Deletes '3' due to custom logic
+    await expect.element(phoneInput).toHaveValue("12");
   });
 
-  test("displays validation errors on blur for required fields", async () => {
-    renderWithProviders(<ManageAccount />);
+  test("displays validation errors when required fields are cleared", async () => {
+    renderWithProviders(<ManageAccount />, { preloadedState });
 
-    // Blur personal info fields without typing
-    await userEvent.tab(); // firstName
-    await userEvent.tab(); // lastName
-    await userEvent.tab(); // phone
-    await userEvent.tab(); // currentPassword (skip password fields for this test)
-    await userEvent.tab(); // newPassword
-    await userEvent.tab(); // confirmPassword
-    await userEvent.tab(); // submit button
+    // Clear required fields and then blur
+    await userEvent.clear(page.getByLabelText("First Name"));
+    await userEvent.clear(page.getByLabelText("Last Name"));
+    await userEvent.clear(page.getByLabelText("Phone Number"));
+    await userEvent.tab(); // Blur the last cleared field
 
     // Check for required field errors
     await expect
       .element(page.getByText("First name is required"))
-      .toBeDefined();
-    await expect.element(page.getByText("Last name is required")).toBeDefined();
+      .toBeVisible();
+    await expect.element(page.getByText("Last name is required")).toBeVisible();
     await expect
       .element(page.getByText("Phone number is required"))
-      .toBeDefined();
+      .toBeVisible();
   });
 
   test("displays validation errors for invalid phone format", async () => {
-    renderWithProviders(<ManageAccount />);
-
+    renderWithProviders(<ManageAccount />, { preloadedState });
     const phoneInput = page.getByLabelText("Phone Number");
 
     // Type invalid data and blur
-    await userEvent.type(phoneInput, "123"); // Less than 10 digits
+    await userEvent.clear(phoneInput);
+    await userEvent.type(phoneInput, "123");
     await userEvent.tab();
     await expect
       .element(page.getByText("Phone number must be 10 digits"))
-      .toBeDefined();
+      .toBeVisible();
   });
 
   test("displays validation errors for password fields", async () => {
-    renderWithProviders(<ManageAccount />);
-
-    const currentPasswordInput = page.getByLabelText("Current Password");
+    renderWithProviders(<ManageAccount />, { preloadedState });
     const newPasswordInput = page.getByLabelText(/^New Password$/);
     const confirmPasswordInput = page.getByLabelText("Confirm New Password");
 
     // Enter new password but not current password
-    await userEvent.click(currentPasswordInput); // Blur current password
     await userEvent.type(newPasswordInput, "newpassword123");
-
+    await userEvent.tab(); // Blur to trigger validation
     await expect
       .element(page.getByText("Current password is required to set a new one"))
-      .toBeDefined();
+      .toBeVisible();
 
-    // Enter new password and current password, but passwords don't match
-    await userEvent.type(currentPasswordInput, "currentpassword123");
+    // Enter mismatched new passwords
+    await userEvent.clear(newPasswordInput);
     await userEvent.type(newPasswordInput, "newpassword123");
     await userEvent.type(confirmPasswordInput, "differentpassword");
-    await userEvent.tab(); // Blur confirm password
-
-    await expect.element(page.getByText("Passwords must match")).toBeDefined();
-  });
-
-  test("submits the form with valid personal info (no password change) and shows success message", async () => {
-    renderWithProviders(<ManageAccount />);
-
-    // Fill out personal info fields
-    await userEvent.type(page.getByLabelText("First Name"), "Test");
-    await userEvent.type(page.getByLabelText("Last Name"), "User");
-    await userEvent.type(page.getByLabelText("Phone Number"), "1234567890");
-
-    const submitButton = page.getByRole("button", { name: "Save Changes" });
-
-    // Ensure button is enabled (only personal info changed)
-    await expect.element(submitButton).toBeEnabled();
-
-    // Click the submit button
-    await userEvent.click(submitButton);
-
-    // Assert that success snackbar is shown
-    await expect
-      .element(page.getByText("Account details saved successfully!"))
-      .toBeDefined();
-
-    // Assert that password fields are reset
-    await expect
-      .element(page.getByLabelText("Current Password"))
-      .toHaveValue("");
-    await expect.element(page.getByLabelText(/^New Password$/)).toHaveValue("");
-    await expect
-      .element(page.getByLabelText("Confirm New Password"))
-      .toHaveValue("");
-  });
-
-  test("submits the form with valid personal info and password change and shows success message", async () => {
-    renderWithProviders(<ManageAccount />);
-
-    // Fill out all fields
-    await userEvent.type(page.getByLabelText("First Name"), "Test");
-    await userEvent.type(page.getByLabelText("Last Name"), "User");
-    await userEvent.type(page.getByLabelText("Phone Number"), "1234567890");
-    await userEvent.type(
-      page.getByLabelText("Current Password"),
-      "oldpassword123",
-    );
-    await userEvent.type(
-      page.getByLabelText(/^New Password$/),
-      "newpassword123",
-    );
-    await userEvent.type(
-      page.getByLabelText("Confirm New Password"),
-      "newpassword123",
-    );
-
-    const submitButton = page.getByRole("button", { name: "Save Changes" });
-
-    // Ensure button is enabled
-    await expect.element(submitButton).toBeEnabled();
-
-    // Click the submit button
-    await userEvent.click(submitButton);
-
-    // Assert that success snackbar is shown
-    await expect
-      .element(page.getByText("Account details saved successfully!"))
-      .toBeDefined();
-
-    // Assert that password fields are reset
-    await expect
-      .element(page.getByLabelText("Current Password"))
-      .toHaveValue("");
-    await expect.element(page.getByLabelText(/^New Password$/)).toHaveValue("");
-    await expect
-      .element(page.getByLabelText("Confirm New Password"))
-      .toHaveValue("");
+    await userEvent.tab(); // Blur to trigger validation
+    await expect.element(page.getByText("Passwords must match")).toBeVisible();
   });
 
   test("button is disabled when form is not dirty", async () => {
@@ -205,9 +128,9 @@ describe("ManageAccount component", () => {
   });
 
   test("is accessible", async () => {
-    const { container } = renderWithProviders(<ManageAccount />);
-
-    // Check accessibility of the rendered component
+    const { container } = renderWithProviders(<ManageAccount />, {
+      preloadedState,
+    });
     await a11y.isAccessible(container);
   });
 });

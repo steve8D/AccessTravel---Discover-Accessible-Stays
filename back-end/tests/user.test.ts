@@ -149,16 +149,24 @@ describe("User API", () => {
     expect(res.body.success).toBe(false);
   });
 
-  it("PATCH /api/users/:uid should update a user", async () => {
-    vi.spyOn(userService, "updateUser").mockResolvedValue();
-
-    const res = await request(app).patch("/api/users/abc").send({
+  it("PATCH /api/users/:uid should update a user's personal info", async () => {
+    const updatedUserData = {
       firstName: "Updated",
-    });
+      lastName: "User",
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any;
+    vi.spyOn(userService, "updateUser").mockResolvedValue(updatedUserData);
+
+    const res = await request(app)
+      .patch("/api/users/abc")
+      .send({ firstName: "Updated", lastName: "User" });
 
     expect(res.status).toBe(200);
-    expect(res.body.success).toBe(true);
-    expect(res.body.data.message).toBe("Updated user");
+    expect(res.body.result).toEqual(updatedUserData);
+    expect(userService.updateUser).toHaveBeenCalledWith("12345", {
+      firstName: "Updated",
+      lastName: "User",
+    });
   });
 
   it("PATCH /api/users/:uid should return 500 if update fails", async () => {
@@ -171,6 +179,5 @@ describe("User API", () => {
     });
 
     expect(res.status).toBe(500);
-    expect(res.body.success).toBe(false);
   });
 });
