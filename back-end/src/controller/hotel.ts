@@ -10,19 +10,11 @@ const router = express.Router();
 // Returns list of cities from the DB
 router.get("/cities", async (_req, res) => {
   try {
-    const rawCities = await HotelModel.distinct("city");
-
-    // Only include cities with no accented characters (removes current
-    // "Montréal" temporarily but keeps "Montreal") - will later combine them in the db
-    // for simplicity
-    const unaccentedCities = rawCities.filter((city) => {
-      const normalized = city.normalize("NFD");
-      return !/[\u0300-\u036f]/.test(normalized);
-    });
+    const cities = await HotelModel.distinct("city");
 
     // Remove case-insensitive duplicates
     const uniqueCitiesMap = new Map();
-    for (const city of unaccentedCities) {
+    for (const city of cities) {
       const lower = city.toLowerCase();
       if (!uniqueCitiesMap.has(lower)) {
         uniqueCitiesMap.set(lower, city);
