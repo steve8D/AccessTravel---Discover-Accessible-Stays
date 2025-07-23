@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import type { Review } from "../types";
-import type { ReservationStatus } from "../types";
+import { auth } from "../config/firebase-config.ts";
 
 const API_BASE_URL = "http://localhost:8080/api";
 
@@ -19,6 +19,28 @@ const initialState: ReviewsState = {
   isLoading: false,
   error: null,
 };
+
+export const fetchReviewImage = createAsyncThunk(
+  "reviews/fetchReviewImage",
+  async (imageId: string, { rejectWithValue }) => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/images/${imageId}`, {
+        method: "GET",
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const blob = await response.blob();
+      return URL.createObjectURL(blob);
+    } catch (error) {
+      return rejectWithValue(
+        error instanceof Error ? error.message : "Failed to fetch review image",
+      );
+    }
+  },
+);
 
 export const fetchReviewsByHotelId = createAsyncThunk(
   "reviews/fetchReviewsByHotelId",
@@ -65,47 +87,39 @@ export const fetchReviewsByHotelId = createAsyncThunk(
 export const addReviewAndUpdateStatus = createAsyncThunk(
   "reviews/addReviewAndUpdateStatus",
   async (
-    { review, reservationId }: { review: Review; reservationId: string },
+    {
+      review,
+      reservationId,
+      imageFile,
+    }: {
+      review: Review;
+      reservationId: string;
+      imageFile?: File;
+    },
     { rejectWithValue },
   ) => {
     try {
-      const reviewResponse = await fetch(
+      const formData = new FormData();
+      const user = auth.currentUser;
+      const token = user ? await user.getIdToken() : "";
+
+      formData.append("reviewData", JSON.stringify(review));
+      formData.append("reservationId", reservationId);
+
+      if (imageFile) {
+        formData.append("image", imageFile);
+      }
+
+      // Use the new endpoint that handles both operations in a single request
+      const response = await fetch(
         `${API_BASE_URL}/reviews/user/${review.userId}`,
         {
           method: "POST",
           headers: {
-            "Content-Type": "application/json",
             Accept: "application/json",
+            Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify(review),
-        },
-      );
-
-      if (!reviewResponse.ok) {
-        const errorData = await reviewResponse.json();
-        throw new Error(
-          errorData.message || `HTTP error! status: ${reviewResponse.status}`,
-        );
-      }
-
-      const reviewData = await reviewResponse.json();
-
-      if (!reviewData.success) {
-        throw new Error(reviewData.message || "Failed to create review");
-      }
-
-      // Then update the reservation status if the reservation was checked out
-      const response = await fetch(
-        `${API_BASE_URL}/reservations/${reservationId}/status`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            status: "reviewed" as ReservationStatus,
-          }),
+          body: formData,
         },
       );
 
@@ -119,7 +133,9 @@ export const addReviewAndUpdateStatus = createAsyncThunk(
       const data = await response.json();
 
       if (!data.success) {
-        throw new Error(data.message || "Failed to update reservation status");
+        throw new Error(
+          `Failed to process review and update status: ${data.message}`,
+        );
       }
 
       return data.data;
@@ -127,7 +143,7 @@ export const addReviewAndUpdateStatus = createAsyncThunk(
       console.error("Error in addReviewAndUpdateStatus:", error);
       return rejectWithValue(
         error instanceof Error
-          ? error.message
+          ? `Failed to process review and update status: ${error.message}`
           : "Failed to process review and update status",
       );
     }
@@ -139,6 +155,19 @@ const reviewsSlice = createSlice({
   initialState,
   reducers: {},
   extraReducers: (builder) => {
+    builder
+      // Handle fetchReviewImage cases
+      .addCase(fetchReviewImage.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(fetchReviewImage.fulfilled, (state) => {
+        state.isLoading = false;
+      })
+      .addCase(fetchReviewImage.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      });
     builder
       // Handle fetchReviewsByHotelId cases
       .addCase(fetchReviewsByHotelId.pending, (state) => {

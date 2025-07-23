@@ -6,6 +6,7 @@ import userRouter from "./router/userRouter.ts";
 import dotenv from "dotenv";
 import hotelRoutes from "./controller/hotel";
 import reviewsRouter from "./router/reviewRouter.ts";
+import imageRouter from "./router/imageRouter.ts";
 
 dotenv.config();
 import reservationRouter from "./router/reservationRouter";
@@ -27,6 +28,7 @@ app.use("/api/hotels", hotelRoutes);
 app.use("/api/reservations", reservationRouter);
 app.use("/api/reviews", reviewsRouter);
 app.use("/api/users", userRouter);
+app.use("/api/images", imageRouter);
 
 app.get("/", (_req, res) => {
   res.send(" Hotel booking backend is running");

@@ -4,6 +4,7 @@ import { page } from "@vitest/browser/context";
 import { assert as a11y } from "@open-wc/testing";
 import ReviewCard from "../src/ReviewCard";
 import type { Review } from "../src/types";
+import { renderWithProviders } from "./utilities";
 
 describe("ReviewCard component", () => {
   const mockReview: Review = {
@@ -17,6 +18,7 @@ describe("ReviewCard component", () => {
     thumbnailSrc: "/public/hotel1.jpeg",
     thumbnailAlt: "Hotel exterior",
     roomId: "",
+    userId: "user123",
     availableAccessibilityFeatures: [
       "bathroom.rollInShower",
       "bathroom.toiletGrabBars",
@@ -26,7 +28,7 @@ describe("ReviewCard component", () => {
   };
 
   test("renders review details correctly", async () => {
-    render(<ReviewCard review={mockReview} />);
+    renderWithProviders(<ReviewCard review={mockReview} />);
 
     // Check user name
     const userName = page.getByText(
@@ -83,7 +85,9 @@ describe("ReviewCard component", () => {
   });
 
   test("is accessible", async () => {
-    const { container } = render(<ReviewCard review={mockReview} />);
+    const { container } = renderWithProviders(
+      <ReviewCard review={mockReview} />,
+    );
 
     // Check accessibility of the rendered component
     await a11y.isAccessible(container);

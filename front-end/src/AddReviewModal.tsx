@@ -5,7 +5,6 @@ import {
   Typography,
   TextField,
   Rating,
-  Snackbar,
   Alert,
   Paper,
   Grid,
@@ -24,6 +23,7 @@ import {
 import { useAppDispatch, useAppSelector } from "./ReduxHooks.ts";
 import { addReviewAndUpdateStatus } from "./slices/reviewSlice.ts";
 import { fetchReservations } from "./slices/reservationSlice.ts";
+import { showNotification } from "./slices/notificationSlice.ts";
 import {
   topAccessibilityFilters,
   additionalAccessibilityFilters,
@@ -55,11 +55,6 @@ const AddReviewModal = ({
   const [reviewText, setReviewText] = useState("");
   const [image, setImage] = useState<File | null>(null);
   const [imageAltText, setImageAltText] = useState("");
-  const [openSnackbar, setOpenSnackbar] = useState(false);
-  const [snackbarMessage, setSnackbarMessage] = useState("");
-  const [snackbarSeverity, setSnackbarSeverity] = useState<
-    "success" | "error" | "warning" | "info"
-  >("success");
 
   const initialAccessibilityFeaturesState: AccessibilityFeaturesState = {};
   [...topAccessibilityFilters, ...additionalAccessibilityFilters].forEach(
@@ -104,10 +99,6 @@ const AddReviewModal = ({
   };
 
   const handleSubmit = async () => {
-    if (!rating) return;
-
-    const tempUrl = image ? URL.createObjectURL(image) : "/bed.png";
-
     // Extract features that were present at the hotel
     const confirmedAvailableFeatures = Object.entries(accessibilityFeatures)
       .filter(([, state]) => state === AccessibilityFeatureState.EXISTS)
@@ -126,9 +117,9 @@ const AddReviewModal = ({
       firstName: user.firstName,
       lastInitial: user.lastName[0],
       createdAt: new Date().toISOString(),
-      rating: rating!,
+      rating: rating || 1,
       reviewText,
-      thumbnailSrc: tempUrl,
+      thumbnailSrc: image ? URL.createObjectURL(image) : "",
       thumbnailAlt: imageAltText || "User uploaded image",
       availableAccessibilityFeatures: confirmedAvailableFeatures,
       unavailableAccessibilityFeatures: confirmedUnavailableFeatures,
@@ -138,7 +129,8 @@ const AddReviewModal = ({
       await dispatch(
         addReviewAndUpdateStatus({
           review: newReview,
-          reservationId: reservation.id,
+          reservationId: reservation._id,
+          imageFile: image || undefined,
         }),
       ).unwrap();
 
@@ -148,28 +140,32 @@ const AddReviewModal = ({
         dispatch(fetchReservations({ page: 1, limit: 10 }));
       }
 
-      setSnackbarMessage("Review submitted successfully!");
-      setSnackbarSeverity("success");
-      setOpenSnackbar(true);
+      dispatch(
+        showNotification({
+          message: "Review submitted successfully!",
+          severity: "success",
+        }),
+      );
       setTimeout(() => onClose(), 1500);
     } catch (error) {
       console.error("Error submitting review:", error);
-      // Show error message
-      setSnackbarMessage(
-        error instanceof Error ? error.message : "Failed to submit review",
+
+      dispatch(
+        showNotification({
+          message: "Failed to submit review",
+          severity: "error",
+        }),
       );
-      setSnackbarSeverity("error");
-      setOpenSnackbar(true);
     }
   };
 
-  const handleSnackbarClose = (
-    _event?: React.SyntheticEvent | Event,
-    reason?: string,
-  ) => {
-    if (reason === "clickaway") return;
-    setOpenSnackbar(false);
-  };
+  const isReviewFormInvalid: boolean =
+    !rating ||
+    !image ||
+    !imageAltText ||
+    reservation.accessibilityNeeds.some(
+      (id) => accessibilityFeatures[id] === AccessibilityFeatureState.UNKNOWN,
+    );
 
   return (
     <Modal open={open} onClose={onClose}>
@@ -205,9 +201,14 @@ const AddReviewModal = ({
           },
         }}
       >
-        <Typography variant="h6" fontWeight="bold">
-          Add Your Review
-        </Typography>
+        <Box>
+          <Typography variant="h6" fontWeight="bold">
+            Add Your Review
+          </Typography>
+          <Typography variant="caption" color="error">
+            * Required fields
+          </Typography>
+        </Box>
 
         {!loggedIn ? (
           <Alert severity="warning" sx={{ mb: 2 }}>
@@ -215,11 +216,13 @@ const AddReviewModal = ({
           </Alert>
         ) : (
           <>
-            <Rating
-              value={rating}
-              onChange={(_, newValue) => setRating(newValue)}
-              precision={1}
-            />
+            <Box>
+              <Rating
+                value={rating}
+                onChange={(_, newValue) => setRating(newValue)}
+                precision={1}
+              />
+            </Box>
 
             <TextField
               label="Add your review..."
@@ -248,13 +251,14 @@ const AddReviewModal = ({
 
               {reservation.accessibilityNeeds.length > 0 && (
                 <Box sx={{ mt: 2 }}>
-                  <Typography
-                    variant="subtitle1"
-                    fontWeight="bold"
-                    gutterBottom
-                  >
-                    Accessibility Features Requested by You
-                  </Typography>
+                  <Box display="flex" alignItems="center" mb={1}>
+                    <Typography variant="subtitle1" fontWeight="bold">
+                      Accessibility Features Requested by You
+                    </Typography>
+                    <Typography component="span" color="error" ml={0.3}>
+                      *
+                    </Typography>
+                  </Box>
                   <Grid container spacing={2}>
                     {reservation.accessibilityNeeds.map((id) => (
                       <Grid sx={{ xs: 12, sm: 6, md: 4 }} key={id}>
@@ -384,7 +388,12 @@ const AddReviewModal = ({
                   component="label"
                   startIcon={<PhotoCamera />}
                 >
-                  Upload Photo
+                  Upload Photo{" "}
+                  {!image && (
+                    <Typography component="span" color="error" ml={0.3}>
+                      *
+                    </Typography>
+                  )}
                   <input
                     type="file"
                     hidden
@@ -396,7 +405,8 @@ const AddReviewModal = ({
               </Box>
               {image && (
                 <TextField
-                  label="Image description"
+                  required
+                  label={"Image description"}
                   value={imageAltText}
                   onChange={(e) => setImageAltText(e.target.value)}
                   placeholder="Describe the image for accessibility"
@@ -412,7 +422,7 @@ const AddReviewModal = ({
               <Button
                 variant="contained"
                 onClick={handleSubmit}
-                disabled={!rating}
+                disabled={isReviewFormInvalid}
               >
                 Submit
               </Button>
@@ -428,20 +438,6 @@ const AddReviewModal = ({
             </Button>
           </Box>
         )}
-        <Snackbar
-          open={openSnackbar}
-          autoHideDuration={4000}
-          onClose={handleSnackbarClose}
-          anchorOrigin={{ vertical: "top", horizontal: "center" }}
-        >
-          <Alert
-            onClose={handleSnackbarClose}
-            severity={snackbarSeverity}
-            sx={{ width: "100%" }}
-          >
-            {snackbarMessage}
-          </Alert>
-        </Snackbar>
       </Box>
     </Modal>
   );

@@ -3,7 +3,7 @@ import { describe, test, expect } from "vitest";
 import { page } from "@vitest/browser/context";
 import { assert as a11y } from "@open-wc/testing";
 import Reservations from "../src/components/Reservations";
-import { mockReservations } from "../src/data/reservations";
+import { mockReservations } from "./data/reservations";
 import { renderWithProviders } from "./utilities";
 
 describe.skip("Reservations Component", () => {
