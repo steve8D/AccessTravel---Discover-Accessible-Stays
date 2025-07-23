@@ -4,7 +4,7 @@ import type { Hotel } from "../types";
 
 type HotelCardProps = {
   hotel: Hotel;
-  selectedFeatures: string[]; // now expects string[]
+  selectedFeatures: string[];
   highlight?: boolean;
 };
 
@@ -15,8 +15,8 @@ const HotelCard = ({ hotel, selectedFeatures, highlight }: HotelCardProps) => {
     navigate(`/hotels/${hotel._id}`);
   };
 
-  const hotelKeys = hotel.accessibilityFeatures.map((f) => f.key);
-  const matched = selectedFeatures.filter((feat) => hotelKeys.includes(feat));
+  // const hotelKeys = hotel.accessibilityFeatures.map((f) => f.key);
+  // const matched = selectedFeatures.filter((feat) => hotelKeys.includes(feat));
 
   return (
     <Card
@@ -102,8 +102,8 @@ const HotelCard = ({ hotel, selectedFeatures, highlight }: HotelCardProps) => {
               ) : null,
             )}
           </Box>
-          {/* Match status chip */}
-          {selectedFeatures.length > 0 && (
+          {/* Match status chip - will need to add this if we change our search algorithm */}
+          {/* {selectedFeatures.length > 0 && (
             <Box mt={2}>
               {matched.length === selectedFeatures.length ? (
                 <Chip
@@ -121,7 +121,7 @@ const HotelCard = ({ hotel, selectedFeatures, highlight }: HotelCardProps) => {
                 />
               ) : null}
             </Box>
-          )}
+          )} */}
         </CardContent>
       </Box>
     </Card>
