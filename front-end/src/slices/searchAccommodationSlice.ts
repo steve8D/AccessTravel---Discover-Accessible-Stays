@@ -17,14 +17,8 @@ export const fetchHotels = createAsyncThunk(
     if (filters.location) {
       params.append("city", filters.location.split(",")[0]);
     }
-    filters.accessibilityFeatures.forEach((f) => {
-      for (const cat in f) {
-        for (const feat in f[cat as keyof typeof f]) {
-          if (f[cat as keyof typeof f][feat]) {
-            params.append("features", `${cat}.${feat}`);
-          }
-        }
-      }
+    (filters.accessibilityFeatures || []).forEach((key) => {
+      params.append("features", key);
     });
 
     const res = await axios.get(

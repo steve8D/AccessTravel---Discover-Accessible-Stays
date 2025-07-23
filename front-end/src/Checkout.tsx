@@ -99,6 +99,11 @@ const validationSchema = Yup.object({
 const CheckoutForm = () => {
   const { checkoutData, loading } = useAppSelector((state) => state.checkout);
   const { loggedIn, user } = useAppSelector((state) => state.user);
+
+  const { profile, enabled } = useAppSelector(
+    (state) => state.accessibilityProfile,
+  );
+
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
@@ -142,6 +147,12 @@ const CheckoutForm = () => {
     enableReinitialize: true,
     validationSchema: validationSchema,
     onSubmit: async (values) => {
+      const allAccessibilityNeeds: string[] = enabled
+        ? Array.from(
+            new Set([...(checkoutData.accessibilityNeeds || []), ...profile]),
+          )
+        : checkoutData.accessibilityNeeds || [];
+
       const reservationData = {
         hotelId: checkoutData.hotelId,
         hotelName: checkoutData.hotelName,
@@ -152,7 +163,7 @@ const CheckoutForm = () => {
         totalPrice: checkoutData.totalPrice,
         guests: checkoutData.guests,
         rooms: checkoutData.rooms,
-        accessibilityNeeds: checkoutData.accessibilityNeeds,
+        accessibilityNeeds: allAccessibilityNeeds,
         guestDetails: {
           primaryGuest: {
             firstName: values.firstName,
@@ -238,13 +249,17 @@ const CheckoutForm = () => {
 
     return digits;
   };
-  const groupedNeeds = checkoutData.accessibilityNeeds.reduce(
+  const allAccessibilityNeeds: string[] = enabled
+    ? Array.from(
+        new Set([...(checkoutData.accessibilityNeeds || []), ...profile]),
+      )
+    : checkoutData.accessibilityNeeds || [];
+
+  const groupedNeeds = allAccessibilityNeeds.reduce(
     (acc: Record<string, string[]>, feature: string) => {
       const [group] = feature.split(".");
       if (!group) return acc;
-      if (!acc[group]) {
-        acc[group] = [];
-      }
+      if (!acc[group]) acc[group] = [];
       acc[group].push(feature);
       return acc;
     },
@@ -340,30 +355,27 @@ const CheckoutForm = () => {
               Accessibility Needs
             </Typography>
 
-            {Object.entries(groupedNeeds).map((entries) => {
-              const [groupName, features] = entries as [string, string[]];
-              return (
-                <Box key={groupName} sx={{ marginBottom: 2 }}>
-                  <Typography
-                    variant="body2"
-                    sx={{ textTransform: "capitalize" }}
-                  >
-                    {groupName}
-                  </Typography>
+            {Object.entries(groupedNeeds).map(([groupName, features]) => (
+              <Box key={groupName} sx={{ marginBottom: 2 }}>
+                <Typography
+                  variant="body2"
+                  sx={{ textTransform: "capitalize" }}
+                >
+                  {groupName}
+                </Typography>
 
-                  <Box>
-                    {features.map((feature) => (
-                      <Chip
-                        key={feature}
-                        label={formatChipLabel(feature)}
-                        variant="outlined"
-                        sx={{ margin: "4px" }}
-                      />
-                    ))}
-                  </Box>
+                <Box>
+                  {features.map((feature) => (
+                    <Chip
+                      key={feature}
+                      label={formatChipLabel(feature)}
+                      variant="outlined"
+                      sx={{ margin: "4px" }}
+                    />
+                  ))}
                 </Box>
-              );
-            })}
+              </Box>
+            ))}
           </Grid>
         </Grid>
       </Section>

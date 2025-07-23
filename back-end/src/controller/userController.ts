@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import type { IUser, IUserInput } from "../models/user.ts";
+import { UserModel, type IUser, type IUserInput } from "../models/user.ts";
 import {
   createNewUser,
   deleteUser,
@@ -88,4 +88,60 @@ export const updateUserWithUId = async (
   const result = await updateUser(req.user._id, userData);
 
   return res.status(200).json({ result });
+};
+
+export const getAccessProfile = async (req: Request, res: Response) => {
+  const user = await UserModel.findOne({ uid: req.params.uid })
+    .select("accessibilityProfile accessibilityEnabled")
+    .lean();
+  if (!user) return res.status(404).json({ message: "User not found" });
+  res.json({
+    profile: user.accessibilityProfile ?? [],
+    enabled: user.accessibilityEnabled ?? true,
+  });
+};
+
+export const putAccessProfile = async (req: Request, res: Response) => {
+  const profile: unknown = req.body; // expect string[]
+  if (!Array.isArray(profile) || profile.some((x) => typeof x !== "string"))
+    return res.status(400).json({ message: "Body must be string[]" });
+
+  const user = await UserModel.findOneAndUpdate(
+    { uid: req.params.uid },
+    { accessibilityProfile: profile },
+    { new: true },
+  ).select("accessibilityProfile");
+  res.json(user!.accessibilityProfile);
+};
+
+export const patchAccessProfile = async (req: Request, res: Response) => {
+  const { add = [], remove = [] } = req.body as {
+    add?: string[];
+    remove?: string[];
+  };
+
+  const $addToSet =
+    add.length > 0 ? { accessibilityProfile: { $each: add } } : {};
+  const $pull =
+    remove.length > 0 ? { accessibilityProfile: { $in: remove } } : {};
+
+  const user = await UserModel.findOneAndUpdate(
+    { uid: req.params.uid },
+    { ...(add.length && { $addToSet }), ...(remove.length && { $pull }) },
+    { new: true },
+  ).select("accessibilityProfile");
+
+  res.json(user!.accessibilityProfile);
+};
+
+export const toggleAccessProfile = async (req: Request, res: Response) => {
+  const { enabled } = req.body as { enabled?: boolean };
+  if (typeof enabled !== "boolean")
+    return res.status(400).json({ message: "enabled must be boolean" });
+
+  await UserModel.updateOne(
+    { uid: req.params.uid },
+    { accessibilityEnabled: enabled },
+  );
+  res.json({ enabled });
 };

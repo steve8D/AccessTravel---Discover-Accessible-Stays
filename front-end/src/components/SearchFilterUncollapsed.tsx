@@ -1,6 +1,14 @@
 import { useState } from "react";
-import { useDispatch } from "react-redux";
-import { Box, Typography, Button, Chip, Collapse } from "@mui/material";
+import {
+  Box,
+  Typography,
+  Button,
+  Chip,
+  Collapse,
+  Switch,
+  FormControlLabel,
+  Tooltip,
+} from "@mui/material";
 import {
   ExpandMore as ExpandMoreIcon,
   ExpandLess as ExpandLessIcon,
@@ -9,64 +17,79 @@ import {
   additionalAccessibilityFilters,
   topAccessibilityFilters,
 } from "../data/accessibilityFeatures.ts";
-import { useAppSelector } from "../ReduxHooks.ts";
-import type { AccessibilityFeatures } from "../types/accessibilityFeatures.ts";
+import { useAppSelector, useAppDispatch } from "../ReduxHooks.ts";
 import { updateFilters } from "../slices/searchAccommodationSlice.ts";
+import { toggleProfileEnabled } from "../slices/a11yProfileSlice";
 import { useNavigate } from "react-router";
 
 function SearchFilterUncollapsed() {
   const navigate = useNavigate();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const { filters, isLoading } = useAppSelector((state) => state.search);
-  const [showMore, setShowMore] = useState(false);
-
-  const [updatedFeatures, setUpdatedFeatures] = useState(
-    filters.accessibilityFeatures || [],
+  const { loggedIn, user } = useAppSelector((state) => state.user);
+  const { profile, enabled } = useAppSelector(
+    (state) => state.accessibilityProfile,
   );
 
-  const handleCheckboxChange = (feature: string, checked: boolean) => {
-    const [category, featureName] = feature.split(".") as [
-      keyof AccessibilityFeatures,
-      string,
-    ];
-    const newFeatures = [...updatedFeatures];
+  const [showMore, setShowMore] = useState(false);
+  const toggleDisabled = !loggedIn || profile.length === 0;
 
-    if (checked) {
-      const newFeature = {
-        bathroom: {},
-        room: {},
-        hotel: {},
-        [category]: { [featureName]: true },
-      };
-      newFeatures.push(newFeature);
-    } else {
-      const index = newFeatures.findIndex((f) => f[category]?.[featureName]);
-      if (index !== -1) {
-        newFeatures.splice(index, 1);
-      }
+  // Manual (Redux) + merged for display
+  const manualFeatures = filters.accessibilityFeatures || [];
+  const checkedKeys: string[] = enabled
+    ? Array.from(new Set([...manualFeatures, ...profile]))
+    : manualFeatures;
+
+  const handleToggleProfile = () => {
+    if (user?.uid) {
+      dispatch(toggleProfileEnabled({ uid: user.uid, enabled: !enabled }));
     }
-
-    setUpdatedFeatures(newFeatures);
   };
 
-  const isFeatureSelected = (key: string) => {
-    return updatedFeatures.some(
-      (f: { [x: string]: { [x: string]: boolean } }) =>
-        f[key.split(".")[0]]?.[key.split(".")[1]],
-    );
+  // Chips immediately update Redux manual features
+  const handleChipClick = (key: string) => {
+    let updated: string[];
+    if (manualFeatures.includes(key)) {
+      updated = manualFeatures.filter((f) => f !== key);
+    } else {
+      updated = [...manualFeatures, key];
+    }
+    dispatch(updateFilters({ accessibilityFeatures: updated }));
   };
 
   const handleSearchClick = () => {
-    dispatch(updateFilters({ accessibilityFeatures: updatedFeatures }));
     navigate("/search");
   };
 
   return (
     <>
+      <Box sx={{ display: "flex", alignItems: "center", mb: 2, gap: 2 }}>
+        <Tooltip
+          title={
+            !loggedIn
+              ? "Log in to use your profile"
+              : profile.length === 0
+                ? "Set your accessibility preferences in Account > Accessibility Profile"
+                : ""
+          }
+        >
+          <span>
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={enabled}
+                  onChange={handleToggleProfile}
+                  disabled={toggleDisabled}
+                />
+              }
+              label="Apply my accessibility preferences"
+            />
+          </span>
+        </Tooltip>
+      </Box>
       <Typography variant="h6" component="h2" gutterBottom>
         Accessibility Features
       </Typography>
-
       <Box sx={{ mb: 2 }}>
         <Typography
           variant="subtitle2"
@@ -80,15 +103,14 @@ function SearchFilterUncollapsed() {
             <Chip
               key={key}
               label={label}
-              onClick={() => handleCheckboxChange(key, !isFeatureSelected(key))}
-              color={isFeatureSelected(key) ? "primary" : "default"}
-              variant={isFeatureSelected(key) ? "filled" : "outlined"}
+              onClick={() => handleChipClick(key)}
+              color={checkedKeys.includes(key) ? "primary" : "default"}
+              variant={checkedKeys.includes(key) ? "filled" : "outlined"}
               clickable
             />
           ))}
         </Box>
       </Box>
-
       <Collapse in={showMore}>
         <Box sx={{ mb: 2 }}>
           <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
@@ -96,18 +118,15 @@ function SearchFilterUncollapsed() {
               <Chip
                 key={key}
                 label={label}
-                onClick={() =>
-                  handleCheckboxChange(key, !isFeatureSelected(key))
-                }
-                color={isFeatureSelected(key) ? "primary" : "default"}
-                variant={isFeatureSelected(key) ? "filled" : "outlined"}
+                onClick={() => handleChipClick(key)}
+                color={checkedKeys.includes(key) ? "primary" : "default"}
+                variant={checkedKeys.includes(key) ? "filled" : "outlined"}
                 clickable
               />
             ))}
           </Box>
         </Box>
       </Collapse>
-
       <Button
         onClick={() => setShowMore(!showMore)}
         variant="outlined"
@@ -117,7 +136,6 @@ function SearchFilterUncollapsed() {
       >
         {showMore ? "Show Less" : "Show More Features"}
       </Button>
-
       <Box sx={{ display: "flex", justifyContent: "flex-start" }}>
         <Button
           variant="contained"

@@ -48,33 +48,30 @@ export const accessibilityKeyToLabel = (key: string): string => {
  * const result = transformAccessibilityFeatures(features);
  * // Returns: ["bathroom.grabBars", "room.wideDoorway", "room.lowLightSwitches", "hotel.elevator", "room.accessibleParking", "hotel.hearingLoop"]
  * ```
- */
+ */ // Accepts either an array of feature keys (string[]) OR old AccessibilityFeatures[]
+// Always returns a deduped string[] of feature keys
 export const transformAccessibilityFeatures = (
-  features: AccessibilityFeatures[],
-) => {
-  const accessibilityNeeds: string[] = [];
+  features: AccessibilityFeatures[] | string[],
+): string[] => {
+  if (Array.isArray(features) && typeof features[0] === "string") {
+    // Already a string[]
+    return Array.from(new Set(features as string[]));
+  }
 
-  features.forEach((feature) => {
+  // Otherwise, it's AccessibilityFeatures[]
+  const accessibilityNeeds: string[] = [];
+  (features as AccessibilityFeatures[]).forEach((feature) => {
     for (const [key, value] of Object.entries(feature.bathroom)) {
-      if (value === true) {
-        accessibilityNeeds.push(`bathroom.${key}`);
-      }
+      if (value === true) accessibilityNeeds.push(`bathroom.${key}`);
     }
     for (const [key, value] of Object.entries(feature.room)) {
-      if (value === true) {
-        accessibilityNeeds.push(`room.${key}`);
-      }
+      if (value === true) accessibilityNeeds.push(`room.${key}`);
     }
     for (const [key, value] of Object.entries(feature.hotel)) {
-      if (value === true) {
-        accessibilityNeeds.push(`hotel.${key}`);
-      }
+      if (value === true) accessibilityNeeds.push(`hotel.${key}`);
     }
   });
-
-  const uniqueAccessibilityNeeds = new Set(accessibilityNeeds);
-
-  return Array.from(uniqueAccessibilityNeeds);
+  return Array.from(new Set(accessibilityNeeds));
 };
 
 /**

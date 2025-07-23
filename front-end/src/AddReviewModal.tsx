@@ -138,7 +138,7 @@ const AddReviewModal = ({
       await dispatch(
         addReviewAndUpdateStatus({
           review: newReview,
-          reservationId: reservation.id,
+          reservationId: reservation._id,
         }),
       ).unwrap();
 

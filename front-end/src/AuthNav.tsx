@@ -19,7 +19,12 @@ interface AuthNavProps {
   name: string;
 }
 
-const settings = ["Manage Account", "View Bookings", "Logout"];
+const settings = [
+  "Manage Account",
+  "Accessibility Profile",
+  "View Bookings",
+  "Logout",
+];
 
 const AuthNav = ({ name }: AuthNavProps) => {
   const navigate = useNavigate();
@@ -31,6 +36,9 @@ const AuthNav = ({ name }: AuthNavProps) => {
   const handleCloseUserMenu = async (setting: string) => {
     if (setting === "View Bookings") {
       navigate("/account/trips");
+    }
+    if (setting === "Accessibility Profile") {
+      navigate("/account/accessibility");
     }
     if (setting === "Manage Account") {
       navigate("/account");

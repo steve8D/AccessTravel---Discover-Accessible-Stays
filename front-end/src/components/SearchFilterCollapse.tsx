@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import {
   Modal,
   Box,
@@ -18,7 +18,6 @@ import {
   topAccessibilityFilters,
   additionalAccessibilityFilters,
 } from "../data/accessibilityFeatures";
-import type { AccessibilityFeatures } from "../types/accessibilityFeatures";
 import { useDispatch } from "react-redux";
 import { updateFilters } from "../slices/searchAccommodationSlice";
 import { useAppSelector } from "../ReduxHooks";
@@ -36,22 +35,54 @@ const SearchFilterCollapse: React.FC<SearchFilterCollapseProps> = ({
   const dispatch = useDispatch();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
-  // Get current filters from Redux
+  // Redux state
   const { filters } = useAppSelector((state) => state.search);
+  const { profile, enabled } = useAppSelector(
+    (state) => state.accessibilityProfile,
+  );
 
-  // Combine all filters for complete display
+  // Modal keeps local state for "pending" changes, so user can cancel
+  const [localManual, setLocalManual] = React.useState<string[]>(
+    filters.accessibilityFeatures || [],
+  );
+
+  // Whenever modal opens, reset local selection from Redux
+  React.useEffect(() => {
+    if (isOpen) setLocalManual(filters.accessibilityFeatures || []);
+  }, [isOpen, filters.accessibilityFeatures]);
+
+  // These features will visually show as checked (merged for display only)
+  const checkedKeys = enabled
+    ? Array.from(new Set([...localManual, ...profile]))
+    : localManual;
+
+  // Checkbox handler - only updates local state
+  const handleCheckboxChange = (key: string, checked: boolean) => {
+    if (checked) {
+      setLocalManual((prev) => (prev.includes(key) ? prev : [...prev, key]));
+    } else {
+      setLocalManual((prev) => prev.filter((f) => f !== key));
+    }
+  };
+
+  // Apply = update Redux, close modal
+  const handleApply = () => {
+    dispatch(updateFilters({ accessibilityFeatures: localManual }));
+    onClose();
+  };
+
+  // Clear = just clear local manual
+  const clearAllFilters = () => setLocalManual([]);
+
   const categoryEmojis = {
     bathroom: "🚽",
     room: "🛏️",
     hotel: "🏨",
   };
-
   const allFeatures = [
     ...topAccessibilityFilters,
     ...additionalAccessibilityFilters,
   ];
-
-  // Group features by category
   const groupedFeatures = allFeatures.reduce(
     (acc, [key, label]) => {
       const [category] = key.split(".");
@@ -61,7 +92,6 @@ const SearchFilterCollapse: React.FC<SearchFilterCollapseProps> = ({
           features: [],
         };
       }
-
       acc[category].features.push({ key, label });
       return acc;
     },
@@ -70,48 +100,6 @@ const SearchFilterCollapse: React.FC<SearchFilterCollapseProps> = ({
       { emoji: string; features: { key: string; label: string }[] }
     >,
   );
-
-  const isFeatureSelected = (key: string) => {
-    return updatedFeatures.some(
-      (f: { [x: string]: { [x: string]: boolean } }) =>
-        f[key.split(".")[0]]?.[key.split(".")[1]],
-    );
-  };
-
-  const [updatedFeatures, setUpdatedFeatures] = useState(
-    filters.accessibilityFeatures || [],
-  );
-
-  const handleCheckboxChange = (feature: string, checked: boolean) => {
-    const [category, featureName] = feature.split(".") as [
-      keyof AccessibilityFeatures,
-      string,
-    ];
-    let newFeatures = [...updatedFeatures];
-
-    if (checked) {
-      const newFeature = {
-        bathroom: {},
-        room: {},
-        hotel: {},
-        [category]: { [featureName]: true },
-      };
-      newFeatures = [...newFeatures, newFeature];
-    } else {
-      newFeatures = newFeatures.filter((f) => !f[category]?.[featureName]);
-    }
-    setUpdatedFeatures(newFeatures);
-  };
-
-  const clearAllFilters = () => {
-    setUpdatedFeatures([]);
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    dispatch(updateFilters({ accessibilityFeatures: updatedFeatures }));
-    onClose();
-  };
 
   return (
     <Modal
@@ -122,7 +110,6 @@ const SearchFilterCollapse: React.FC<SearchFilterCollapseProps> = ({
     >
       <Box
         component="form"
-        onSubmit={handleSubmit}
         sx={{
           position: "absolute",
           top: "50%",
@@ -160,58 +147,42 @@ const SearchFilterCollapse: React.FC<SearchFilterCollapseProps> = ({
             <CloseIcon />
           </IconButton>
         </Box>
-
         <Box
           id="accessibility-features-modal-description"
-          sx={{
-            p: 2,
-            overflow: "auto",
-            flexGrow: 1,
-          }}
+          sx={{ p: 2, overflow: "auto", flexGrow: 1 }}
         >
-          <Box sx={{ mb: 3 }}>
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                mb: 1,
-              }}
-            ></Box>
-            <Paper variant="outlined" sx={{ p: 2 }}>
-              {Object.entries(groupedFeatures).map(
-                ([category, { emoji, features }]) => (
-                  <Box key={category} sx={{ mb: 2 }}>
-                    <Typography variant="subtitle2" sx={{ mb: 1 }}>
-                      {emoji}{" "}
-                      {category.charAt(0).toUpperCase() + category.slice(1)}
-                    </Typography>
-                    <FormControl component="fieldset" fullWidth>
-                      <FormGroup>
-                        {features.map(({ key, label }) => (
-                          <FormControlLabel
-                            key={key}
-                            control={
-                              <Checkbox
-                                checked={isFeatureSelected(key)}
-                                onChange={(e) =>
-                                  handleCheckboxChange(key, e.target.checked)
-                                }
-                                name={key}
-                              />
-                            }
-                            label={label}
-                          />
-                        ))}
-                      </FormGroup>
-                    </FormControl>
-                  </Box>
-                ),
-              )}
-            </Paper>
-          </Box>
+          <Paper variant="outlined" sx={{ p: 2 }}>
+            {Object.entries(groupedFeatures).map(
+              ([category, { emoji, features }]) => (
+                <Box key={category} sx={{ mb: 2 }}>
+                  <Typography variant="subtitle2" sx={{ mb: 1 }}>
+                    {emoji}{" "}
+                    {category.charAt(0).toUpperCase() + category.slice(1)}
+                  </Typography>
+                  <FormControl component="fieldset" fullWidth>
+                    <FormGroup>
+                      {features.map(({ key, label }) => (
+                        <FormControlLabel
+                          key={key}
+                          control={
+                            <Checkbox
+                              checked={checkedKeys.includes(key)}
+                              onChange={(e) =>
+                                handleCheckboxChange(key, e.target.checked)
+                              }
+                              name={key}
+                            />
+                          }
+                          label={label}
+                        />
+                      ))}
+                    </FormGroup>
+                  </FormControl>
+                </Box>
+              ),
+            )}
+          </Paper>
         </Box>
-
         <Box
           sx={{
             p: 2,
@@ -225,11 +196,11 @@ const SearchFilterCollapse: React.FC<SearchFilterCollapseProps> = ({
           <Button
             variant="outlined"
             onClick={clearAllFilters}
-            disabled={!updatedFeatures.length}
+            disabled={localManual.length === 0}
           >
             Clear All
           </Button>
-          <Button variant="contained" type="submit">
+          <Button variant="contained" type="button" onClick={handleApply}>
             Apply Filters
           </Button>
         </Box>
@@ -237,5 +208,4 @@ const SearchFilterCollapse: React.FC<SearchFilterCollapseProps> = ({
     </Modal>
   );
 };
-
 export default SearchFilterCollapse;

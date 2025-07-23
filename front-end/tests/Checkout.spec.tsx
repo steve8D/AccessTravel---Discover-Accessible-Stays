@@ -27,10 +27,7 @@ const preloadedState = {
       totalPrice: 500.75,
       guests: 2,
       rooms: 1,
-      accessibilityNeeds: [
-        "mobility.wheelchairAccessible",
-        "hearing.visualFireAlarm",
-      ],
+      accessibilityNeeds: ["room.rollInShower", "hotel.poolLift"],
     },
     loading: false,
   },

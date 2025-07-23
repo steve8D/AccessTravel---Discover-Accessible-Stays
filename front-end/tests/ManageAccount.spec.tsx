@@ -108,17 +108,18 @@ describe("ManageAccount component", () => {
   });
 
   test("button is disabled when form is not dirty", async () => {
-    renderWithProviders(<ManageAccount />);
+    renderWithProviders(<ManageAccount />, { preloadedState });
     const submitButton = page.getByRole("button", { name: "Save Changes" });
     await expect.element(submitButton).toBeDisabled();
   });
 
   test("button is disabled when form is invalid", async () => {
-    renderWithProviders(<ManageAccount />);
+    renderWithProviders(<ManageAccount />, { preloadedState });
 
     // Make form dirty but invalid (e.g., invalid phone)
     await userEvent.type(page.getByLabelText("First Name"), "Test");
     await userEvent.type(page.getByLabelText("Last Name"), "User");
+    await userEvent.clear(page.getByLabelText("Phone Number"));
     await userEvent.type(page.getByLabelText("Phone Number"), "123"); // Invalid phone
 
     const submitButton = page.getByRole("button", { name: "Save Changes" });

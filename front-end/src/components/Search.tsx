@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from "react";
-import { useDispatch } from "react-redux";
 import { useNavigate, useLocation } from "react-router";
 import {
   Grid,
@@ -13,6 +12,9 @@ import {
   Chip,
   Select,
   MenuItem,
+  Switch,
+  FormControlLabel,
+  Tooltip,
 } from "@mui/material";
 import {
   Add as AddIcon,
@@ -27,17 +29,36 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import axios from "axios";
 import { updateFilters } from "../slices/searchAccommodationSlice.ts";
-import { useAppSelector } from "../ReduxHooks.ts";
+import { useAppSelector, useAppDispatch } from "../ReduxHooks.ts";
 import SearchFilterCollapse from "./SearchFilterCollapse.tsx";
+import {
+  toggleProfileEnabled,
+  fetchAccessProfile,
+} from "../slices/a11yProfileSlice";
 
 function Search() {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
   const { filters, isLoading } = useAppSelector((state) => state.search);
+  const { profile, enabled } = useAppSelector(
+    (state) => state.accessibilityProfile,
+  );
+  const { loggedIn, user } = useAppSelector((state) => state.user);
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   const [availableCities, setAvailableCities] = useState<string[]>([]);
   const today = dayjs();
+
+  useEffect(() => {
+    if (loggedIn && user?.uid) dispatch(fetchAccessProfile(user.uid));
+  }, [loggedIn, user, dispatch]);
+
+  const manualFeatures: string[] = filters.accessibilityFeatures || [];
+  const mergedFeatures: string[] = enabled
+    ? Array.from(new Set([...manualFeatures, ...profile]))
+    : manualFeatures;
+
+  const toggleDisabled = !loggedIn || isLoading || profile.length === 0;
 
   const validationSchema = Yup.object({
     location: Yup.string().required("Please select a destination"),
@@ -55,12 +76,17 @@ function Search() {
       checkOut: filters.checkOut,
       guests: filters.guests,
       rooms: filters.rooms,
-      accessibilityFeatures: filters.accessibilityFeatures,
+      accessibilityFeatures: manualFeatures,
     },
     enableReinitialize: true,
     validationSchema,
     onSubmit: (values) => {
-      dispatch(updateFilters(values));
+      dispatch(
+        updateFilters({
+          ...values,
+          accessibilityFeatures: manualFeatures,
+        }),
+      );
       navigate("/search");
     },
   });
@@ -118,21 +144,20 @@ function Search() {
     const params = new URLSearchParams();
     if (filters.location) params.append("city", filters.location);
     if (filters.guests) params.append("occupancy", filters.guests.toString());
-    if (filters.accessibilityFeatures.length > 0) {
-      for (const f of filters.accessibilityFeatures) {
-        for (const category in f) {
-          const subKeys = Object.keys(f[category as keyof typeof f]);
-          for (const subKey of subKeys) {
-            params.append("features", `${category}.${subKey}`);
-          }
-        }
+    if (mergedFeatures.length > 0) {
+      for (const key of mergedFeatures) {
+        params.append("features", key);
       }
     }
-    console.log("🔍 Search params being sent:", params.toString());
-    axios.get(`/api/hotels/search?${params.toString()}`).catch((err) => {
-      console.error("Search request failed:", err);
-    });
-  }, [filters, location.pathname]);
+    axios.get(`/api/hotels/search?${params.toString()}`).catch(() => {});
+  }, [filters, location.pathname, mergedFeatures]);
+
+  const handleToggleProfile = () => {
+    if (user?.uid) {
+      dispatch(toggleProfileEnabled({ uid: user.uid, enabled: !enabled }));
+    }
+    // Manual features will be merged with profile in mergedFeatures next render
+  };
 
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
@@ -284,15 +309,37 @@ function Search() {
                   onClick={() => setIsFilterModalOpen(true)}
                 >
                   Accessibility Filters
-                  {filters.accessibilityFeatures?.length > 0 && (
+                  {mergedFeatures.length > 0 && (
                     <Chip
                       size="small"
-                      label={filters.accessibilityFeatures.length}
+                      label={mergedFeatures.length}
                       color="primary"
                       sx={{ ml: 1 }}
                     />
                   )}
                 </Button>
+                <Tooltip
+                  title={
+                    !loggedIn
+                      ? "Log in to use your profile"
+                      : profile.length === 0
+                        ? "Set your accessibility preferences in Account > Accessibility Profile"
+                        : ""
+                  }
+                >
+                  <span>
+                    <FormControlLabel
+                      control={
+                        <Switch
+                          checked={enabled}
+                          onChange={handleToggleProfile}
+                          disabled={toggleDisabled}
+                        />
+                      }
+                      label="Apply my accessibility preferences"
+                    />
+                  </span>
+                </Tooltip>
               </Grid>
               <SearchFilterCollapse
                 isOpen={isFilterModalOpen}

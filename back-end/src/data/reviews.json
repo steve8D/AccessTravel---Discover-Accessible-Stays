@@ -10,7 +10,11 @@
     "reviewText": "Great hotel with excellent amenities. The balcony view was amazing and the staff was very friendly. The accessibility features were well-maintained.",
     "thumbnailSrc": "https://static.cupid.travel/rooms-large-pictures/550224765.jpg",
     "thumbnailAlt": "Hotel room with two double beds",
-    "availableAccessibilityFeatures": ["bathroom.showerSeat", "room.smoothFlooring", "hotel.stepFreeEntrance"],
+    "availableAccessibilityFeatures": [
+      "bathroom.showerSeat",
+      "room.smoothFlooring",
+      "hotel.stepFreeEntrance"
+    ],
     "unavailableAccessibilityFeatures": ["bathroom.rollInShower"]
   },
   {
@@ -24,7 +28,11 @@
     "reviewText": "Absolutely loved my stay! The king room was spacious and comfortable. The hotel had all the accessibility features I needed, making my stay very convenient.",
     "thumbnailSrc": "https://static.cupid.travel/rooms-large-pictures/394973407.jpg",
     "thumbnailAlt": "Luxurious king room with city view",
-    "availableAccessibilityFeatures": ["bathroom.toiletGrabBars", "room.bedHeightUnder25In", "hotel.poolLift"],
+    "availableAccessibilityFeatures": [
+      "bathroom.toiletGrabBars",
+      "room.bedHeightUnder25In",
+      "hotel.poolLift"
+    ],
     "unavailableAccessibilityFeatures": []
   },
   {
@@ -39,7 +47,10 @@
     "thumbnailSrc": "https://static.cupid.travel/rooms-large-pictures/106134184.jpg",
     "thumbnailAlt": "Standard double room",
     "availableAccessibilityFeatures": ["room.smoothFlooring"],
-    "unavailableAccessibilityFeatures": ["bathroom.rollInShower", "bathroom.toiletGrabBars"]
+    "unavailableAccessibilityFeatures": [
+      "bathroom.rollInShower",
+      "bathroom.toiletGrabBars"
+    ]
   },
   {
     "hotelId": "lp19e58",
@@ -52,7 +63,11 @@
     "reviewText": "Beautiful hotel with stunning views from the balcony. The king room was very comfortable and the staff was attentive. Most accessibility features were available as advertised.",
     "thumbnailSrc": "https://static.cupid.travel/rooms-large-pictures/550224828.jpg",
     "thumbnailAlt": "King room with balcony and mountain view",
-    "availableAccessibilityFeatures": ["bathroom.showerSeat", "room.smoothFlooring", "bathroom.toiletGrabBars"],
+    "availableAccessibilityFeatures": [
+      "bathroom.showerSeat",
+      "room.smoothFlooring",
+      "bathroom.toiletGrabBars"
+    ],
     "unavailableAccessibilityFeatures": ["room.bedHeightOver25In"]
   }
 ]

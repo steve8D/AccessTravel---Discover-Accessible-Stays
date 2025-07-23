@@ -5,6 +5,8 @@ export interface IUserInput {
   firstName: string;
   lastName: string;
   phone: string;
+  accessibilityProfile?: string[];
+  accessibilityEnabled?: boolean;
 }
 
 export interface IUser extends Document {
@@ -13,6 +15,8 @@ export interface IUser extends Document {
   firstName: string;
   lastName: string;
   phone: string;
+  accessibilityProfile?: string[];
+  accessibilityEnabled?: boolean;
 }
 
 const userSchema = new Schema<IUser>(
@@ -33,6 +37,25 @@ const userSchema = new Schema<IUser>(
       type: String,
       required: false,
     },
+    accessibilityProfile: {
+      type: [String],
+      default: [],
+      enum: [
+        "bathroom.rollInShower",
+        "bathroom.toiletGrabBars",
+        "bathroom.doorWidthOver32In",
+        "bathroom.turningSpaceOver60In",
+        "bathroom.showerSeat",
+        "room.hotelDoorWidthOver32In",
+        "room.freeSpaceUnderBed",
+        "room.smoothFlooring",
+        "room.bedHeightOver25In",
+        "room.bedHeightUnder25In",
+        "hotel.stepFreeEntrance",
+        "hotel.poolLift",
+      ],
+    },
+    accessibilityEnabled: { type: Boolean, default: false },
   },
   { timestamps: true },
 );
