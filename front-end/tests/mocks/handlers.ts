@@ -24,4 +24,9 @@ export const handlers = [
       email: "john.doe@example.com",
     });
   }),
+  http.get(`${apiBase}/api/hotels/locations`, () => {
+    return HttpResponse.json({
+      data: [{ type: "city:", name: "Toronto" }],
+    });
+  }),
 ];

@@ -20,7 +20,7 @@ const customMarker = new L.Icon({
 const SearchResultsPage = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { filters, hotels, isLoading } = useAppSelector(
+  const { filters, hotels, isFetchingHotels } = useAppSelector(
     (state: { search: SearchState }) => state.search,
   );
   const { profile, enabled } = useAppSelector(
@@ -121,7 +121,7 @@ const SearchResultsPage = () => {
               Showing {startIdx} - {endIdx} of {hotels.length}
             </Typography>
           )}
-          {isLoading ? (
+          {isFetchingHotels ? (
             <Typography color="text.secondary" align="center" mt={4}>
               Loading hotels...
             </Typography>

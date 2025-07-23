@@ -3,7 +3,15 @@ import type { SearchFilters } from "./searchFilters.ts";
 
 export type SearchState = {
   filters: SearchFilters;
-  isLoading: boolean;
-  error: string | null;
+  isFetchingHotels: boolean;
+  searchError: string | null;
   hotels: Hotel[];
+  locationSuggestions: LocationSuggestion[];
+  isFetchingSuggestions: boolean;
+  suggestionError: string | null;
+};
+
+export type LocationSuggestion = {
+  type: "city" | "hotel";
+  name: string;
 };

@@ -32,7 +32,7 @@ describe("Search components", () => {
     test("renders all search form elements correctly", async () => {
       renderWithProviders(<Search />);
 
-      const locationField = page.getByLabelText("Location");
+      const locationField = page.getByLabelText("Where to?");
       await expect.element(locationField).toBeVisible();
 
       const guestsField = page.getByTestId("guests-input");
@@ -42,14 +42,18 @@ describe("Search components", () => {
       await expect.element(roomsField).toBeVisible();
     });
 
-    test.skip("location field updates correctly", async () => {
+    test("location field updates correctly", async () => {
       renderWithProviders(<Search />);
 
-      const locationField = page.getByLabelText("Location");
-      await userEvent.clear(locationField);
-      await userEvent.type(locationField, "Toronto");
+      const locationInput = page.getByLabelText("Where to?");
+      await userEvent.clear(locationInput);
+      await userEvent.type(locationInput, "Toronto");
 
-      await expect.element(locationField).toHaveValue("Toronto");
+      // Wait for suggestions to appear and select one
+      const torontoSuggestion = page.getByText("Toronto");
+      await userEvent.click(torontoSuggestion);
+
+      await expect.element(locationInput).toHaveValue("Toronto");
     });
 
     test.skip("increments guests when plus button is clicked", async () => {
@@ -71,9 +75,7 @@ describe("Search components", () => {
     });
 
     test("is accessible", async () => {
-      const { container } = renderWithProviders(
-        <SearchFilterUncollapsed />
-      );
+      const { container } = renderWithProviders(<SearchFilterUncollapsed />);
 
       await a11y.isAccessible(container);
 
@@ -158,10 +160,7 @@ describe("Search components", () => {
     });
 
     test("is accessible", async () => {
-      const { container } = renderWithProviders(
-        <SearchFilterUncollapsed />,
-        
-      );
+      const { container } = renderWithProviders(<SearchFilterUncollapsed />);
 
       await a11y.isAccessible(container);
 
@@ -436,10 +435,7 @@ describe("Search components", () => {
     });
 
     test("is accessible", async () => {
-      const { container } = renderWithProviders(
-        <SearchFilterUncollapsed />,
-        
-      );
+      const { container } = renderWithProviders(<SearchFilterUncollapsed />);
 
       await a11y.isAccessible(container);
 

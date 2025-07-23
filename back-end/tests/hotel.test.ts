@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach, Mock } from "vitest";
 import request from "supertest";
 import express from "express";
-import hotelRoutes from "../src/controller/hotel";
+import hotelRoutes from "../src/router/hotelRouter";
 import { HotelModel } from "../src/models/hotel";
 
 // Mock the hotel model
@@ -35,7 +35,7 @@ describe("Hotel routes", () => {
     expect(res.body).not.toContain("Mumbai");
   });
 
-  it("GET /api/hotels/search returns filtered hotels", async () => {
+  it("GET /api/hotels/search returns filtered hotels with city", async () => {
     (HotelModel.find as unknown as Mock).mockReturnValue({
       populate: vi.fn().mockResolvedValue([{ name: "Fake Hotel" }]),
     });
@@ -44,6 +44,17 @@ describe("Hotel routes", () => {
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual([{ name: "Fake Hotel" }]);
+  });
+
+  it("GET /api/hotels/search returns filtered hotels by hotel name", async () => {
+    (HotelModel.find as unknown as Mock).mockReturnValue({
+      populate: vi.fn().mockResolvedValue([{ name: "Hotel One" }]),
+    });
+
+    const res = await request(app).get("/api/hotels/search?name=Hotel One");
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([{ name: "Hotel One" }]);
   });
 
   it("GET /api/hotels/:id returns hotel if found", async () => {

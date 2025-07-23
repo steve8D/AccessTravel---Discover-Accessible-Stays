@@ -4,8 +4,17 @@ import express, {
   type RequestHandler,
 } from "express";
 import { HotelModel } from "../models/hotel";
+import { locationController } from "../controller/hotelController";
 
 const router = express.Router();
+
+router.get("/locations", async (req, res, next) => {
+  try {
+    await locationController(req, res);
+  } catch (error) {
+    next(error);
+  }
+});
 
 // Returns list of cities from the DB
 router.get("/cities", async (_req, res) => {
@@ -30,10 +39,14 @@ router.get("/cities", async (_req, res) => {
 });
 
 router.get("/search", async (req: Request, res: Response) => {
-  const { city, features } = req.query;
+  const { name, city, features } = req.query;
 
   try {
     const query: Record<string, unknown> = {};
+
+    if (name) {
+      query.name = { $regex: new RegExp(`^${name}$`, "i") };
+    }
 
     if (city) {
       query.city = { $regex: new RegExp(`^${city}$`, "i") };
@@ -44,11 +57,7 @@ router.get("/search", async (req: Request, res: Response) => {
       query["accessibilityFeatures.key"] = { $all: featureArray };
     }
 
-    // console.log("🟡 Search query params:", req.query);
-    // console.log("🟡 Hotel search query:", JSON.stringify(query, null, 2));
-
     const hotels = await HotelModel.find(query).populate("rooms");
-    // console.log(`🟢 Matching hotels found: ${hotels.length}`);
     res.json(hotels);
   } catch (err) {
     console.error("Search failed:", err);

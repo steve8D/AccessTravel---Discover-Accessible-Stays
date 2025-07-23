@@ -25,7 +25,7 @@ import { useNavigate } from "react-router";
 function SearchFilterUncollapsed() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { filters, isLoading } = useAppSelector((state) => state.search);
+  const { filters, isFetchingHotels } = useAppSelector((state) => state.search);
   const { loggedIn, user } = useAppSelector((state) => state.user);
   const { profile, enabled } = useAppSelector(
     (state) => state.accessibilityProfile,
@@ -140,11 +140,11 @@ function SearchFilterUncollapsed() {
         <Button
           variant="contained"
           size="large"
-          disabled={isLoading}
+          disabled={isFetchingHotels}
           onClick={handleSearchClick}
           sx={{ minWidth: 120 }}
         >
-          {isLoading ? "Searching..." : "Search"}
+          {isFetchingHotels ? "Searching..." : "Search"}
         </Button>
       </Box>
     </>

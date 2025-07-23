@@ -1,5 +1,7 @@
+import type { LocationSuggestion } from "./searchState.ts";
+
 export type SearchFilters = {
-  location: string;
+  location: LocationSuggestion | null;
   checkIn: string;
   checkOut: string;
   guests: number;

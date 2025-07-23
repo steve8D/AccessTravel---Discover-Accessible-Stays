@@ -19,7 +19,6 @@ vi.mock("../src/models/user", () => ({
   },
 }));
 
-
 vi.mock("../src/services/userService.ts", async () => {
   const actual = await vi.importActual<
     typeof import("../src/services/userService.ts")

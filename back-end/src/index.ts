@@ -4,7 +4,7 @@ import cors from "cors";
 import { connectToDatabase } from "./utils/database.ts";
 import userRouter from "./router/userRouter.ts";
 import dotenv from "dotenv";
-import hotelRoutes from "./controller/hotel";
+import hotelRoutes from "./router/hotelRouter.ts";
 import reviewsRouter from "./router/reviewRouter.ts";
 import imageRouter from "./router/imageRouter.ts";
 

@@ -3,11 +3,27 @@ import {
   createAsyncThunk,
   type PayloadAction,
 } from "@reduxjs/toolkit";
-import type { SearchFilters, SearchState, Hotel } from "../types";
+import type {
+  SearchFilters,
+  SearchState,
+  Hotel,
+  LocationSuggestion,
+} from "../types";
 import dayjs from "dayjs";
 import axios from "axios";
 
 const API_BASE_URL = "http://localhost:8080/api";
+
+export const fetchLocations = createAsyncThunk(
+  "search/fetchLocations",
+  async (searchQuery: string) => {
+    const params = new URLSearchParams();
+    params.append("search", searchQuery);
+    params.append("limit", "10");
+    const res = await axios.get(`${API_BASE_URL}/hotels/locations?${params}`);
+    return res.data.data as LocationSuggestion[];
+  },
+);
 
 // Async thunk to fetch hotels
 export const fetchHotels = createAsyncThunk(
@@ -15,7 +31,12 @@ export const fetchHotels = createAsyncThunk(
   async (filters: SearchFilters) => {
     const params = new URLSearchParams();
     if (filters.location) {
-      params.append("city", filters.location.split(",")[0]);
+      const location = filters.location;
+      if (location.type === "city") {
+        params.append("city", location.name);
+      } else if (location.type === "hotel") {
+        params.append("name", location.name);
+      }
     }
     (filters.accessibilityFeatures || []).forEach((key) => {
       params.append("features", key);
@@ -30,15 +51,18 @@ export const fetchHotels = createAsyncThunk(
 
 const initialState: SearchState = {
   filters: {
-    location: "Vancouver",
+    location: null,
     checkIn: dayjs().toISOString(),
     checkOut: "",
     guests: 1,
     rooms: 1,
     accessibilityFeatures: [],
   },
-  isLoading: false,
-  error: null,
+  locationSuggestions: [],
+  isFetchingHotels: false,
+  searchError: null,
+  isFetchingSuggestions: false,
+  suggestionError: null,
   hotels: [],
 };
 
@@ -53,16 +77,28 @@ const searchSlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(fetchHotels.pending, (state) => {
-        state.isLoading = true;
-        state.error = null;
+        state.isFetchingHotels = true;
+        state.searchError = null;
       })
       .addCase(fetchHotels.fulfilled, (state, action) => {
         state.hotels = action.payload;
-        state.isLoading = false;
+        state.isFetchingHotels = false;
       })
       .addCase(fetchHotels.rejected, (state, action) => {
-        state.isLoading = false;
-        state.error = action.error.message ?? "Unknown error";
+        state.isFetchingHotels = false;
+        state.searchError = action.error.message ?? "Unknown error";
+      })
+      .addCase(fetchLocations.pending, (state) => {
+        state.isFetchingSuggestions = true;
+        state.suggestionError = null;
+      })
+      .addCase(fetchLocations.fulfilled, (state, action) => {
+        state.locationSuggestions = action.payload;
+        state.isFetchingSuggestions = false;
+      })
+      .addCase(fetchLocations.rejected, (state, action) => {
+        state.isFetchingSuggestions = false;
+        state.suggestionError = action.error.message ?? "Unknown error";
       });
   },
 });

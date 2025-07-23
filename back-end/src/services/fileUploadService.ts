@@ -1,9 +1,8 @@
 import mongoose from "mongoose";
-import { GridFSBucket } from "mongodb";
 import { connectToDatabase } from "../utils/database";
 import fs from "fs";
 
-let bucket: GridFSBucket;
+let bucket: mongoose.mongo.GridFSBucket | null = null;
 
 /**
  * Initialize the GridFS bucket
@@ -38,6 +37,9 @@ export const uploadFileToGridFS = async (
 
   return new Promise((resolve, reject) => {
     const readStream = fs.createReadStream(filePath);
+    if (!bucket) {
+      return reject(new Error("GridFS bucket not initialized"));
+    }
     const uploadStream = bucket.openUploadStream(filename, {
       contentType,
       metadata: {
@@ -72,6 +74,9 @@ export const getFileFromGridFS = async (fileId: string) => {
 
   try {
     const _id = new mongoose.Types.ObjectId(fileId);
+    if (!bucket) {
+      throw new Error("GridFS bucket not initialized");
+    }
     return bucket.openDownloadStream(_id);
   } catch (error) {
     console.error("Error getting file from GridFS:", error);
