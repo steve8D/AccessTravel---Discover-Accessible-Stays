@@ -3,17 +3,22 @@ import request from "supertest";
 import express from "express";
 import * as userService from "../src/services/userService.ts";
 import userRouter from "../src/router/userRouter.ts";
+import { UserModel } from "../src/models/user.ts";
 
 vi.mock("../src/models/user", () => ({
   UserModel: {
     find: vi.fn(),
     findByIdAndDelete: vi.fn(),
     findByIdAndUpdate: vi.fn(),
+    findOne: vi.fn(),
+    findOneAndUpdate: vi.fn(),
+    updateOne: vi.fn(),
     prototype: {
       save: vi.fn(),
     },
   },
 }));
+
 
 vi.mock("../src/services/userService.ts", async () => {
   const actual = await vi.importActual<
@@ -179,5 +184,113 @@ describe("User API", () => {
     });
 
     expect(res.status).toBe(500);
+  });
+});
+
+describe("User accessibility profile routes", () => {
+  afterEach(() => {
+    vi.resetAllMocks();
+  });
+
+  it("GET /api/users/:uid/access returns access profile and enabled", async () => {
+    // Mock UserModel.findOne().select().lean()
+    vi.spyOn(UserModel, "findOne").mockReturnValueOnce({
+      select: vi.fn().mockReturnThis(),
+      lean: vi.fn().mockResolvedValueOnce({
+        accessibilityProfile: ["room.doorWidthOver32In"],
+        accessibilityEnabled: false,
+      }),
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any);
+
+    const res = await request(app).get("/api/users/abc/access");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      profile: ["room.doorWidthOver32In"],
+      enabled: false,
+    });
+  });
+
+  it("GET /api/users/:uid/access returns 404 if not found", async () => {
+    vi.spyOn(UserModel, "findOne").mockReturnValueOnce({
+      select: vi.fn().mockReturnThis(),
+      lean: vi.fn().mockResolvedValueOnce(null),
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any);
+
+    const res = await request(app).get("/api/users/abc/access");
+    expect(res.status).toBe(404);
+    expect(res.body.message).toMatch(/not found/i);
+  });
+
+  it("PUT /api/users/:uid/access updates the access profile", async () => {
+    const updatedProfile = ["hotel.stepFreeEntrance"];
+    vi.spyOn(UserModel, "findOneAndUpdate").mockReturnValueOnce({
+      select: vi.fn().mockReturnThis(),
+      // Return updated doc with new profile
+      accessibilityProfile: updatedProfile,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any);
+
+    const res = await request(app)
+      .put("/api/users/abc/access")
+      .send(updatedProfile);
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual(updatedProfile);
+  });
+
+  it("PUT /api/users/:uid/access 400s on non-array", async () => {
+    const res = await request(app)
+      .put("/api/users/abc/access")
+      .send({ foo: "bar" }); // not an array
+
+    expect(res.status).toBe(400);
+    expect(res.body.message).toMatch(/must be string/i);
+  });
+
+  it("PATCH /api/users/:uid/access adds and/or removes from profile", async () => {
+    // PATCH /api/users/:uid/access, e.g. { add: ["foo"], remove: ["bar"] }
+    const updatedProfile = ["foo"];
+    vi.spyOn(UserModel, "findOneAndUpdate").mockReturnValueOnce({
+      select: vi.fn().mockReturnThis(),
+      accessibilityProfile: updatedProfile,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any);
+
+    const res = await request(app)
+      .patch("/api/users/abc/access")
+      .send({ add: ["foo"], remove: ["bar"] });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual(updatedProfile);
+  });
+
+  it("PATCH /api/users/:uid/access/toggle updates enabled status", async () => {
+    const updateMock = vi.spyOn(UserModel, "updateOne").mockResolvedValueOnce({
+      acknowledged: false,
+      matchedCount: 0,
+      modifiedCount: 0,
+      upsertedCount: 0,
+      upsertedId: null,
+    });
+    const res = await request(app)
+      .patch("/api/users/abc/access/toggle")
+      .send({ enabled: false });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ enabled: false });
+    expect(updateMock).toHaveBeenCalledWith(
+      { uid: "abc" },
+      { accessibilityEnabled: false },
+    );
+  });
+
+  it("PATCH /api/users/:uid/access/toggle 400s on bad body", async () => {
+    const res = await request(app)
+      .patch("/api/users/abc/access/toggle")
+      .send({ foo: "bar" });
+    expect(res.status).toBe(400);
+    expect(res.body.message).toMatch(/enabled must be boolean/i);
   });
 });

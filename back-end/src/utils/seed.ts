@@ -6,6 +6,7 @@ import {
   closeDatabaseConnection,
   dropDatabase,
 } from "./database.ts";
+
 import sourceHotelData from "../data/transformed_hotel_data.json" with { type: "json" };
 import mockReservations from "../data/reservations.json" with { type: "json" };
 import mockUsers from "../data/users.json" with { type: "json" };

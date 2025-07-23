@@ -7,6 +7,7 @@ import userReducer from "./slices/userSlice.ts";
 import notificationReducer from "./slices/notificationSlice";
 import hotelDetailsReducer from "./slices/hotelDetailsSlice.ts";
 import uiReducer from "./slices/uiSlice.ts";
+import a11yProfileReducer from "./slices/a11yProfileSlice.ts";
 
 const rootReducer = combineReducers({
   search: searchReducer,
@@ -17,6 +18,7 @@ const rootReducer = combineReducers({
   notification: notificationReducer,
   hotelDetails: hotelDetailsReducer,
   ui: uiReducer,
+  accessibilityProfile: a11yProfileReducer,
 });
 
 export const setupStore = (preloadedState?: Partial<RootState>) => {

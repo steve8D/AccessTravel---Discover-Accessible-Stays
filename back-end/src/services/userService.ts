@@ -36,6 +36,8 @@ export const updateUser = async (id: string, userData: Partial<IUserInput>) => {
     firstName: userData.firstName,
     lastName: userData.lastName,
     phone: userData.phone,
+    accessibilityProfile: userData.accessibilityProfile,
+    accessibilityEnabled: userData.accessibilityEnabled,
   };
 
   const updatedUser = await UserModel.findByIdAndUpdate(
@@ -71,22 +73,25 @@ export const authenticateToken = async (
   const token = authHeader && authHeader.split(" ")[1];
   if (token == null) {
     //  send a response body to avoid hanging
-    return res.status(401).json({ message: "Missing auth token" });
+    res.status(401).json({ message: "Missing auth token" });
+    return;
   }
   try {
     const decodeValue = await admin.auth().verifyIdToken(token);
     const queryResults = await UserModel.find({ uid: decodeValue.uid }).lean();
     if (queryResults.length <= 0) {
-      return res.status(401).json({ message: "User not found" });
+      res.status(401).json({ message: "User not found" });
+      return;
     }
     const fullUser = {
       ...(queryResults[0] as IUser),
       email: decodeValue.email,
     };
     req.user = fullUser as FullUser;
-    return next();
+    next();
   } catch {
-    return res.status(401).json({ message: "Invalid token" });
+    res.status(401).json({ message: "Invalid token" });
+    return;
   }
 };
 

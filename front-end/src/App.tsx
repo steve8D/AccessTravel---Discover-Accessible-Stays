@@ -9,6 +9,7 @@ import CheckoutForm from "./Checkout";
 import HotelDetailsPage from "./components/HotelDetailsPage/HotelDetailsPage.tsx";
 import Reservations from "./components/Reservations.tsx";
 import ManageAccount from "./ManageAccount.tsx";
+import AccessibilityProfile from "./AccessibilityProfile.tsx";
 import NotFoundPage from "./NotFoundPage.tsx";
 import { useAppDispatch, useAppSelector } from "./ReduxHooks.ts";
 import { auth } from "./config/firebase-config.ts";
@@ -17,6 +18,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import { setUser, performLogout } from "./slices/userSlice.ts";
 import { showNotification } from "./slices/notificationSlice.ts";
 import { openLoginModal } from "./slices/uiSlice.ts";
+import { fetchAccessProfile } from "./slices/a11yProfileSlice";
 
 const AppLayout = () => {
   const { loggedIn, user } = useAppSelector((state) => state.user);
@@ -40,7 +42,7 @@ const AppLayout = () => {
 export default function AppRouter() {
   const dispatch = useAppDispatch();
   const [authReady, setAuthReady] = useState(false);
-  const { loggedIn } = useAppSelector((state) => state.user);
+  const { loggedIn, user } = useAppSelector((state) => state.user);
   const location = useLocation();
 
   useEffect(() => {
@@ -73,6 +75,12 @@ export default function AppRouter() {
     }
   }, [authReady, location, loggedIn, dispatch]);
 
+  useEffect(() => {
+    if (loggedIn && user?.uid) {
+      dispatch(fetchAccessProfile(user.uid));
+    }
+  }, [dispatch, loggedIn, user?.uid]);
+
   if (!authReady) {
     return (
       <Box
@@ -95,6 +103,10 @@ export default function AppRouter() {
         <Route path="/checkout" element={<CheckoutForm />} />
         <Route path="search" element={<SearchResultsPage />} />
         <Route path="/account/trips" element={<Reservations />} />
+        <Route
+          path="/account/accessibility"
+          element={<AccessibilityProfile />}
+        />
         <Route path="/account" element={<ManageAccount />} />
         <Route path="hotels/:id" element={<HotelDetailsPage />} />
         <Route path="*" element={<NotFoundPage />} />

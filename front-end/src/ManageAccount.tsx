@@ -152,6 +152,8 @@ const ManageAccount = () => {
     },
   });
 
+  if (!loggedIn) return null;
+
   const handlePhoneNumberChange = (e: ChangeEvent<HTMLInputElement>): void => {
     const newDigits = getDigitsFromPhoneInput(
       e.target.value,

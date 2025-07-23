@@ -1,0 +1,73 @@
+[
+  {
+    "hotelId": "lp19e58",
+    "roomId": "6879df48400183d5f489bd9a",
+    "userId": "123",
+    "firstName": "John",
+    "lastInitial": "D",
+    "createdAt": "2023-07-15T10:30:00.000Z",
+    "rating": 4,
+    "reviewText": "Great hotel with excellent amenities. The balcony view was amazing and the staff was very friendly. The accessibility features were well-maintained.",
+    "thumbnailSrc": "https://static.cupid.travel/rooms-large-pictures/550224765.jpg",
+    "thumbnailAlt": "Hotel room with two double beds",
+    "availableAccessibilityFeatures": [
+      "bathroom.showerSeat",
+      "room.smoothFlooring",
+      "hotel.stepFreeEntrance"
+    ],
+    "unavailableAccessibilityFeatures": ["bathroom.rollInShower"]
+  },
+  {
+    "hotelId": "lp1a08c",
+    "roomId": "6879df49400183d5f489bdb5",
+    "userId": "333",
+    "firstName": "Sarah",
+    "lastInitial": "M",
+    "createdAt": "2023-08-20T14:45:00.000Z",
+    "rating": 5,
+    "reviewText": "Absolutely loved my stay! The king room was spacious and comfortable. The hotel had all the accessibility features I needed, making my stay very convenient.",
+    "thumbnailSrc": "https://static.cupid.travel/rooms-large-pictures/394973407.jpg",
+    "thumbnailAlt": "Luxurious king room with city view",
+    "availableAccessibilityFeatures": [
+      "bathroom.toiletGrabBars",
+      "room.bedHeightUnder25In",
+      "hotel.poolLift"
+    ],
+    "unavailableAccessibilityFeatures": []
+  },
+  {
+    "hotelId": "lp1a12a",
+    "roomId": "6879df49400183d5f489bdbd",
+    "userId": "222",
+    "firstName": "Michael",
+    "lastInitial": "T",
+    "createdAt": "2023-09-05T09:15:00.000Z",
+    "rating": 3,
+    "reviewText": "The room was clean but smaller than expected. Some of the accessibility features mentioned were not available, which was disappointing.",
+    "thumbnailSrc": "https://static.cupid.travel/rooms-large-pictures/106134184.jpg",
+    "thumbnailAlt": "Standard double room",
+    "availableAccessibilityFeatures": ["room.smoothFlooring"],
+    "unavailableAccessibilityFeatures": [
+      "bathroom.rollInShower",
+      "bathroom.toiletGrabBars"
+    ]
+  },
+  {
+    "hotelId": "lp19e58",
+    "roomId": "6879df48400183d5f489bd9b",
+    "userId": "111",
+    "firstName": "Emily",
+    "lastInitial": "R",
+    "createdAt": "2023-10-12T16:20:00.000Z",
+    "rating": 4,
+    "reviewText": "Beautiful hotel with stunning views from the balcony. The king room was very comfortable and the staff was attentive. Most accessibility features were available as advertised.",
+    "thumbnailSrc": "https://static.cupid.travel/rooms-large-pictures/550224828.jpg",
+    "thumbnailAlt": "King room with balcony and mountain view",
+    "availableAccessibilityFeatures": [
+      "bathroom.showerSeat",
+      "room.smoothFlooring",
+      "bathroom.toiletGrabBars"
+    ],
+    "unavailableAccessibilityFeatures": ["room.bedHeightOver25In"]
+  }
+]

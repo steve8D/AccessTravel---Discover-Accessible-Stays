@@ -23,18 +23,30 @@ const SearchResultsPage = () => {
   const { filters, hotels, isLoading } = useAppSelector(
     (state: { search: SearchState }) => state.search,
   );
+  const { profile, enabled } = useAppSelector(
+    (state) => state.accessibilityProfile,
+  );
+  const mergedFeatures = useMemo(
+    () =>
+      enabled
+        ? Array.from(
+            new Set([...(filters.accessibilityFeatures || []), ...profile]),
+          )
+        : filters.accessibilityFeatures || [],
+    [enabled, filters.accessibilityFeatures, profile],
+  );
 
-  const selectedFeatures = filters.accessibilityFeatures;
   const [page, setPage] = useState(1);
   const resultsPerPage = 5;
   const resultsTopRef = useRef<HTMLDivElement>(null);
   const [selectedHotelId, setSelectedHotelId] = useState<string | null>(null);
 
   useEffect(() => {
-    dispatch(fetchHotels(filters));
+    const filtersToSend = { ...filters, accessibilityFeatures: mergedFeatures };
+    dispatch(fetchHotels(filtersToSend));
     setPage(1); // reset page on new search
     setSelectedHotelId(null);
-  }, [dispatch, filters]);
+  }, [dispatch, filters, mergedFeatures]);
 
   // since our current search results are at maximum 25 per query, it makes sense to do the calculations for pagination
   // and map centering here however, if the database grows, we might need to implement it in the backend for performance
@@ -122,7 +134,7 @@ const SearchResultsPage = () => {
               <HotelCard
                 key={hotel._id}
                 hotel={hotel}
-                selectedFeatures={selectedFeatures}
+                selectedFeatures={mergedFeatures}
                 highlight={selectedHotelId === hotel._id}
               />
             ))

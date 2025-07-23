@@ -1,10 +1,10 @@
 import { useNavigate } from "react-router";
 import { Card, CardContent, Typography, Box, Chip } from "@mui/material";
-import type { Hotel, AccessibilityFeatures } from "../types";
+import type { Hotel } from "../types";
 
 type HotelCardProps = {
   hotel: Hotel;
-  selectedFeatures: AccessibilityFeatures[];
+  selectedFeatures: string[];
   highlight?: boolean;
 };
 
@@ -14,6 +14,9 @@ const HotelCard = ({ hotel, selectedFeatures, highlight }: HotelCardProps) => {
   const handleViewDetails = () => {
     navigate(`/hotels/${hotel._id}`);
   };
+
+  // const hotelKeys = hotel.accessibilityFeatures.map((f) => f.key);
+  // const matched = selectedFeatures.filter((feat) => hotelKeys.includes(feat));
 
   return (
     <Card
@@ -85,10 +88,7 @@ const HotelCard = ({ hotel, selectedFeatures, highlight }: HotelCardProps) => {
           </Typography>
           <Box mt={1} display="flex" flexWrap="wrap" gap={1}>
             {hotel.accessibilityFeatures.map(({ key, label }) =>
-              selectedFeatures.some((f) => {
-                const [cat, feat] = key.split(".");
-                return f[cat as keyof AccessibilityFeatures]?.[feat];
-              }) ? (
+              selectedFeatures.includes(key) ? (
                 <Chip
                   key={key}
                   label={label}
@@ -102,6 +102,26 @@ const HotelCard = ({ hotel, selectedFeatures, highlight }: HotelCardProps) => {
               ) : null,
             )}
           </Box>
+          {/* Match status chip - will need to add this if we change our search algorithm */}
+          {/* {selectedFeatures.length > 0 && (
+            <Box mt={2}>
+              {matched.length === selectedFeatures.length ? (
+                <Chip
+                  label="Exact match"
+                  color="success"
+                  sx={{ fontWeight: 600 }}
+                  size="small"
+                />
+              ) : matched.length > 0 ? (
+                <Chip
+                  label="Partial match"
+                  color="warning"
+                  sx={{ fontWeight: 600 }}
+                  size="small"
+                />
+              ) : null}
+            </Box>
+          )} */}
         </CardContent>
       </Box>
     </Card>

@@ -43,4 +43,6 @@ export interface User {
   phone: string;
   firstName: string;
   lastName: string;
+  accessibilityProfile?: string[];
+  accessibilityEnabled?: boolean;
 }
