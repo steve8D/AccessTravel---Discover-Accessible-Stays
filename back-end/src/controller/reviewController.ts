@@ -3,6 +3,9 @@ import {
   fetchReviewsByHotelId,
   createNewReview,
 } from "../services/reviewService";
+import { uploadFileToGridFS } from "../services/fileUploadService";
+import { updateReservationStatusById } from "../services/reservationService";
+import mongoose from "mongoose";
 
 export const getAllReviewsByHotelId = async (
   req: Request,
@@ -25,15 +28,39 @@ export const getAllReviewsByHotelId = async (
   }
 };
 
-export const createReviewsByUserId = async (
+export const createReviewAndUpdateReservation = async (
   req: Request,
   res: Response,
 ): Promise<Response> => {
+  let session;
+
   try {
     const { userId } = req.params;
-    const reviewData = req.body;
+    const { reservationId } = req.body;
 
-    // Ensure the review is associated with the user
+    if (!reservationId) {
+      return res.status(400).json({
+        success: false,
+        message: "Reservation ID is required",
+      });
+    }
+
+    // Parse review data
+    let reviewData;
+    if (req.body.reviewData) {
+      try {
+        reviewData = JSON.parse(req.body.reviewData);
+      } catch (error) {
+        return res.status(400).json({
+          success: false,
+          message: `${error}`,
+        });
+      }
+    } else {
+      // For reviews test units
+      reviewData = req.body;
+    }
+
     if (!reviewData.userId) {
       reviewData.userId = userId;
     } else if (reviewData.userId !== userId) {
@@ -43,17 +70,75 @@ export const createReviewsByUserId = async (
       });
     }
 
+    if (req.file) {
+      try {
+        const fileId = await uploadFileToGridFS(
+          req.file.path,
+          req.file.originalname,
+          req.file.mimetype,
+        );
+
+        reviewData.thumbnailSrc = `${fileId}`;
+        reviewData.thumbnailAlt =
+          reviewData.thumbnailAlt || req.file.originalname;
+      } catch (uploadError) {
+        console.error("Error uploading image to GridFS:", uploadError);
+      }
+    }
+
+    try {
+      session = await mongoose.startSession();
+      session.startTransaction();
+    } catch (sessionError) {
+      console.warn(
+        "Could not start MongoDB session, proceeding without transaction:",
+        sessionError,
+      );
+    }
+
     const newReview = await createNewReview(reviewData);
+
+    const updatedReservation = await updateReservationStatusById(
+      reservationId,
+      "reviewed",
+    );
+
+    if (!updatedReservation) {
+      if (session) {
+        await session.abortTransaction();
+        session.endSession();
+      }
+      throw new Error("Reservation not found");
+    }
+
+    // If we have a session, commit the transaction
+    if (session) {
+      await session.commitTransaction();
+      session.endSession();
+    }
 
     return res.status(201).json({
       success: true,
-      data: newReview,
+      data: {
+        review: newReview,
+        reservation: updatedReservation,
+      },
     });
   } catch (error) {
-    console.error("Error creating review:", error);
+    // If we have a session and an error occurred, abort the transaction
+    if (session) {
+      try {
+        await session.abortTransaction();
+        session.endSession();
+      } catch (sessionError) {
+        console.error("Error aborting transaction:", sessionError);
+      }
+    }
+
+    console.error("Error creating review and updating reservation:", error);
     return res.status(500).json({
       success: false,
-      message: "Failed to create review",
+      message: "Failed to process review and update reservation",
     });
   }
 };

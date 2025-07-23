@@ -3,7 +3,7 @@ import mongoose, { Document, Schema, Model, Types } from "mongoose";
 export type Review = {
   hotelId: string;
   roomId: string;
-  userId?: string | Types.ObjectId;
+  userId: string | Types.ObjectId;
   firstName: string;
   lastInitial: string;
   rating: number;
@@ -18,7 +18,7 @@ export type Review = {
 export interface IReview extends Document {
   hotelId: string;
   roomId: string;
-  userId?: string | Types.ObjectId;
+  userId: string | Types.ObjectId;
   firstName: string;
   lastInitial: string;
   rating: number;
@@ -58,7 +58,6 @@ const reviewSchema = new Schema<IReview>(
     },
     reviewText: {
       type: String,
-      required: true,
     },
     thumbnailSrc: {
       type: String,

@@ -11,6 +11,9 @@ import ClearIcon from "@mui/icons-material/Clear";
 import { Chip } from "@mui/material";
 import { accessibilityKeyToLabel } from "./utilities.ts";
 import type { Review } from "./types/review";
+import { useEffect, useState } from "react";
+import { useAppDispatch } from "./ReduxHooks";
+import { fetchReviewImage } from "./slices/reviewSlice";
 
 type ReviewCardProps = {
   review: Review;
@@ -23,6 +26,7 @@ type ReviewCardProps = {
 
 const ReviewCard = ({ review }: ReviewCardProps) => {
   const theme = useTheme();
+  const dispatch = useAppDispatch();
   const {
     firstName,
     lastInitial,
@@ -34,6 +38,22 @@ const ReviewCard = ({ review }: ReviewCardProps) => {
     availableAccessibilityFeatures,
     unavailableAccessibilityFeatures,
   } = review;
+  const [imageUrl, setImageUrl] = useState<string>(`${thumbnailSrc}`);
+
+  useEffect(() => {
+    const loadImage = async () => {
+      if (thumbnailSrc && !thumbnailSrc.includes("static.cupid.travel")) {
+        try {
+          const image = await dispatch(fetchReviewImage(thumbnailSrc)).unwrap();
+          setImageUrl(image);
+        } catch (error) {
+          console.error("Failed to load image:", error);
+        }
+      }
+    };
+
+    loadImage();
+  }, [thumbnailSrc, dispatch]);
 
   const name = `${firstName} ${lastInitial}`;
   const formattedDate = new Date(createdAt).toLocaleDateString("en-US", {
@@ -83,8 +103,8 @@ const ReviewCard = ({ review }: ReviewCardProps) => {
                   objectFit: "cover",
                   borderRadius: theme.shape.borderRadius,
                 }}
-                src={thumbnailSrc}
-                alt={thumbnailAlt}
+                src={imageUrl}
+                alt={thumbnailAlt || "Review image"}
               />
             </Grid>
             {/* Rating and Review Text Column */}

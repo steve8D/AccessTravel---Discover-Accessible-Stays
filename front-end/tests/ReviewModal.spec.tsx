@@ -4,6 +4,7 @@ import { page, userEvent } from "@vitest/browser/context";
 import { assert as a11y } from "@open-wc/testing";
 import ReviewModal from "../src/ReviewModal";
 import type { Review } from "../src/types";
+import { renderWithProviders } from "./utilities";
 
 describe("ReviewModal component", () => {
   const mockReviews: Review[] = [
@@ -28,6 +29,7 @@ describe("ReviewModal component", () => {
         "bathroom.bathtubGrabBars",
         "room.automaticDoors",
       ],
+      userId: "",
     },
     {
       id: "review2",
@@ -46,6 +48,7 @@ describe("ReviewModal component", () => {
         "bathroom.toiletGrabBars",
       ],
       unavailableAccessibilityFeatures: [],
+      userId: "",
     },
   ];
 
@@ -57,7 +60,7 @@ describe("ReviewModal component", () => {
   });
 
   test("does not render when isOpen is false", async () => {
-    render(
+    renderWithProviders(
       <ReviewModal
         isOpen={false}
         onClose={mockOnClose}
@@ -74,7 +77,7 @@ describe("ReviewModal component", () => {
   });
 
   test("renders when isOpen is true", async () => {
-    render(
+    renderWithProviders(
       <ReviewModal isOpen={true} onClose={mockOnClose} reviews={mockReviews} />,
     );
 
@@ -87,7 +90,7 @@ describe("ReviewModal component", () => {
   });
 
   test("renders the correct title and close button", async () => {
-    render(
+    renderWithProviders(
       <ReviewModal isOpen={true} onClose={mockOnClose} reviews={mockReviews} />,
     );
 
@@ -100,7 +103,7 @@ describe("ReviewModal component", () => {
   });
 
   test("calls onClose when the close button is clicked", async () => {
-    render(
+    renderWithProviders(
       <ReviewModal isOpen={true} onClose={mockOnClose} reviews={mockReviews} />,
     );
 
@@ -111,7 +114,7 @@ describe("ReviewModal component", () => {
   });
 
   test("calls onClose when moving away from modal", async () => {
-    render(
+    renderWithProviders(
       <ReviewModal isOpen={true} onClose={mockOnClose} reviews={mockReviews} />,
     );
     // Simulate moving focus away from the modal
@@ -120,7 +123,7 @@ describe("ReviewModal component", () => {
   });
 
   test("is accessible", async () => {
-    const { container } = render(
+    const { container } = renderWithProviders(
       <ReviewModal isOpen={true} onClose={mockOnClose} reviews={mockReviews} />,
     );
     await a11y.isAccessible(container);

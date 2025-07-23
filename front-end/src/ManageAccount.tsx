@@ -110,6 +110,8 @@ const ManageAccount = () => {
           passwordUpdated = true;
         }
 
+        if (!loggedIn) return null;
+
         await dispatchUserProfile(values);
 
         const profileMessage = "Account details saved successfully!";

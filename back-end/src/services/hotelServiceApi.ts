@@ -21,7 +21,7 @@ function transformApiRooms(apiRooms: ISourceRoom[]): IRoomInput[] {
       maxChildren: room.maxChildren,
       roomSizeSquare: room.roomSizeSquare,
       // A random number between 165 and 310
-      pricePerNight: Math.floor(Math.random() * 310 - 165 + 1) + 165,
+      pricePerNight: Math.floor(Math.random() * (310 - 165 + 1)) + 165,
     };
   });
 }
