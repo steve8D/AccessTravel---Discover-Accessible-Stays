@@ -7,6 +7,7 @@ import {
   updateUser,
 } from "../services/userService.ts";
 import { admin } from "../config/firebase-config.ts";
+import xss from "xss";
 
 export const createUser = async (
   req: Request,
@@ -14,6 +15,12 @@ export const createUser = async (
 ): Promise<Response> => {
   try {
     const userData = req.body as IUserInput;
+
+    // sanitize user input for xss
+    if (userData.firstName) userData.firstName = xss(userData.firstName);
+    if (userData.lastName) userData.lastName = xss(userData.lastName);
+    if (userData.phone) userData.phone = xss(userData.phone);
+
     const newUser = await createNewUser(userData);
     return res.status(201).json({ success: true, data: newUser });
   } catch (error) {
@@ -85,6 +92,11 @@ export const updateUserWithUId = async (
   }
 
   const userData = req.body as Partial<IUserInput>;
+  // sanitize user input for xss
+  if (userData.firstName) userData.firstName = xss(userData.firstName);
+  if (userData.lastName) userData.lastName = xss(userData.lastName);
+  if (userData.phone) userData.phone = xss(userData.phone);
+
   const result = await updateUser(req.user._id, userData);
 
   return res.status(200).json({ result });

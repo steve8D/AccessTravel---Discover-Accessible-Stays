@@ -6,6 +6,7 @@ import {
 import { uploadFileToGridFS } from "../services/fileUploadService";
 import { updateReservationStatusById } from "../services/reservationService";
 import mongoose from "mongoose";
+import xss from "xss";
 
 export const getAllReviewsByHotelId = async (
   req: Request,
@@ -85,6 +86,12 @@ export const createReviewAndUpdateReservation = async (
         console.error("Error uploading image to GridFS:", uploadError);
       }
     }
+
+    // sanitize user-supplied string fields
+    if (reviewData.reviewText)
+      reviewData.reviewText = xss(reviewData.reviewText || "");
+    if (reviewData.thumbnailAlt)
+      reviewData.thumbnailAlt = xss(reviewData.thumbnailAlt || "");
 
     try {
       session = await mongoose.startSession();

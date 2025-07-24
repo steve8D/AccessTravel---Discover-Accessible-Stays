@@ -14,6 +14,7 @@ import {
   fetchReservationsByHotelId,
 } from "../services/reservationService";
 import { ValidationError } from "../errors/ReservationValidationError.ts";
+import xss from "xss";
 
 export const getAllReservations = async (
   req: Request,
@@ -152,6 +153,22 @@ export const createReservation = async (
     } as Omit<Reservation, "id"> & {
       status?: ReservationStatus;
     };
+    // sanitze reservation input to prevent potential xss attacks
+    if (reservationData.guestDetails?.primaryGuest) {
+      reservationData.guestDetails.primaryGuest.firstName = xss(
+        reservationData.guestDetails.primaryGuest.firstName || "",
+      );
+      reservationData.guestDetails.primaryGuest.lastName = xss(
+        reservationData.guestDetails.primaryGuest.lastName || "",
+      );
+      reservationData.guestDetails.primaryGuest.email = xss(
+        reservationData.guestDetails.primaryGuest.email || "",
+      );
+    }
+    reservationData.specialRequests = xss(
+      reservationData.specialRequests || "",
+    );
+
     const newReservation = await createNewReservation(reservationData);
     return res.status(201).json({
       success: true,
