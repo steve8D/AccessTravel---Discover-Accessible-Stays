@@ -163,8 +163,10 @@ export const updateUserProfile = createAsyncThunk(
       throw new Error(jsonResponse.message || "Failed to update user profile.");
     }
 
-    if (isPartialUser(jsonResponse)) {
-      return jsonResponse;
+    const result = jsonResponse.result;
+
+    if (isPartialUser(result)) {
+      return result;
     }
 
     throw new Error("Invalid user data returned from server.");
