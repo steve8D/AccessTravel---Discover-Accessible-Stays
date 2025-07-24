@@ -182,7 +182,7 @@ const CheckoutForm = () => {
         ).unwrap();
         dispatch(
           showNotification({
-            message: `Booking created successfully! Your reservation ID is: ${result.id}`,
+            message: `Booking created successfully! Your reservation ID is: ${result._id}`,
             severity: "success",
           }),
         );
