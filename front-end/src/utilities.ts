@@ -116,3 +116,34 @@ export const getDigitsFromPhoneInput = (
 
   return newRawDigits.slice(0, 10);
 };
+
+/**
+ * Sorts an array of items by how well they match a list of accessibility features.
+ * Items with more matching features will appear earlier in the sorted array.
+ *
+ * @param items - Array of items (rooms or hotels) that have accessibilityFeatures
+ * @param selectedFeatures - Array of feature keys that should be prioritized
+ * @returns A new sorted array with items having the most matching features first
+ *
+ * @example
+ * ```typescript
+ * // Sort rooms by matching accessibility features
+ * const sortedRooms = sortByAccessibilityMatches(rooms, filters.accessibilityFeatures);
+ * ```
+ */
+export const sortByAccessibilityMatches = <
+  T extends { accessibilityFeatures: Array<{ key: string }> },
+>(
+  items: T[],
+  selectedFeatures: string[],
+): T[] => {
+  return [...items].sort((a, b) => {
+    const aMatches = a.accessibilityFeatures.filter((feature) =>
+      selectedFeatures.includes(feature.key),
+    ).length;
+    const bMatches = b.accessibilityFeatures.filter((feature) =>
+      selectedFeatures.includes(feature.key),
+    ).length;
+    return bMatches - aMatches; // Sort descending (most matches first)
+  });
+};

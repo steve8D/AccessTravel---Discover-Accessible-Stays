@@ -2,13 +2,15 @@ import Card from "@mui/material/Card";
 import { Button, Typography } from "@mui/material";
 import type { Hotel, Room } from "../../types";
 import { Box } from "@mui/material";
-import Grid from "@mui/material/Grid";
 import CardContent from "@mui/material/CardContent";
 import dayjs from "dayjs";
 import { useNavigate } from "react-router";
 import { useAppDispatch, useAppSelector } from "../../ReduxHooks.ts";
 import { setCheckoutData } from "../../slices/checkoutSlice.ts";
-import { transformAccessibilityFeatures } from "../../utilities.ts";
+import {
+  transformAccessibilityFeatures,
+  accessibilityKeyToLabel,
+} from "../../utilities.ts";
 import { useState } from "react";
 import { showNotification } from "../../slices/notificationSlice.ts";
 import ImageGalleryModal from "./ImageGalleryModal.tsx";
@@ -102,6 +104,13 @@ const RoomCard = ({ room, hotel }: RoomCardProps) => {
     navigate("/checkout");
   };
 
+  const selectedFeatures = room.accessibilityFeatures.filter((feature) =>
+    filters.accessibilityFeatures.includes(feature.key),
+  );
+  const unselectedFeatures = room.accessibilityFeatures.filter(
+    (feature) => !filters.accessibilityFeatures.includes(feature.key),
+  );
+
   return (
     <Box sx={{ width: "100%", height: "100%" }}>
       <ImageGalleryModal
@@ -110,73 +119,166 @@ const RoomCard = ({ room, hotel }: RoomCardProps) => {
         title={`${room.roomName} - Photo Gallery`}
         images={room.images}
       />
-      <Card sx={{ height: "100%" }}>
-        <CardContent>
-          <Grid container spacing={2} sx={{ padding: "16px", height: "100%" }}>
-            <Grid size={{ xs: 12, md: 5 }}>
-              <Box
+      <Card
+        elevation={3}
+        sx={{
+          height: "100%",
+          transition: "0.3s",
+          display: "flex",
+          flexDirection: "column",
+          "&:hover": {
+            transform: "translateY(-4px)",
+            boxShadow: 6,
+          },
+        }}
+      >
+        <CardContent
+          sx={{ p: 0, display: "flex", flexDirection: "column", flexGrow: 1 }}
+        >
+          <Box
+            sx={{
+              position: "relative",
+              height: "180px",
+              cursor: "pointer",
+              overflow: "hidden",
+            }}
+            onClick={handleImageClick}
+          >
+            <img
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+              }}
+              src={room.images[0].url}
+              alt={room.images[0].imageDescription || "Room Image"}
+            />
+          </Box>
+
+          <Box
+            sx={{
+              p: { xs: 2, md: 3 },
+              flexGrow: 1,
+              display: "flex",
+              flexDirection: "column",
+            }}
+          >
+            <Box>
+              <Typography
+                variant="h5"
+                component="h2"
                 sx={{
-                  display: "flex",
-                  flexDirection: "column",
-                  height: "100%",
-                  alignItems: "center",
-                  width: "100%",
+                  lineHeight: "1.2",
+                  wordWrap: "break-word",
+                  hyphens: "auto",
+                  mb: 1,
                 }}
               >
-                <Typography
-                  variant="h6"
-                  sx={{ alignItems: "center" }}
-                  gutterBottom
-                >
-                  {room.roomName}
-                </Typography>
+                {room.roomName}
+              </Typography>
+
+              <Typography variant="h6" color="primary">
+                ${room.pricePerNight}{" "}
+                <span style={{ fontSize: "0.8rem" }}>per night</span>
+              </Typography>
+            </Box>
+
+            {hotel.accessibilityFeatures &&
+              hotel.accessibilityFeatures.length > 0 && (
                 <Box
                   sx={{
-                    alignItems: "normal",
-                    width: "100%",
+                    mt: 1,
+                    mb: 1,
+                    display: "flex",
+                    flexDirection: "column",
                   }}
                 >
-                  <Typography variant="body1" gutterBottom>
-                    Price per Night: <br /> ${room.pricePerNight.toString()}
+                  <Typography variant={"h6"} sx={{ mb: 1 }}>
+                    Accessibility Features
                   </Typography>
-                  <Button variant="contained" onClick={() => handleBookClick()}>
-                    Book
-                  </Button>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      gap: 1,
+                    }}
+                  >
+                    {selectedFeatures.map((feature) => (
+                      <Typography
+                        key={feature.key}
+                        sx={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 0.5,
+                          px: 1.5,
+                          py: 0.5,
+                          borderRadius: "16px",
+                          transition: "all 0.2s ease-in-out",
+                          backgroundColor: "primary.light",
+                          color: "primary.contrastText",
+                          boxShadow: "0 4px 8px rgba(0,0,0,0.2)",
+                        }}
+                      >
+                        {feature.label || accessibilityKeyToLabel(feature.key)}
+                      </Typography>
+                    ))}
+
+                    {selectedFeatures.length > 0 &&
+                      unselectedFeatures.length > 0 && (
+                        <Box sx={{ width: "100%", my: 0.5 }} />
+                      )}
+
+                    {unselectedFeatures.map((feature) => (
+                      <Typography
+                        key={feature.key}
+                        sx={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 0.5,
+                          px: 1.5,
+                          py: 0.5,
+                          borderRadius: "16px",
+                          transition: "all 0.2s ease-in-out",
+                          backgroundColor: "grey.100",
+                          color: "text.main",
+                          border: "1px solid",
+                          borderColor: "grey.300",
+                        }}
+                      >
+                        {feature.label || accessibilityKeyToLabel(feature.key)}
+                      </Typography>
+                    ))}
+                  </Box>
                 </Box>
-              </Box>
-            </Grid>
-            <Grid
-              size={{ xs: 12, md: 7 }}
-              sx={{
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "center",
-                alignItems: "center",
-              }}
-            >
-              <Box
-                sx={{
-                  width: "100%",
-                  height: "200px",
-                  display: "flex",
-                  alignItems: "center",
-                }}
-              >
-                <img
-                  style={{
-                    objectFit: "cover",
-                    width: "100%",
-                    height: "100%",
-                    cursor: "pointer",
-                  }}
-                  src={room.images[0].url}
-                  alt={room.images[0].imageDescription || "Room Image"}
-                  onClick={handleImageClick}
-                />
-              </Box>
-            </Grid>
-          </Grid>
+              )}
+          </Box>
         </CardContent>
+        <Box
+          sx={{
+            p: 3,
+            height: "70px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            mt: "auto",
+          }}
+        >
+          <Button
+            variant="contained"
+            fullWidth
+            size="large"
+            onClick={() => handleBookClick()}
+            sx={{
+              textTransform: "none",
+              fontWeight: "bold",
+            }}
+          >
+            Book Now
+          </Button>
+        </Box>
       </Card>
     </Box>
   );

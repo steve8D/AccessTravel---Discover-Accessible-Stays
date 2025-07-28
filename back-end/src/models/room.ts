@@ -1,4 +1,5 @@
-import mongoose, { Document, Schema, Model } from "mongoose";
+import mongoose, { Document, Schema, Model, Types } from "mongoose";
+import type { IAccessibilityFeature } from "./hotel.ts";
 
 // Interfaces for the structure of hotel room data from LiteAPI external API
 export interface ISourceRoomPhoto {
@@ -61,6 +62,7 @@ interface IRoomImage {
 }
 
 export interface IRoom extends Document {
+  _id: Types.ObjectId;
   roomName: string;
   description: string;
   pricePerNight: number;
@@ -70,6 +72,7 @@ export interface IRoom extends Document {
   maxChildren: number;
   roomSizeSquare: number;
   hotelId: string;
+  accessibilityFeatures: IAccessibilityFeature[];
 }
 
 const roomImageSchema = new Schema<IRoomImage>(
@@ -118,6 +121,16 @@ const roomSchema = new Schema<IRoom>(
       type: String,
       ref: "Hotel",
       required: true,
+    },
+    accessibilityFeatures: {
+      type: [
+        {
+          key: { type: String, required: true },
+          label: { type: String, required: true },
+          _id: false,
+        },
+      ],
+      default: [],
     },
   },
   { timestamps: true },

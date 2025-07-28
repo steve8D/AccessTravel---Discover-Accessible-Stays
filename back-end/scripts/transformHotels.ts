@@ -12,7 +12,7 @@ import hotels from "../src/data/raw_hotel_data.json" with { type: "json" };
 import { fetchRooms } from "../src/services/hotelServiceApi.ts";
 
 /**
- * Generates a random subset of 4 to 12 accessibility features.
+ * Generates a random subset of 4 to 12 accessibility features for a hotel.
  * @returns An array of IAccessibilityFeature objects.
  */
 function getRandomAccessibilityFeatures(): IAccessibilityFeature[] {
@@ -25,6 +25,41 @@ function getRandomAccessibilityFeatures(): IAccessibilityFeature[] {
   const count = Math.floor(Math.random() * (12 - 4 + 1)) + 4;
   const selectedFeatures = shuffled.slice(0, count);
   return selectedFeatures.map(([key, label]) => ({ key, label }));
+}
+
+/**
+ * Generates accessibility features for a room based on the hotel's features.
+ * Hotel-specific features (those with 'hotel.' prefix) are excluded from rooms.
+ * @param hotelFeatures The accessibility features of the parent hotel
+ * @returns An array of IAccessibilityFeature objects for a room
+ */
+function getRandomRoomAccessibilityFeatures(
+  hotelFeatures: IAccessibilityFeature[],
+): IAccessibilityFeature[] {
+  const availableFeatures = hotelFeatures.filter(
+    (feature) => !feature.key.startsWith("hotel."),
+  );
+
+  const minFeatures = Math.ceil(availableFeatures.length * 0.2);
+  const maxFeatures = Math.ceil(availableFeatures.length * 0.65);
+  const count = Math.floor(
+    Math.random() * (maxFeatures - minFeatures + 1) + minFeatures,
+  );
+
+  // Generate array of all indices and shuffle
+  const indices = Array.from({ length: availableFeatures.length }, (_, i) => i);
+
+  // Fisher-Yates shuffle for first 'count' elements
+  for (let i = 0; i < count; i++) {
+    const j = Math.floor(Math.random() * (availableFeatures.length - i)) + i;
+    [indices[i], indices[j]] = [indices[j], indices[i]];
+  }
+
+  // Take first 'count' indices, sort them, and map to features
+  return indices
+    .slice(0, count)
+    .sort((a, b) => a - b)
+    .map((index) => availableFeatures[index]);
 }
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -43,6 +78,17 @@ export async function transformHotelData(
 
     const fetchedRooms: IRoomInput[] = await fetchRooms(hotel.id);
 
+    // Generate random accessibility features for the hotel
+    const hotelAccessibilityFeatures = getRandomAccessibilityFeatures();
+
+    // Add accessibility features to each room based on the hotel's features
+    const roomsWithFeatures = fetchedRooms.map((room) => ({
+      ...room,
+      accessibilityFeatures: getRandomRoomAccessibilityFeatures(
+        hotelAccessibilityFeatures,
+      ),
+    }));
+
     const transformedHotel: IHotelInput = {
       _id: hotel.id,
       name: hotel.name,
@@ -56,8 +102,8 @@ export async function transformHotelData(
       stars: hotel.stars,
       externalRating: hotel.rating,
       externalReviewCount: hotel.reviewCount,
-      accessibilityFeatures: getRandomAccessibilityFeatures(),
-      rooms: fetchedRooms,
+      accessibilityFeatures: hotelAccessibilityFeatures,
+      rooms: roomsWithFeatures,
     };
 
     transformedHotels.push(transformedHotel);

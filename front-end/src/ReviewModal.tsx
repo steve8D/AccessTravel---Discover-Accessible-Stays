@@ -1,6 +1,7 @@
 import { Box, Modal, Typography, Button } from "@mui/material";
 import type { Review } from "./types";
 import ReviewCard from "./ReviewCard";
+import { useAppSelector } from "./ReduxHooks.ts";
 
 type ReviewModalProps = {
   /** Controls the visibility of the modal. */
@@ -40,6 +41,8 @@ type ReviewModalProps = {
  * ```
  */
 const ReviewModal = ({ isOpen, onClose, reviews }: ReviewModalProps) => {
+  const { hotel } = useAppSelector((state) => state.hotelDetails);
+  const rooms = hotel?.rooms;
   return (
     <div>
       <Modal
@@ -83,7 +86,7 @@ const ReviewModal = ({ isOpen, onClose, reviews }: ReviewModalProps) => {
 
           <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
             {reviews.map((review) => (
-              <ReviewCard key={review.id} review={review} />
+              <ReviewCard key={review.id} review={review} rooms={rooms || []} />
             ))}
           </Box>
           <Box sx={{ display: "flex", justifyContent: "flex-end" }}>

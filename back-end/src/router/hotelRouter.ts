@@ -54,10 +54,40 @@ router.get("/search", async (req: Request, res: Response) => {
 
     if (features) {
       const featureArray = Array.isArray(features) ? features : [features];
-      query["accessibilityFeatures.key"] = { $all: featureArray };
+      query["accessibilityFeatures.key"] = {
+        $in: featureArray.map(
+          (feature) => new RegExp(`^${String(feature)}$`, "i"),
+        ),
+      };
     }
 
+    // Get the hotels matching the search criteria
     const hotels = await HotelModel.find(query).populate("rooms");
+
+    // If accessibility features are specified, rank hotels by how many matches they have
+    const featureArray = Array.isArray(features) ? features : [features];
+    if (features && featureArray.length > 0) {
+      // Compute the number of matching features for each hotel
+      const hotelsWithRank = hotels.map((hotel) => {
+        const matchCount = hotel.accessibilityFeatures.filter((feature) =>
+          featureArray.some((f) =>
+            new RegExp(`^${String(f)}$`, "i").test(feature.key),
+          ),
+        ).length;
+
+        return {
+          hotel,
+          matchCount,
+        };
+      });
+
+      // Sort hotels by match count (descending)
+      hotelsWithRank.sort((a, b) => b.matchCount - a.matchCount);
+
+      // Extract just the hotels in the new order
+      const sortedHotels = hotelsWithRank.map((item) => item.hotel);
+      return res.json(sortedHotels);
+    }
     res.json(hotels);
   } catch (err) {
     console.error("Search failed:", err);

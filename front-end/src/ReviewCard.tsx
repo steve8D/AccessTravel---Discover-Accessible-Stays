@@ -11,25 +11,29 @@ import ClearIcon from "@mui/icons-material/Clear";
 import { Chip } from "@mui/material";
 import { accessibilityKeyToLabel } from "./utilities.ts";
 import type { Review } from "./types/review";
+import type { Room } from "./types/room";
 import { useEffect, useState } from "react";
 import { useAppDispatch } from "./ReduxHooks";
 import { fetchReviewImage } from "./slices/reviewSlice";
 
 type ReviewCardProps = {
   review: Review;
+  rooms?: Room[];
 };
 
 /**
  * ReviewCard component displays a single review with user details, rating, photo, and review text.
  * @param {Review} review - The review object containing user details, rating, photo, and review text.
+ * @param {Room[]} [rooms] - Optional array of room objects used to match and display the room name.
  */
 
-const ReviewCard = ({ review }: ReviewCardProps) => {
+const ReviewCard = ({ review, rooms = [] }: ReviewCardProps) => {
   const theme = useTheme();
   const dispatch = useAppDispatch();
   const {
     firstName,
     lastInitial,
+    roomId,
     createdAt,
     rating,
     reviewText,
@@ -38,6 +42,9 @@ const ReviewCard = ({ review }: ReviewCardProps) => {
     availableAccessibilityFeatures,
     unavailableAccessibilityFeatures,
   } = review;
+
+  // Find the room that matches the review's roomId
+  const room = rooms.find((room) => room._id === roomId);
   const [imageUrl, setImageUrl] = useState<string>(`${thumbnailSrc}`);
 
   useEffect(() => {
@@ -87,6 +94,9 @@ const ReviewCard = ({ review }: ReviewCardProps) => {
                 </Box>
                 <Typography variant="body1" fontWeight="medium">
                   {name}
+                </Typography>
+                <Typography variant="caption" color="text.secondary">
+                  {room ? room.roomName : "Unknown"}
                 </Typography>
                 <Typography variant="caption" color="text.secondary">
                   {formattedDate}

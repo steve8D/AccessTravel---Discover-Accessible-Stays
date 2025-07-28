@@ -15,6 +15,7 @@ import { updateFilters } from "../../slices/searchAccommodationSlice.ts";
 import { useEffect, useState } from "react";
 import { fetchHotelById } from "../../slices/hotelDetailsSlice";
 import { fetchReviewsByHotelId } from "../../slices/reviewSlice";
+import { sortByAccessibilityMatches } from "../../utilities.ts";
 
 function decodeHtml(html: string): string {
   const txt = document.createElement("textarea");
@@ -240,8 +241,17 @@ export default function HotelDetailsPage() {
                 <Chip
                   key={feature.key}
                   label={feature.label}
-                  variant="outlined"
+                  variant={
+                    filters.accessibilityFeatures.includes(feature.key)
+                      ? "filled"
+                      : "outlined"
+                  }
                   sx={{ margin: "2px" }}
+                  color={
+                    filters.accessibilityFeatures.includes(feature.key)
+                      ? "primary"
+                      : "default"
+                  }
                 />
               ))}
             </Box>
@@ -299,17 +309,15 @@ export default function HotelDetailsPage() {
           padding: "16px 16px",
         }}
       >
-        {rooms.map((room: Room) => {
-          return (
-            <Grid
-              key={room._id}
-              size={{ xs: 12, md: 4 }}
-              sx={{ minHeight: "230px" }}
-            >
-              <RoomCard room={room} hotel={hotel} />
-            </Grid>
-          );
-        })}
+        {sortByAccessibilityMatches(rooms, filters.accessibilityFeatures).map(
+          (room: Room) => {
+            return (
+              <Grid key={room._id} size={{ xs: 12, md: 4 }}>
+                <RoomCard room={room} hotel={hotel} />
+              </Grid>
+            );
+          },
+        )}
       </Grid>
     </Box>
   );

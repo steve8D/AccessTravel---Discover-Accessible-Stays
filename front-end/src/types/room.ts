@@ -3,6 +3,7 @@ export interface Room {
   roomName: string;
   description: string;
   pricePerNight: number;
+  accessibilityFeatures: { key: string; label: string }[];
   images: IRoomImage[];
 }
 

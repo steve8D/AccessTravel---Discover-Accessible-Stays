@@ -10,7 +10,11 @@ import {
 import sourceHotelData from "../data/transformed_hotel_data.json" with { type: "json" };
 import mockReservations from "../data/reservations.json" with { type: "json" };
 import mockUsers from "../data/users.json" with { type: "json" };
+import mockReviews from "../data/reviews.json" with { type: "json" };
 import { createNewUser } from "../services/userService.ts";
+import { createNewReview } from "../services/reviewService.ts";
+import { HotelModel } from "../models/hotel.ts";
+import type { Review } from "../models/review.ts";
 
 await connectToDatabase();
 await dropDatabase();
@@ -52,7 +56,38 @@ for (const reservation of mockReservations) {
     userId: mongoUserId,
     status: (reservation.status as ReservationStatus) || "confirmed",
   };
+  console.log("Created reservationData:", reservationData);
   await createNewReservation(reservationData);
+}
+
+// Seed reviews
+const allHotels = await HotelModel.find().populate("rooms");
+console.log(`Found ${allHotels.length} hotels for review distribution`);
+
+for (const reviewTemplate of mockReviews) {
+  try {
+    for (const hotel of allHotels) {
+      if (!hotel.rooms || hotel.rooms.length === 0) {
+        console.error(`No rooms found for hotel ${hotel._id}, skipping review`);
+        continue;
+      }
+
+      const tempRoomId = hotel.rooms[0]._id;
+
+      const newReview: Review = {
+        ...reviewTemplate,
+        hotelId: hotel._id,
+        roomId: tempRoomId.toString(),
+        thumbnailSrc: hotel.image,
+        thumbnailAlt: "Review Image",
+      };
+
+      const createdReview = await createNewReview(newReview);
+      console.log(`Created Review for hotel ${hotel._id}:`, createdReview);
+    }
+  } catch (error) {
+    console.error("Error creating review:", error);
+  }
 }
 
 await closeDatabaseConnection();
