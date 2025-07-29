@@ -1,6 +1,6 @@
 import { useAppDispatch, useAppSelector } from "./ReduxHooks.ts";
 import { useEffect, useState, useMemo, useRef } from "react";
-import { Box, Typography, Grid, Pagination, Button } from "@mui/material";
+import { Box, Typography, Grid, Pagination } from "@mui/material";
 import Search from "./components/Search";
 import HotelCard from "./components/HotelCard";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
@@ -51,8 +51,16 @@ const SearchResultsPage = () => {
   // since our current search results are at maximum 25 per query, it makes sense to do the calculations for pagination
   // and map centering here however, if the database grows, we might need to implement it in the backend for performance
 
+  // Sort hotels by availability
+  const sortedHotels = useMemo(() => {
+    return [...hotels].sort(
+      (a, b) =>
+        Number(a.isAvailable === false) - Number(b.isAvailable === false),
+    );
+  }, [hotels]);
+
   // pagination
-  const paginatedHotels = hotels.slice(
+  const paginatedHotels = sortedHotels.slice(
     (page - 1) * resultsPerPage,
     page * resultsPerPage,
   );
@@ -183,16 +191,34 @@ const SearchResultsPage = () => {
                     click: () => setSelectedHotelId(hotel._id),
                   }}
                 >
-                  <Popup>
-                    <strong>{hotel.name}</strong>
-                    <br />
-                    <Button
-                      variant="contained"
-                      size="small"
+                  <Popup maxWidth={150} minWidth={100}>
+                    <div
                       onClick={() => handleViewDetails(hotel._id)}
+                      style={{ cursor: "pointer" }}
                     >
-                      View Details
-                    </Button>
+                      <Typography variant="body2">{hotel.name}</Typography>
+                      {hotel.isAvailable === false ? (
+                        <Typography
+                          variant="caption"
+                          gutterBottom
+                          color="error.main"
+                          sx={{ display: "block" }}
+                        >
+                          Unavailable
+                        </Typography>
+                      ) : (
+                        <Typography
+                          variant="caption"
+                          gutterBottom
+                          sx={{ display: "block" }}
+                        >
+                          Starting at:{" "}
+                          {Array.isArray(hotel.rooms) && hotel.rooms.length > 0
+                            ? `$${Math.min(...hotel.rooms.map((r) => r.pricePerNight))}`
+                            : "N/A"}
+                        </Typography>
+                      )}
+                    </div>
                   </Popup>
                 </Marker>
               ))}

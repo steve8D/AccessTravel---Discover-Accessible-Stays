@@ -157,6 +157,72 @@ export async function fetchReservationById(id: string) {
   return ReservationModel.findById(id).lean();
 }
 
+export async function fetchReservationsByHotelIdInDateRange(
+  hotelId: string,
+  start: string,
+  end: string,
+) {
+  await connectToDatabase();
+
+  const startDate = new Date(start);
+  const endDate = new Date(end);
+
+  if (startDate >= endDate) {
+    throw new DateValidationError("Check-out date must be after check-in date");
+  }
+
+  const reservations = await ReservationModel.find({
+    hotelId,
+    $or: [
+      {
+        checkInDate: { $gte: startDate, $lt: endDate },
+      },
+      {
+        checkOutDate: { $gt: startDate, $lte: endDate },
+      },
+      {
+        checkInDate: { $lte: startDate },
+        checkOutDate: { $gte: endDate },
+      },
+    ],
+  });
+
+  return reservations;
+}
+
+export async function fetchReservationsByRoomIdInDateRange(
+  roomId: Types.ObjectId,
+  start: string,
+  end: string,
+) {
+  await connectToDatabase();
+
+  const startDate = start;
+  const endDate = end;
+
+  if (startDate >= endDate) {
+    throw new DateValidationError("Check-out date must be after check-in date");
+  }
+
+  const reservations = await ReservationModel.find({
+    roomId,
+    $or: [
+      {
+        checkInDate: { $gte: startDate, $lt: endDate },
+      },
+      {
+        checkOutDate: { $gt: startDate, $lte: endDate },
+      },
+      {
+        checkInDate: { $lte: startDate },
+        checkOutDate: { $gte: endDate },
+      },
+    ],
+  });
+
+  return reservations;
+}
+
 export async function createNewReservation(
   reservationData: Omit<Reservation, "id"> & { status?: ReservationStatus },
 ) {

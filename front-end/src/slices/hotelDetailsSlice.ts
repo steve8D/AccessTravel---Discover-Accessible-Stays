@@ -4,6 +4,19 @@ import axios from "axios";
 
 const API_BASE_URL = "http://localhost:8080/api";
 
+export interface FetchHotelPayload {
+  id: string;
+  checkInDate?: string;
+  checkOutDate?: string;
+  rooms?: number;
+}
+
+export interface RoomAvailability {
+  roomId: string;
+  isAvailable: boolean;
+  availableCount: number;
+}
+
 export const fetchHotelById = createAsyncThunk(
   "hotelDetails/fetchHotelById",
   async (id: string) => {
@@ -12,16 +25,35 @@ export const fetchHotelById = createAsyncThunk(
   },
 );
 
+export const fetchRoomAvailabilities = createAsyncThunk(
+  "hotelDetails/fetchRoomAvailabilities",
+  async (payload: FetchHotelPayload) => {
+    const { id, checkInDate, checkOutDate, rooms } = payload;
+    const response = await axios.get(
+      `${API_BASE_URL}/hotels/${id}/availability`,
+      { params: { checkInDate, checkOutDate, rooms } },
+    );
+    return response.data;
+  },
+);
+
 interface HotelDetailsState {
   hotel: Hotel | null;
-  isLoading: boolean;
+  isLoadingHotel: boolean;
   error: string | null;
+  roomAvailabilities: Record<
+    string,
+    { isAvailable: boolean; availableCount: number }
+  >;
+  isLoadingAvailabilities: boolean;
 }
 
 const initialState: HotelDetailsState = {
   hotel: null,
-  isLoading: false,
+  isLoadingHotel: false,
   error: null,
+  roomAvailabilities: {},
+  isLoadingAvailabilities: false,
 };
 
 const hotelDetailsSlice = createSlice({
@@ -31,23 +63,53 @@ const hotelDetailsSlice = createSlice({
     clearHotel: (state) => {
       state.hotel = null;
       state.error = null;
-      state.isLoading = false;
+      state.isLoadingHotel = false;
     },
   },
   extraReducers: (builder) => {
     builder
       .addCase(fetchHotelById.pending, (state) => {
-        state.isLoading = true;
+        state.isLoadingHotel = true;
         state.error = null;
-        state.hotel = null;
       })
       .addCase(fetchHotelById.fulfilled, (state, action) => {
         state.hotel = action.payload;
-        state.isLoading = false;
+        state.isLoadingHotel = false;
       })
       .addCase(fetchHotelById.rejected, (state, action) => {
-        state.isLoading = false;
+        state.isLoadingHotel = false;
         state.error = action.error.message ?? "Failed to load hotel";
+      })
+      .addCase(fetchRoomAvailabilities.pending, (state) => {
+        state.isLoadingAvailabilities = true;
+      })
+      .addCase(fetchRoomAvailabilities.fulfilled, (state, action) => {
+        state.roomAvailabilities = action.payload.roomsWithAvailability.reduce(
+          (
+            acc: Record<
+              string,
+              { isAvailable: boolean; availableCount: number }
+            >,
+            room: RoomAvailability,
+          ) => {
+            const roomId = room.roomId.toString() as string;
+            acc[roomId] = {
+              isAvailable: room.isAvailable,
+              availableCount: room.availableCount,
+            };
+            return acc;
+          },
+          {} as Record<
+            string,
+            { isAvailable: boolean; availableCount: number }
+          >,
+        );
+        state.isLoadingAvailabilities = false;
+      })
+      .addCase(fetchRoomAvailabilities.rejected, (state, action) => {
+        state.isLoadingAvailabilities = false;
+        state.error =
+          action.error.message ?? "Failed to load room availabilities";
       });
   },
 });

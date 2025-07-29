@@ -54,6 +54,7 @@ export interface ISourceHotel {
   reviewCount: number;
   facilityIds: number[];
   accessibilityAttributes: object;
+  totalNumberOfRooms: number;
   deletedAt: string | null;
   chainId?: number;
 }
@@ -73,6 +74,7 @@ export interface IHotelInput {
   externalRating: number;
   externalReviewCount: number;
   accessibilityFeatures: IAccessibilityFeature[];
+  totalNumberofRooms: number;
   rooms: IRoomInput[];
 }
 
@@ -97,6 +99,7 @@ export interface IHotel extends Document {
   rooms: Types.ObjectId[] | IRoom[];
   latitude: number;
   longitude: number;
+  totalNumberofRooms: number;
 }
 
 const hotelSchema = new Schema<IHotel>(
@@ -160,6 +163,10 @@ const hotelSchema = new Schema<IHotel>(
       required: true,
     },
     longitude: {
+      type: Number,
+      required: true,
+    },
+    totalNumberofRooms: {
       type: Number,
       required: true,
     },

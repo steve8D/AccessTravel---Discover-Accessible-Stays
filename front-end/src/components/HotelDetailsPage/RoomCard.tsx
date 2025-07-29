@@ -19,6 +19,68 @@ import { openLoginModal } from "../../slices/uiSlice.ts";
 type RoomCardProps = {
   room: Room;
   hotel: Hotel;
+  availability: { isAvailable: boolean; availableCount: number };
+  isLoadingAvailability: boolean;
+};
+
+type BookButtonProps = {
+  roomsRequested: number;
+  roomsAvailable: number;
+  isAvailable: boolean;
+  handleBookClick: () => void;
+};
+
+const BookButton = ({
+  roomsRequested,
+  roomsAvailable,
+  handleBookClick,
+  isAvailable,
+}: BookButtonProps) => {
+  const notEnoughRooms = isAvailable && roomsAvailable < roomsRequested;
+  const placeholderHeight = "22px";
+
+  return (
+    <Box
+      sx={{
+        width: "100%",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+      }}
+    >
+      <Box
+        sx={{
+          height: placeholderHeight,
+          display: "flex",
+          alignItems: "center",
+        }}
+      >
+        {notEnoughRooms && (
+          <Typography
+            variant="caption"
+            color="error"
+            sx={{ display: "block", textAlign: "center" }}
+          >
+            Only {roomsAvailable} room(s) available.
+          </Typography>
+        )}
+      </Box>
+
+      <Button
+        variant="contained"
+        fullWidth
+        size="large"
+        onClick={handleBookClick}
+        disabled={!isAvailable || notEnoughRooms}
+        sx={{
+          textTransform: "none",
+          fontWeight: "bold",
+        }}
+      >
+        Book Now
+      </Button>
+    </Box>
+  );
 };
 
 /**
@@ -26,7 +88,7 @@ type RoomCardProps = {
  * @param {RoomCardProps} room, hotel - The room card object containing the room and hotel
  */
 
-const RoomCard = ({ room, hotel }: RoomCardProps) => {
+const RoomCard = ({ room, hotel, availability }: RoomCardProps) => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { filters } = useAppSelector((state) => state.search);
@@ -180,10 +242,16 @@ const RoomCard = ({ room, hotel }: RoomCardProps) => {
                 {room.roomName}
               </Typography>
 
-              <Typography variant="h6" color="primary">
-                ${room.pricePerNight}{" "}
-                <span style={{ fontSize: "0.8rem" }}>per night</span>
-              </Typography>
+              {!availability.isAvailable ? (
+                <Typography variant="body1" color="error" gutterBottom>
+                  Sold Out for Selected Dates
+                </Typography>
+              ) : (
+                <Typography variant="h6" color="primary">
+                  ${room.pricePerNight}{" "}
+                  <span style={{ fontSize: "0.8rem" }}>per night</span>
+                </Typography>
+              )}
             </Box>
 
             {hotel.accessibilityFeatures &&
@@ -266,18 +334,12 @@ const RoomCard = ({ room, hotel }: RoomCardProps) => {
             mt: "auto",
           }}
         >
-          <Button
-            variant="contained"
-            fullWidth
-            size="large"
-            onClick={() => handleBookClick()}
-            sx={{
-              textTransform: "none",
-              fontWeight: "bold",
-            }}
-          >
-            Book Now
-          </Button>
+          <BookButton
+            roomsRequested={filters.rooms}
+            roomsAvailable={availability.availableCount}
+            isAvailable={availability.isAvailable}
+            handleBookClick={() => handleBookClick()}
+          />
         </Box>
       </Card>
     </Box>

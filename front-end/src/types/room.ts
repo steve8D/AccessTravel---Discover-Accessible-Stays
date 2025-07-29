@@ -5,6 +5,8 @@ export interface Room {
   pricePerNight: number;
   accessibilityFeatures: { key: string; label: string }[];
   images: IRoomImage[];
+  isAvailable?: boolean;
+  totalRooms?: number;
 }
 
 export interface IRoomImage {

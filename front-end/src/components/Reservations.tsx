@@ -70,12 +70,16 @@ const Reservations = () => {
 
   if (!loggedIn) return null;
 
-  const now = new Date();
+  const today = new Date();
+  today.setHours(0, 0, 0, 0); // Normalize today's date to midnight
+
   const currentReservations = reservations.filter(
-    (reservation) => new Date(reservation.checkOutDate) >= now,
+    (reservation: Reservation) =>
+      reservation.checkOutDate >= today.toISOString(),
   );
   const pastReservations = reservations.filter(
-    (reservation) => new Date(reservation.checkOutDate) < now,
+    (reservations: Reservation) =>
+      reservations.checkOutDate < today.toISOString(),
   );
 
   return (
@@ -96,6 +100,26 @@ const Reservations = () => {
             </TableRow>
           </TableHead>
           <TableBody>
+            {currentReservations
+              .sort(
+                (a, b) =>
+                  new Date(a.checkInDate).getTime() -
+                  new Date(b.checkInDate).getTime(),
+              )
+              .map((reservation: Reservation) => (
+                <TableRow key={reservation._id}>
+                  <TableCell>{reservation.checkInDate}</TableCell>
+                  <TableCell>{reservation.checkOutDate}</TableCell>
+                  <TableCell>{reservation.hotelName}</TableCell>
+                  <TableCell>{reservation.roomName}</TableCell>
+                  <TableCell>${reservation.totalPrice}</TableCell>
+                  <TableCell>
+                    <Button variant="contained" color="error">
+                      Cancel Reservation
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
             {currentReservations.map((reservation: Reservation) => (
               <TableRow key={reservation._id}>
                 <TableCell>{reservation.checkInDate}</TableCell>
