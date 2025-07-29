@@ -44,12 +44,18 @@ const Reservations = () => {
 
   if (!loggedIn) return null;
 
+  const today = new Date();
+  today.setHours(0, 0, 0, 0); // Normalize today's date to midnight
+
   const currentReservations = reservations.filter(
-    (reservation: Reservation) => reservation.status === "confirmed",
+    (reservation: Reservation) =>
+      reservation.checkOutDate >= today.toISOString(),
   );
   const pastReservations = reservations.filter(
-    (reservations: Reservation) => reservations.status !== "confirmed",
+    (reservations: Reservation) =>
+      reservations.checkOutDate < today.toISOString(),
   );
+
   return (
     <>
       <Typography variant="h6" component="h2" gutterBottom>
@@ -68,20 +74,26 @@ const Reservations = () => {
             </TableRow>
           </TableHead>
           <TableBody>
-            {currentReservations.map((reservation: Reservation) => (
-              <TableRow key={reservation._id}>
-                <TableCell>{reservation.checkInDate}</TableCell>
-                <TableCell>{reservation.checkOutDate}</TableCell>
-                <TableCell>{reservation.hotelName}</TableCell>
-                <TableCell>{reservation.roomName}</TableCell>
-                <TableCell>${reservation.totalPrice}</TableCell>
-                <TableCell>
-                  <Button variant="contained" color="error">
-                    Cancel Reservation
-                  </Button>
-                </TableCell>
-              </TableRow>
-            ))}
+            {currentReservations
+              .sort(
+                (a, b) =>
+                  new Date(a.checkInDate).getTime() -
+                  new Date(b.checkInDate).getTime(),
+              )
+              .map((reservation: Reservation) => (
+                <TableRow key={reservation._id}>
+                  <TableCell>{reservation.checkInDate}</TableCell>
+                  <TableCell>{reservation.checkOutDate}</TableCell>
+                  <TableCell>{reservation.hotelName}</TableCell>
+                  <TableCell>{reservation.roomName}</TableCell>
+                  <TableCell>${reservation.totalPrice}</TableCell>
+                  <TableCell>
+                    <Button variant="contained" color="error">
+                      Cancel Reservation
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
           </TableBody>
         </Table>
       </TableContainer>
