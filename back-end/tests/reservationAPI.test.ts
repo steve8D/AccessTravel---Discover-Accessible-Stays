@@ -1,6 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import mongoose from "mongoose";
-import { type Reservation, ReservationModel } from "../src/models/reservation";
+import {
+  type Reservation,
+  ReservationModel,
+  ReservationStatus,
+} from "../src/models/reservation";
 import * as reservationService from "../src/services/reservationService";
 
 // Mock database connection
@@ -259,6 +263,64 @@ describe("Reservation API", () => {
       await expect(
         reservationService.createNewReservation(invalid),
       ).rejects.toThrow("Total price must be greater than 0");
+    });
+
+    describe("updateReservationStatusById", () => {
+      it("should update the reservation status to pending_cancellation", async () => {
+        const validObjectId = new mongoose.Types.ObjectId().toString();
+        const newStatus: ReservationStatus = "pending_cancellation";
+
+        const mockUpdatedReservation = {
+          _id: validObjectId,
+          hotelId: "hotel1",
+          userId: "user123",
+          status: newStatus,
+        };
+
+        const mock = vi
+          .spyOn(ReservationModel, "findOneAndUpdate")
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          .mockResolvedValueOnce(mockUpdatedReservation as any);
+
+        const result = await reservationService.updateReservationStatusById(
+          validObjectId,
+          newStatus,
+        );
+
+        expect(mock).toHaveBeenCalledWith(
+          { _id: validObjectId },
+          { $set: { status: newStatus } },
+          { new: true, lean: true },
+        );
+        expect(result).toEqual(mockUpdatedReservation);
+      });
+
+      it("should return null if reservation is not found", async () => {
+        const validUnusedId = new mongoose.Types.ObjectId().toString();
+        const status: ReservationStatus = "pending_cancellation";
+
+        vi.spyOn(ReservationModel, "findOneAndUpdate").mockResolvedValueOnce(
+          null,
+        );
+
+        const result = await reservationService.updateReservationStatusById(
+          validUnusedId,
+          status,
+        );
+
+        expect(result).toBeNull();
+      });
+
+      it("should throw an error if status is invalid", async () => {
+        const validId = new mongoose.Types.ObjectId().toString();
+
+        await expect(
+          reservationService.updateReservationStatusById(
+            validId,
+            "not_real_status" as ReservationStatus,
+          ),
+        ).rejects.toThrow("Invalid reservation status");
+      });
     });
   });
 });
