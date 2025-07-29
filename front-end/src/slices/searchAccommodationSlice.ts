@@ -41,7 +41,18 @@ export const fetchHotels = createAsyncThunk(
     (filters.accessibilityFeatures || []).forEach((key) => {
       params.append("features", key);
     });
-
+    if (filters.checkIn) {
+      params.append("checkInDate", dayjs(filters.checkIn).format("YYYY-MM-DD"));
+    }
+    if (filters.checkOut) {
+      params.append(
+        "checkOutDate",
+        dayjs(filters.checkOut).format("YYYY-MM-DD"),
+      );
+    }
+    if (filters.rooms) {
+      params.append("rooms", filters.rooms.toString());
+    }
     const res = await axios.get(
       `${API_BASE_URL}/hotels/search?${params.toString()}`,
     );
@@ -53,7 +64,7 @@ const initialState: SearchState = {
   filters: {
     location: null,
     checkIn: dayjs().toISOString(),
-    checkOut: "",
+    checkOut: dayjs().add(1, "day").toISOString(),
     guests: 1,
     rooms: 1,
     accessibilityFeatures: [],

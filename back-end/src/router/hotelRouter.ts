@@ -4,7 +4,11 @@ import express, {
   type RequestHandler,
 } from "express";
 import { HotelModel } from "../models/hotel";
-import { locationController } from "../controller/hotelController";
+import {
+  locationController,
+  searchController,
+  roomAvailabilityController,
+} from "../controller/hotelController";
 
 const router = express.Router();
 
@@ -39,59 +43,21 @@ router.get("/cities", async (_req, res) => {
 });
 
 router.get("/search", async (req: Request, res: Response) => {
-  const { name, city, features } = req.query;
-
   try {
-    const query: Record<string, unknown> = {};
-
-    if (name) {
-      query.name = { $regex: new RegExp(`^${name}$`, "i") };
-    }
-
-    if (city) {
-      query.city = { $regex: new RegExp(`^${city}$`, "i") };
-    }
-
-    if (features) {
-      const featureArray = Array.isArray(features) ? features : [features];
-      query["accessibilityFeatures.key"] = {
-        $in: featureArray.map(
-          (feature) => new RegExp(`^${String(feature)}$`, "i"),
-        ),
-      };
-    }
-
-    // Get the hotels matching the search criteria
-    const hotels = await HotelModel.find(query).populate("rooms");
-
-    // If accessibility features are specified, rank hotels by how many matches they have
-    const featureArray = Array.isArray(features) ? features : [features];
-    if (features && featureArray.length > 0) {
-      // Compute the number of matching features for each hotel
-      const hotelsWithRank = hotels.map((hotel) => {
-        const matchCount = hotel.accessibilityFeatures.filter((feature) =>
-          featureArray.some((f) =>
-            new RegExp(`^${String(f)}$`, "i").test(feature.key),
-          ),
-        ).length;
-
-        return {
-          hotel,
-          matchCount,
-        };
-      });
-
-      // Sort hotels by match count (descending)
-      hotelsWithRank.sort((a, b) => b.matchCount - a.matchCount);
-
-      // Extract just the hotels in the new order
-      const sortedHotels = hotelsWithRank.map((item) => item.hotel);
-      return res.json(sortedHotels);
-    }
+    const hotels = await searchController(req.query);
     res.json(hotels);
   } catch (err) {
     console.error("Search failed:", err);
-    res.status(500).json({ error: "Search failed" });
+    res.status(500).json({ message: "Search failed" });
+  }
+});
+
+router.get("/:hotelId/availability", async (req: Request, res: Response) => {
+  try {
+    roomAvailabilityController(req, res);
+  } catch (error) {
+    console.error("Failed to fetch room availability:", error);
+    res.status(500).json({ message: "Search for room availability failed" });
   }
 });
 

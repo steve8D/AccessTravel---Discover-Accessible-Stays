@@ -52,6 +52,7 @@ export interface IRoomInput {
   maxAdults: number;
   maxChildren: number;
   roomSizeSquare: number;
+  totalRooms: number;
 }
 
 // Interfaces for mongodb type
@@ -72,6 +73,7 @@ export interface IRoom extends Document {
   maxChildren: number;
   roomSizeSquare: number;
   hotelId: string;
+  totalRooms: number;
   accessibilityFeatures: IAccessibilityFeature[];
 }
 
@@ -117,6 +119,10 @@ const roomSchema = new Schema<IRoom>(
       type: Number,
       required: true,
     },
+    totalRooms: {
+      type: Number,
+      required: true,
+    },
     hotelId: {
       type: String,
       ref: "Hotel",
@@ -140,6 +146,25 @@ export const RoomModel: Model<IRoom> = mongoose.model<IRoom>(
   "Room",
   roomSchema,
 );
+
+export function isIRoom(value: unknown): value is IRoom {
+  if (typeof value !== "object" || value === null) return false;
+
+  const room = value as Record<string, unknown>;
+
+  return (
+    typeof room.roomName === "string" &&
+    typeof room.description === "string" &&
+    typeof room.pricePerNight === "number" &&
+    Array.isArray(room.images) &&
+    typeof room.maxOccupancy === "number" &&
+    typeof room.maxAdults === "number" &&
+    typeof room.maxChildren === "number" &&
+    typeof room.roomSizeSquare === "number" &&
+    typeof room.totalRooms === "number" &&
+    typeof room.hotelId === "string"
+  );
+}
 
 // Type guards to validate the structure of hotel data from LiteAPI
 function isRoomPhoto(value: unknown): value is ISourceRoomPhoto {

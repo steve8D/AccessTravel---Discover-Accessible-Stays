@@ -76,7 +76,10 @@ export async function transformHotelData(
   for (const hotel of sourceHotels) {
     console.time(`Fetching rooms for hotel ${hotel.id}`);
 
-    const fetchedRooms: IRoomInput[] = await fetchRooms(hotel.id);
+    const fetchedRooms: IRoomInput[] = await fetchRooms(
+      hotel.id,
+      hotel.totalNumberOfRooms,
+    );
 
     // Generate random accessibility features for the hotel
     const hotelAccessibilityFeatures = getRandomAccessibilityFeatures();
@@ -102,6 +105,7 @@ export async function transformHotelData(
       stars: hotel.stars,
       externalRating: hotel.rating,
       externalReviewCount: hotel.reviewCount,
+      totalNumberofRooms: hotel.totalNumberOfRooms,
       accessibilityFeatures: hotelAccessibilityFeatures,
       rooms: roomsWithFeatures,
     };

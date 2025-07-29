@@ -17,4 +17,5 @@ export interface Hotel {
   reviews: Review[];
   latitude: number;
   longitude: number;
+  isAvailable?: boolean;
 }

@@ -69,12 +69,18 @@ const HotelCard = ({ hotel, selectedFeatures, highlight }: HotelCardProps) => {
           <Typography variant="h6" gutterBottom>
             {hotel.name}
           </Typography>
-          <Typography fontWeight="bold" gutterBottom>
-            Starting at:{" "}
-            {Array.isArray(hotel.rooms) && hotel.rooms.length > 0
-              ? `$${Math.min(...hotel.rooms.map((r) => r.pricePerNight))}`
-              : "N/A"}
-          </Typography>
+          {hotel.isAvailable === false ? (
+            <Typography fontWeight="bold" gutterBottom color="error.main">
+              Unavailable
+            </Typography>
+          ) : (
+            <Typography fontWeight="bold" gutterBottom>
+              Starting at:{" "}
+              {Array.isArray(hotel.rooms) && hotel.rooms.length > 0
+                ? `$${Math.min(...hotel.rooms.map((r) => r.pricePerNight))}`
+                : "N/A"}
+            </Typography>
+          )}
           <Typography
             variant="body2"
             gutterBottom
