@@ -11,7 +11,7 @@ import {
 import { Add as AddIcon, Remove as RemoveIcon } from "@mui/icons-material";
 import ReviewModal from "../../ReviewModal.tsx";
 import RoomCard from "./RoomCard.tsx";
-import type { Room, Review, SearchFilters } from "../../types";
+import type { Room, SearchFilters } from "../../types";
 import { Box, Typography } from "@mui/material";
 import Rating from "@mui/material/Rating";
 import Grid from "@mui/material/Grid";
@@ -75,7 +75,7 @@ export default function HotelDetailsPage() {
   const dispatch = useAppDispatch();
   const [isOpen, setIsOpen] = useState(false);
   const [imageModalOpen, setImageModalOpen] = useState(false);
-  const reduxReviews = useAppSelector((state) => state.reviews.reviews);
+  const reviews = useAppSelector((state) => state.reviews.reviews);
   const { filters } = useAppSelector((state) => state.search);
   const { id } = useParams();
   const today = dayjs();
@@ -130,18 +130,12 @@ export default function HotelDetailsPage() {
 
   const rooms = hotel.rooms || [];
   let ratingSum = 0;
-  hotel.reviews?.forEach((review) => {
+  reviews?.forEach((review) => {
     ratingSum += review.rating;
   });
-  const averageRating = hotel.reviews?.length
-    ? ratingSum / hotel.reviews.length
-    : 0;
 
-  const staticReviews = hotel.reviews || [];
-  const dynamicReviews = reduxReviews.filter(
-    (r: Review) => r.hotelId === hotel._id,
-  );
-  const hotelReviews = [...staticReviews, ...dynamicReviews];
+  const averageRating = reviews?.length ? ratingSum / reviews.length : 0;
+
   const imageLinks = [
     hotel.image,
     ...hotel.rooms.flatMap((room) => room.images.map((img) => img.url)),
@@ -190,7 +184,7 @@ export default function HotelDetailsPage() {
       <ReviewModal
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
-        reviews={hotelReviews}
+        reviews={reviews}
       ></ReviewModal>
 
       <ImageGalleryModal
@@ -262,8 +256,8 @@ export default function HotelDetailsPage() {
             width: "fit-content",
           }}
         >
-          View {hotelReviews.length} Review
-          {hotelReviews.length <= 1 ? "" : "s"}
+          View {reviews.length} Review
+          {reviews.length <= 1 ? "" : "s"}
         </Button>
       </Box>
 

@@ -1,4 +1,3 @@
-import type { Review } from "./review.ts";
 import type { Room } from "./room.ts";
 
 export interface Hotel {
@@ -14,7 +13,6 @@ export interface Hotel {
   externalReviewCount: number;
   accessibilityFeatures: { key: string; label: string }[];
   rooms: Room[];
-  reviews: Review[];
   latitude: number;
   longitude: number;
   isAvailable?: boolean;
