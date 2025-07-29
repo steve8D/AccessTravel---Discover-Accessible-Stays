@@ -114,39 +114,25 @@ const Reservations = () => {
                   <TableCell>{reservation.roomName}</TableCell>
                   <TableCell>${reservation.totalPrice}</TableCell>
                   <TableCell>
-                    <Button variant="contained" color="error">
-                      Cancel Reservation
+                    <Button
+                      variant="contained"
+                      color="error"
+                      onClick={() => {
+                        setReservationToCancel(reservation);
+                        setCancelModalOpen(true);
+                      }}
+                      disabled={
+                        reservation.status ===
+                        ("pending_cancellation" as ReservationStatus)
+                      }
+                    >
+                      {reservation.status === "pending_cancellation"
+                        ? "Pending Cancellation"
+                        : "Cancel Reservation"}
                     </Button>
                   </TableCell>
                 </TableRow>
               ))}
-            {currentReservations.map((reservation: Reservation) => (
-              <TableRow key={reservation._id}>
-                <TableCell>{reservation.checkInDate}</TableCell>
-                <TableCell>{reservation.checkOutDate}</TableCell>
-                <TableCell>{reservation.hotelName}</TableCell>
-                <TableCell>{reservation.roomName}</TableCell>
-                <TableCell>${reservation.totalPrice}</TableCell>
-                <TableCell>
-                  <Button
-                    variant="contained"
-                    color="error"
-                    onClick={() => {
-                      setReservationToCancel(reservation);
-                      setCancelModalOpen(true);
-                    }}
-                    disabled={
-                      reservation.status ===
-                      ("pending_cancellation" as ReservationStatus)
-                    }
-                  >
-                    {reservation.status === "pending_cancellation"
-                      ? "Pending Cancellation"
-                      : "Cancel Reservation"}
-                  </Button>
-                </TableCell>
-              </TableRow>
-            ))}
           </TableBody>
         </Table>
       </TableContainer>
