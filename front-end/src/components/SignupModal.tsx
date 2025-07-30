@@ -106,6 +106,16 @@ const SignupModal = ({ open, onClose, onSwitchToLogin }: SignupModalProps) => {
               severity: "warning",
             }),
           );
+        } else if (
+          (error as FirebaseError).name === "FirebaseError" &&
+          (error as FirebaseError).code === AuthErrorCodes.INVALID_EMAIL
+        ) {
+          dispatch(
+            showNotification({
+              message: "Invalid email address. Please enter a valid email.",
+              severity: "warning",
+            }),
+          );
         } else {
           console.error("Account creation failed:", error);
           dispatch(
