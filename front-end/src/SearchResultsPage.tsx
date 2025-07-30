@@ -77,21 +77,22 @@ const SearchResultsPage = () => {
   const endIdx = Math.min(page * resultsPerPage, hotels.length);
 
   // map centering
-  const getMapCenter = (hotelsArr: Hotel[]) => {
-    if (!hotelsArr.length) return [49.28, -123.12];
-    const avgLat =
-      hotelsArr.reduce((sum, h) => sum + h.latitude, 0) / hotelsArr.length;
-    const avgLng =
-      hotelsArr.reduce((sum, h) => sum + h.longitude, 0) / hotelsArr.length;
-    return [avgLat, avgLng];
-  };
-  const mapCenter = getMapCenter(paginatedHotels);
-
-  const ChangeMapCenter = ({ center }: { center: LatLngTuple }) => {
+  const FitBoundsToHotels = ({ hotels }: { hotels: Hotel[] }) => {
     const map = useMap();
+
     useEffect(() => {
-      map.setView(center);
-    }, [center, map]);
+      if (!hotels.length) return;
+
+      const bounds = L.latLngBounds(
+        hotels.map((hotel) => [hotel.latitude, hotel.longitude] as LatLngTuple),
+      );
+
+      map.fitBounds(bounds, {
+        padding: [50, 50], // add some padding so markers aren't right on the edges
+        maxZoom: 13,
+      });
+    }, [hotels, map]);
+
     return null;
   };
 
@@ -165,11 +166,11 @@ const SearchResultsPage = () => {
             }}
           >
             <MapContainer
-              center={mapCenter as LatLngTuple}
-              zoom={zoomLevel}
               style={{ height: "100%", width: "100%", minHeight: "600px" }}
+              center={[49.28, -123.12]} // fallback initial center (won’t matter)
+              zoom={zoomLevel} // fallback zoom (won’t matter)
             >
-              <ChangeMapCenter center={mapCenter as LatLngTuple} />
+              <FitBoundsToHotels hotels={paginatedHotels} />
               <TileLayer
                 attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
