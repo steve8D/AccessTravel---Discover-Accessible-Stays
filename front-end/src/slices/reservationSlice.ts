@@ -126,6 +126,51 @@ export const createReservation = createAsyncThunk(
   },
 );
 
+export const updateReservationStatus = createAsyncThunk(
+  "reservations/updateStatus",
+  async (
+    { id, status }: { id: string; status: string },
+    { rejectWithValue },
+  ) => {
+    try {
+      const user = auth.currentUser;
+      const token = user ? await user.getIdToken() : "";
+
+      const response = await fetch(
+        `${API_BASE_URL}/reservations/${id}/status`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ status }),
+        },
+      );
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(
+          errorData.message || `HTTP error! status: ${response.status}`,
+        );
+      }
+
+      const jsonResponse = await response.json();
+
+      if (!jsonResponse.success) {
+        throw new Error(jsonResponse.message || "Failed to update status");
+      }
+
+      return jsonResponse.data;
+    } catch (error) {
+      console.error("Error updating reservation status:", error);
+      return rejectWithValue(
+        error instanceof Error ? error.message : "Failed to update status",
+      );
+    }
+  },
+);
+
 const reservationSlice = createSlice({
   name: "reservations",
   initialState,
@@ -157,6 +202,25 @@ const reservationSlice = createSlice({
         state.isLoading = false;
         state.error = action.payload as string;
       })
+      .addCase(updateReservationStatus.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(updateReservationStatus.fulfilled, (state, action) => {
+        state.isLoading = false;
+        const updatedReservation = action.payload;
+        const index = state.reservations.findIndex(
+          (r) => r._id === updatedReservation._id,
+        );
+        if (index !== -1) {
+          state.reservations[index] = updatedReservation;
+        }
+      })
+      .addCase(updateReservationStatus.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      })
+
       .addCase(fetchUserReservations.pending, (state) => {
         state.isLoading = true;
         state.error = null;

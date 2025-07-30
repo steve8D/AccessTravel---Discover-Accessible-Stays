@@ -24,4 +24,8 @@ export interface Reservation {
   rooms?: number;
 }
 
-export type ReservationStatus = "confirmed" | "checked_out" | "reviewed";
+export type ReservationStatus =
+  | "confirmed"
+  | "checked_out"
+  | "reviewed"
+  | "pending_cancellation";

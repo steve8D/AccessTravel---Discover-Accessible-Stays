@@ -11,26 +11,52 @@ import {
   Pagination,
   Box,
   CircularProgress,
+  Modal,
 } from "@mui/material";
-import type { Reservation } from "../types";
+import type { Reservation, ReservationStatus } from "../types";
 import { useAppDispatch, useAppSelector } from "../ReduxHooks.ts";
 import { useEffect, useState } from "react";
-import { fetchUserReservations } from "../slices/reservationSlice.ts";
+import {
+  fetchUserReservations,
+  updateReservationStatus,
+} from "../slices/reservationSlice.ts";
 import AddReviewModal from "../AddReviewModal.tsx";
 import { useNavigate } from "react-router";
 import { auth } from "../config/firebase-config.ts";
+import { showNotification } from "../slices/notificationSlice.ts";
+
+const modalStyle = {
+  position: "absolute",
+  top: "50%",
+  left: "50%",
+  transform: "translate(-50%, -50%)",
+  width: {
+    xs: "90%",
+    sm: 500,
+    md: 500,
+  },
+  maxHeight: "90vh",
+  overflowY: "auto",
+  bgcolor: "background.paper",
+  boxShadow: 24,
+  p: 4,
+};
 
 const Reservations = () => {
   const [isModalOpen, setModalOpen] = useState(false);
   const [selectedReservation, setSelectedReservation] =
     useState<Reservation | null>(null);
   const [page, setPage] = useState(1);
-  const [limit] = useState(10); // Default limit per page
-  const { loggedIn } = useAppSelector((state) => state.user);
+  const [limit] = useState(10);
+  const [cancelModalOpen, setCancelModalOpen] = useState(false);
+  const [reservationToCancel, setReservationToCancel] =
+    useState<Reservation | null>(null);
 
+  const { loggedIn } = useAppSelector((state) => state.user);
   const { reservations, isLoading, error } = useAppSelector(
     (state) => state.reservation,
   );
+
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
@@ -88,8 +114,21 @@ const Reservations = () => {
                   <TableCell>{reservation.roomName}</TableCell>
                   <TableCell>${reservation.totalPrice}</TableCell>
                   <TableCell>
-                    <Button variant="contained" color="error">
-                      Cancel Reservation
+                    <Button
+                      variant="contained"
+                      color="error"
+                      onClick={() => {
+                        setReservationToCancel(reservation);
+                        setCancelModalOpen(true);
+                      }}
+                      disabled={
+                        reservation.status ===
+                        ("pending_cancellation" as ReservationStatus)
+                      }
+                    >
+                      {reservation.status === "pending_cancellation"
+                        ? "Pending Cancellation"
+                        : "Cancel Reservation"}
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -121,10 +160,7 @@ const Reservations = () => {
           <TableBody>
             {pastReservations
               .sort(
-                (
-                  a: { checkInDate: string | number | Date },
-                  b: { checkInDate: string | number | Date },
-                ) =>
+                (a, b) =>
                   new Date(b.checkInDate).getTime() -
                   new Date(a.checkInDate).getTime(),
               )
@@ -205,7 +241,45 @@ const Reservations = () => {
           }
         />
       )}
+
+      {reservationToCancel && (
+        <Modal open={cancelModalOpen} onClose={() => setCancelModalOpen(false)}>
+          <Box sx={modalStyle}>
+            <Typography variant="h6" gutterBottom>
+              Are you sure you want to cancel this reservation?
+            </Typography>
+            <Typography gutterBottom>
+              Your cancellation request will be sent to the hotel for review.
+            </Typography>
+            <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 2 }}>
+              <Button onClick={() => setCancelModalOpen(false)}>Go Back</Button>
+              <Button
+                color="error"
+                variant="contained"
+                onClick={async () => {
+                  await dispatch(
+                    updateReservationStatus({
+                      id: reservationToCancel._id,
+                      status: "pending_cancellation",
+                    }),
+                  );
+                  dispatch(
+                    showNotification({
+                      message: "Cancellation request sent",
+                    }),
+                  );
+                  setCancelModalOpen(false);
+                  dispatch(fetchUserReservations({ page, limit }));
+                }}
+              >
+                Yes, Cancel
+              </Button>
+            </Box>
+          </Box>
+        </Modal>
+      )}
     </>
   );
 };
+
 export default Reservations;

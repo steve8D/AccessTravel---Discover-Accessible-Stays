@@ -311,6 +311,7 @@ export async function updateReservationStatusById(
     "confirmed",
     "checked_out",
     "reviewed",
+    "pending_cancellation",
   ];
 
   if (!validStatuses.includes(status)) {
