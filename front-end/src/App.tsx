@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Routes, Route, Outlet, useLocation } from "react-router";
+import { useEffect, useState, useRef } from "react";
+import { Routes, Route, Outlet, useLocation, useNavigate } from "react-router";
 import { CircularProgress, Box } from "@mui/material";
 import Nav from "./Nav";
 import AuthNav from "./AuthNav";
@@ -44,6 +44,8 @@ export default function AppRouter() {
   const [authReady, setAuthReady] = useState(false);
   const { loggedIn, user } = useAppSelector((state) => state.user);
   const location = useLocation();
+  const navigate = useNavigate();
+  const wasOnAccountPageRef = useRef(false);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
@@ -61,8 +63,11 @@ export default function AppRouter() {
 
   useEffect(() => {
     if (!authReady) return;
+
     const pathname = location.pathname;
     const isAccountRoute = pathname.startsWith("/account");
+
+    wasOnAccountPageRef.current = isAccountRoute;
 
     if (isAccountRoute && !loggedIn) {
       dispatch(
@@ -71,9 +76,16 @@ export default function AppRouter() {
           severity: "warning",
         }),
       );
-      dispatch(openLoginModal());
+
+      if (!wasOnAccountPageRef.current) {
+        dispatch(openLoginModal());
+      }
+
+      setTimeout(() => {
+        navigate("/");
+      }, 2000);
     }
-  }, [authReady, location, loggedIn, dispatch]);
+  }, [authReady, location.pathname, loggedIn, dispatch, navigate]);
 
   useEffect(() => {
     if (loggedIn && user?.uid) {
