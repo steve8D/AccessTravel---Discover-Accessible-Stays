@@ -100,7 +100,9 @@ function Search() {
       checkOut: filters.checkOut,
       guests: filters.guests,
       rooms: filters.rooms,
-      accessibilityFeatures: manualFeatures,
+      accessibilityFeatures: enabled
+        ? profile.filter((feature) => !manualFeatures.includes(feature))
+        : manualFeatures,
     },
     enableReinitialize: true,
     validationSchema,
@@ -211,7 +213,6 @@ function Search() {
     if (user?.uid) {
       dispatch(toggleProfileEnabled({ uid: user.uid, enabled: !enabled }));
     }
-    // Manual features will be merged with profile in mergedFeatures next render
   };
 
   return (

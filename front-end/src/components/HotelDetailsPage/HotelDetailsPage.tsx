@@ -77,8 +77,17 @@ export default function HotelDetailsPage() {
   const [imageModalOpen, setImageModalOpen] = useState(false);
   const reviews = useAppSelector((state) => state.reviews.reviews);
   const { filters } = useAppSelector((state) => state.search);
+  const { profile, enabled } = useAppSelector(
+    (state) => state.accessibilityProfile,
+  );
   const { id } = useParams();
   const today = dayjs();
+
+  // Calculate merged features (manual + profile) when profile is enabled
+  const manualFeatures = filters.accessibilityFeatures || [];
+  const mergedFeatures = enabled
+    ? Array.from(new Set([...manualFeatures, ...profile]))
+    : manualFeatures;
 
   const {
     hotel,
@@ -306,15 +315,11 @@ export default function HotelDetailsPage() {
                   key={feature.key}
                   label={feature.label}
                   variant={
-                    filters.accessibilityFeatures.includes(feature.key)
-                      ? "filled"
-                      : "outlined"
+                    mergedFeatures.includes(feature.key) ? "filled" : "outlined"
                   }
                   sx={{ margin: "2px" }}
                   color={
-                    filters.accessibilityFeatures.includes(feature.key)
-                      ? "primary"
-                      : "default"
+                    mergedFeatures.includes(feature.key) ? "primary" : "default"
                   }
                 />
               ))}
@@ -429,24 +434,22 @@ export default function HotelDetailsPage() {
           padding: "16px 16px",
         }}
       >
-        {sortByAccessibilityMatches(rooms, filters.accessibilityFeatures).map(
-          (room: Room) => {
-            const availability = roomAvailabilities[room._id] || {
-              isAvailable: true,
-              availableCount: room.totalRooms,
-            };
-            return (
-              <Grid key={room._id} size={{ xs: 12, md: 4 }}>
-                <RoomCard
-                  room={room}
-                  hotel={hotel}
-                  availability={availability}
-                  isLoadingAvailability={isLoadingAvailabilities}
-                />
-              </Grid>
-            );
-          },
-        )}
+        {sortByAccessibilityMatches(rooms, mergedFeatures).map((room: Room) => {
+          const availability = roomAvailabilities[room._id] || {
+            isAvailable: true,
+            availableCount: room.totalRooms,
+          };
+          return (
+            <Grid key={room._id} size={{ xs: 12, md: 4 }}>
+              <RoomCard
+                room={room}
+                hotel={hotel}
+                availability={availability}
+                isLoadingAvailability={isLoadingAvailabilities}
+              />
+            </Grid>
+          );
+        })}
       </Grid>
     </Box>
   );

@@ -93,16 +93,23 @@ const RoomCard = ({ room, hotel, availability }: RoomCardProps) => {
   const dispatch = useAppDispatch();
   const { filters } = useAppSelector((state) => state.search);
   const { loggedIn } = useAppSelector((state) => state.user);
+  const { profile, enabled } = useAppSelector(
+    (state) => state.accessibilityProfile,
+  );
   const [imageModalOpen, setImageModalOpen] = useState(false);
+
+  // Calculate merged features (manual + profile) when profile is enabled
+  const manualFeatures = filters.accessibilityFeatures || [];
+  const mergedFeatures = enabled
+    ? Array.from(new Set([...manualFeatures, ...profile]))
+    : manualFeatures;
 
   const checkInDate = dayjs(filters.checkIn).startOf("day");
   const checkOutDate = dayjs(filters.checkOut).startOf("day");
   const numberOfDays = checkOutDate.diff(checkInDate, "day");
   const totalPrice = room.pricePerNight * filters.rooms * numberOfDays;
 
-  const accessiblityNeeds = transformAccessibilityFeatures(
-    filters.accessibilityFeatures,
-  );
+  const accessiblityNeeds = transformAccessibilityFeatures(mergedFeatures);
 
   const handleImageClick = () => {
     setImageModalOpen(true);
@@ -167,10 +174,10 @@ const RoomCard = ({ room, hotel, availability }: RoomCardProps) => {
   };
 
   const selectedFeatures = room.accessibilityFeatures.filter((feature) =>
-    filters.accessibilityFeatures.includes(feature.key),
+    mergedFeatures.includes(feature.key),
   );
   const unselectedFeatures = room.accessibilityFeatures.filter(
-    (feature) => !filters.accessibilityFeatures.includes(feature.key),
+    (feature) => !mergedFeatures.includes(feature.key),
   );
 
   return (

@@ -21,6 +21,7 @@ import { useAppSelector, useAppDispatch } from "../ReduxHooks.ts";
 import { updateFilters } from "../slices/searchAccommodationSlice.ts";
 import { toggleProfileEnabled } from "../slices/a11yProfileSlice";
 import { useNavigate } from "react-router";
+import { showNotification } from "../slices/notificationSlice.ts";
 
 function SearchFilterUncollapsed() {
   const navigate = useNavigate();
@@ -48,6 +49,16 @@ function SearchFilterUncollapsed() {
 
   // Chips immediately update Redux manual features
   const handleChipClick = (key: string) => {
+    if (enabled && profile.includes(key) && !manualFeatures.includes(key)) {
+      dispatch(
+        showNotification({
+          message:
+            "Accessibility filter is tied to your account settings. To proceed, please disable the accessibility preferences toggle.",
+          severity: "warning",
+        }),
+      );
+      return;
+    }
     let updated: string[];
     if (manualFeatures.includes(key)) {
       updated = manualFeatures.filter((f) => f !== key);

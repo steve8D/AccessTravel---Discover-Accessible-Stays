@@ -21,6 +21,7 @@ import {
 import { useDispatch } from "react-redux";
 import { updateFilters } from "../slices/searchAccommodationSlice";
 import { useAppSelector } from "../ReduxHooks";
+import { showNotification } from "../slices/notificationSlice.ts";
 
 interface SearchFilterCollapseProps {
   isOpen: boolean;
@@ -58,6 +59,17 @@ const SearchFilterCollapse: React.FC<SearchFilterCollapseProps> = ({
 
   // Checkbox handler - only updates local state
   const handleCheckboxChange = (key: string, checked: boolean) => {
+    if (enabled && profile.includes(key)) {
+      dispatch(
+        showNotification({
+          message:
+            "Accessibility filter is tied to your account settings. To proceed, please disable the accessibility preferences toggle.",
+          severity: "warning",
+        }),
+      );
+      return;
+    }
+
     if (checked) {
       setLocalManual((prev) => (prev.includes(key) ? prev : [...prev, key]));
     } else {
