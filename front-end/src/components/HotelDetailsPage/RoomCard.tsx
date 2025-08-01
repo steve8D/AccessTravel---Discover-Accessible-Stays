@@ -72,9 +72,16 @@ const BookButton = ({
         size="large"
         onClick={handleBookClick}
         disabled={!isAvailable || notEnoughRooms}
+        aria-disabled={!isAvailable || notEnoughRooms}
+        aria-label={notEnoughRooms ? "Not enough rooms available" : "Book Now"}
         sx={{
           textTransform: "none",
           fontWeight: "bold",
+          "&:focus-visible": {
+            outline: "2px solid",
+            outlineColor: "primary.dark",
+            outlineOffset: "2px",
+          },
         }}
       >
         Book Now
@@ -190,6 +197,15 @@ const RoomCard = ({ room, hotel, availability }: RoomCardProps) => {
       />
       <Card
         elevation={3}
+        tabIndex={0}
+        role="article"
+        aria-label={`${room.roomName} - ${availability.isAvailable ? "Available" : "Sold Out"}`}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && availability.isAvailable) {
+            e.preventDefault();
+            handleBookClick();
+          }
+        }}
         sx={{
           height: "100%",
           transition: "0.3s",
@@ -199,19 +215,44 @@ const RoomCard = ({ room, hotel, availability }: RoomCardProps) => {
             transform: "translateY(-4px)",
             boxShadow: 6,
           },
+          "&:focus-visible": {
+            outline: "2px solid",
+            outlineColor: "primary.main",
+            outlineOffset: "2px",
+            transform: "translateY(-4px)",
+            boxShadow: 6,
+          },
         }}
       >
         <CardContent
           sx={{ p: 0, display: "flex", flexDirection: "column", flexGrow: 1 }}
         >
           <Box
+            component="button"
             sx={{
               position: "relative",
               height: "180px",
               cursor: "pointer",
               overflow: "hidden",
+              width: "100%",
+              padding: 0,
+              border: "none",
+              background: "none",
+              "&:focus-visible": {
+                outline: "2px solid",
+                outlineColor: "primary.main",
+                outlineOffset: "2px",
+              },
             }}
             onClick={handleImageClick}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                handleImageClick();
+              }
+            }}
+            aria-label={`View photos of ${room.roomName}`}
+            role="button"
           >
             <img
               style={{
@@ -223,7 +264,9 @@ const RoomCard = ({ room, hotel, availability }: RoomCardProps) => {
                 objectFit: "cover",
               }}
               src={room.images[0].url}
-              alt={room.images[0].imageDescription || "Room Image"}
+              alt={
+                room.images[0].imageDescription || `${room.roomName} room image`
+              }
             />
           </Box>
 
@@ -264,6 +307,8 @@ const RoomCard = ({ room, hotel, availability }: RoomCardProps) => {
             {hotel.accessibilityFeatures &&
               hotel.accessibilityFeatures.length > 0 && (
                 <Box
+                  component="section"
+                  aria-labelledby="accessibility-features-heading"
                   sx={{
                     mt: 1,
                     mb: 1,
@@ -271,60 +316,85 @@ const RoomCard = ({ room, hotel, availability }: RoomCardProps) => {
                     flexDirection: "column",
                   }}
                 >
-                  <Typography variant={"h6"} sx={{ mb: 1 }}>
+                  <Typography
+                    id="accessibility-features-heading"
+                    variant="h6"
+                    component="h3"
+                    sx={{ mb: 1 }}
+                  >
                     Accessibility Features
                   </Typography>
                   <Box
+                    component="ul"
+                    role="list"
+                    aria-label="Available accessibility features"
                     sx={{
                       display: "flex",
                       flexWrap: "wrap",
                       gap: 1,
+                      padding: 0,
+                      margin: 0,
+                      listStyle: "none",
                     }}
                   >
                     {selectedFeatures.map((feature) => (
-                      <Typography
-                        key={feature.key}
-                        sx={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: 0.5,
-                          px: 1.5,
-                          py: 0.5,
-                          borderRadius: "16px",
-                          transition: "all 0.2s ease-in-out",
-                          backgroundColor: "primary.light",
-                          color: "primary.contrastText",
-                          boxShadow: "0 4px 8px rgba(0,0,0,0.2)",
-                        }}
-                      >
-                        {feature.label || accessibilityKeyToLabel(feature.key)}
-                      </Typography>
+                      <Box component="li" key={feature.key}>
+                        <Typography
+                          component="span"
+                          sx={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 0.5,
+                            px: 1.5,
+                            py: 0.5,
+                            borderRadius: "16px",
+                            transition: "all 0.2s ease-in-out",
+                            backgroundColor: "primary.light",
+                            color: "primary.contrastText",
+                            boxShadow: "0 4px 8px rgba(0,0,0,0.2)",
+                          }}
+                          aria-label={`Selected feature: ${
+                            feature.label ||
+                            accessibilityKeyToLabel(feature.key)
+                          }`}
+                        >
+                          {feature.label ||
+                            accessibilityKeyToLabel(feature.key)}
+                        </Typography>
+                      </Box>
                     ))}
 
                     {selectedFeatures.length > 0 &&
                       unselectedFeatures.length > 0 && (
-                        <Box sx={{ width: "100%", my: 0.5 }} />
+                        <Box component="li" sx={{ width: "100%", my: 0.5 }} />
                       )}
 
                     {unselectedFeatures.map((feature) => (
-                      <Typography
-                        key={feature.key}
-                        sx={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: 0.5,
-                          px: 1.5,
-                          py: 0.5,
-                          borderRadius: "16px",
-                          transition: "all 0.2s ease-in-out",
-                          backgroundColor: "grey.100",
-                          color: "text.main",
-                          border: "1px solid",
-                          borderColor: "grey.300",
-                        }}
-                      >
-                        {feature.label || accessibilityKeyToLabel(feature.key)}
-                      </Typography>
+                      <Box component="li" key={feature.key}>
+                        <Typography
+                          component="span"
+                          sx={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 0.5,
+                            px: 1.5,
+                            py: 0.5,
+                            borderRadius: "16px",
+                            transition: "all 0.2s ease-in-out",
+                            backgroundColor: "grey.100",
+                            color: "text.main",
+                            border: "1px solid",
+                            borderColor: "grey.300",
+                          }}
+                          aria-label={`Available feature: ${
+                            feature.label ||
+                            accessibilityKeyToLabel(feature.key)
+                          }`}
+                        >
+                          {feature.label ||
+                            accessibilityKeyToLabel(feature.key)}
+                        </Typography>
+                      </Box>
                     ))}
                   </Box>
                 </Box>
