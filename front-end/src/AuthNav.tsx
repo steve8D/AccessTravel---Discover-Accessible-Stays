@@ -63,7 +63,7 @@ const AuthNav = ({ name }: AuthNavProps) => {
                     backgroundColor: "transparent",
                   },
                 }}
-                aria-label="Go to homepage"
+                aria-label="AccessTravel - Go to homepage"
               >
                 <img
                   src="/logo.png"
