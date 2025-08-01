@@ -31,9 +31,7 @@ const AppLayout = () => {
   return (
     <>
       {loggedIn ? <AuthNav name={displayName} /> : <Nav />}
-      <main>
-        <Outlet />
-      </main>
+      <Outlet />
       <NotificationSnackbar />
     </>
   );

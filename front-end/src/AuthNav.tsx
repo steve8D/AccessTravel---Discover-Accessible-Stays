@@ -68,7 +68,7 @@ const AuthNav = ({ name }: AuthNavProps) => {
                     borderRadius: "4px",
                   },
                 }}
-                aria-label="Go to homepage"
+                aria-label="AccessTravel - Go to homepage"
               >
                 <img
                   src="/logo.png"

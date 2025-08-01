@@ -182,6 +182,7 @@ const SignupModal = ({ open, onClose, onSwitchToLogin }: SignupModalProps) => {
                   name="firstName"
                   label="First Name"
                   required
+                  autoComplete="given-name"
                   value={formik.values.firstName}
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
@@ -200,6 +201,7 @@ const SignupModal = ({ open, onClose, onSwitchToLogin }: SignupModalProps) => {
                   name="lastName"
                   label="Last Name"
                   required
+                  autoComplete="family-name"
                   value={formik.values.lastName}
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
@@ -218,6 +220,7 @@ const SignupModal = ({ open, onClose, onSwitchToLogin }: SignupModalProps) => {
                   label="Phone"
                   required
                   type="tel"
+                  autoComplete="tel"
                   value={formatPhoneNumberForDisplay(formik.values.phone)}
                   onChange={handlePhoneNumberChange}
                   onBlur={formik.handleBlur}
@@ -234,6 +237,7 @@ const SignupModal = ({ open, onClose, onSwitchToLogin }: SignupModalProps) => {
                   label="Email"
                   required
                   type="email"
+                  autoComplete="email"
                   value={formik.values.email}
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
@@ -251,6 +255,7 @@ const SignupModal = ({ open, onClose, onSwitchToLogin }: SignupModalProps) => {
                   label="Password"
                   required
                   type="password"
+                  autoComplete="new-password"
                   value={formik.values.password}
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
@@ -269,6 +274,7 @@ const SignupModal = ({ open, onClose, onSwitchToLogin }: SignupModalProps) => {
                   label="Confirm Password"
                   required
                   type="password"
+                  autoComplete="new-password"
                   value={formik.values.confirmPassword}
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}

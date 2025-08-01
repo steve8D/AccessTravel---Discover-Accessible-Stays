@@ -205,6 +205,7 @@ const AddReviewModal = ({
             },
           },
         }}
+        role="dialog"
       >
         <Box>
           <Typography variant="h6" fontWeight="bold">

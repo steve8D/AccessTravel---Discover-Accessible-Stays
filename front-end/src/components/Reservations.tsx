@@ -87,7 +87,7 @@ const Reservations = () => {
   );
 
   return (
-    <>
+    <div role="main">
       <Typography variant="h4" component="h1" gutterBottom>
         My Reservations
       </Typography>
@@ -285,7 +285,7 @@ const Reservations = () => {
           </Box>
         </Modal>
       )}
-    </>
+    </div>
   );
 };
 

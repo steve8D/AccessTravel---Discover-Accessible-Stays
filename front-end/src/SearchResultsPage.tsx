@@ -140,8 +140,10 @@ const SearchResultsPage = () => {
         spacing={3}
         sx={{ maxWidth: "1280px", mx: "auto", mt: 2, overflow: "visible" }}
       >
-        <Search />
-        <Grid size={{ xs: 12, md: 4.5 }}>
+        <div role="search">
+          <Search />
+        </div>
+        <Grid size={{ xs: 12, md: 4.5 }} role="main">
           <Typography variant="h4" component="h1" gutterBottom>
             Search Results
           </Typography>
@@ -181,7 +183,9 @@ const SearchResultsPage = () => {
                 onChange={(_, value) => {
                   setPage(value);
                   setSelectedHotelId(null); // clears highlight on page change
-                  resultsTopRef.current?.scrollIntoView({ behavior: "smooth" });
+                  resultsTopRef.current?.scrollIntoView({
+                    behavior: "smooth",
+                  });
                 }}
                 color="primary"
                 siblingCount={0}

@@ -82,7 +82,7 @@ const AccessProfilePage = () => {
   };
 
   return (
-    <Box sx={{ maxWidth: 600, mx: "auto", my: 4, px: 2 }}>
+    <Box sx={{ maxWidth: 600, mx: "auto", my: 4, px: 2 }} role="form">
       <Typography variant="h4" component={"h1"} gutterBottom>
         Create a custom Accessibility Profile
       </Typography>

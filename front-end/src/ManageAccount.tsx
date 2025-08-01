@@ -170,7 +170,7 @@ const ManageAccount = () => {
   };
 
   return (
-    <FormContainer maxWidth="md">
+    <FormContainer maxWidth="md" role="form">
       <Typography variant="h5" component="h1" gutterBottom>
         Manage Account
       </Typography>
@@ -190,6 +190,7 @@ const ManageAccount = () => {
                 name="firstName"
                 label="First Name"
                 required
+                autoComplete="given-name"
                 value={formik.values.firstName}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -223,6 +224,7 @@ const ManageAccount = () => {
                 label="Phone Number"
                 required
                 placeholder="(123) 456-7890"
+                autoComplete="tel"
                 value={formatPhoneNumberForDisplay(formik.values.phone)}
                 onChange={handlePhoneNumberChange}
                 onBlur={formik.handleBlur}
@@ -247,6 +249,7 @@ const ManageAccount = () => {
                 label="Current Password"
                 type="password"
                 required={isPasswordBeingEdited}
+                autoComplete="current-password"
                 value={formik.values.currentPassword}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -271,6 +274,7 @@ const ManageAccount = () => {
                 label="New Password"
                 type="password"
                 required={isPasswordBeingEdited}
+                autoComplete="new-password"
                 value={formik.values.newPassword}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -292,6 +296,7 @@ const ManageAccount = () => {
                 label="Confirm New Password"
                 type="password"
                 required={isPasswordBeingEdited}
+                autoComplete="new-password"
                 value={formik.values.confirmPassword}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}

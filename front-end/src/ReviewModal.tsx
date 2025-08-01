@@ -83,7 +83,7 @@ const ReviewModal = ({ isOpen, onClose, reviews }: ReviewModalProps) => {
   };
 
   return (
-    <div>
+    <div role="dialog" aria-modal="true">
       <Modal
         onClose={onClose}
         open={isOpen}
