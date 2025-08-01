@@ -118,8 +118,10 @@ const SearchResultsPage = () => {
         spacing={3}
         sx={{ maxWidth: "1280px", mx: "auto", mt: 2, overflow: "visible" }}
       >
-        <Search />
-        <Grid size={{ xs: 12, md: 4.5 }}>
+        <div role="search">
+          <Search />
+        </div>
+        <Grid size={{ xs: 12, md: 4.5 }} role="main">
           <div ref={resultsTopRef}></div>
           {hotels.length > 0 && (
             <Typography
@@ -156,7 +158,9 @@ const SearchResultsPage = () => {
                 onChange={(_, value) => {
                   setPage(value);
                   setSelectedHotelId(null); // clears highlight on page change
-                  resultsTopRef.current?.scrollIntoView({ behavior: "smooth" });
+                  resultsTopRef.current?.scrollIntoView({
+                    behavior: "smooth",
+                  });
                 }}
                 color="primary"
                 siblingCount={0}
@@ -172,6 +176,8 @@ const SearchResultsPage = () => {
               top: 0,
               zIndex: 1,
             }}
+            role="region"
+            aria-label="Map of hotels"
           >
             <MapContainer
               style={{ height: "100%", width: "100%", minHeight: "600px" }}

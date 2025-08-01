@@ -4,7 +4,7 @@ import SearchFilterUncollapsed from "./components/SearchFilterUncollapsed.tsx";
 
 function HomePage() {
   return (
-    <>
+    <div role="main">
       <Box
         sx={{
           backgroundImage: "url('home-page-cover.jpg')",
@@ -53,7 +53,7 @@ function HomePage() {
         </Box>
       </Box>
 
-      <Container maxWidth="xl" sx={{ mt: 4 }}>
+      <Container maxWidth="xl" sx={{ mt: 4 }} role="search">
         <Typography variant="h5" component="h2" gutterBottom>
           Search Accommodations
         </Typography>
@@ -62,7 +62,7 @@ function HomePage() {
           <SearchFilterUncollapsed />
         </Paper>
       </Container>
-    </>
+    </div>
   );
 }
 

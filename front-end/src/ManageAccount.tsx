@@ -163,7 +163,7 @@ const ManageAccount = () => {
   };
 
   return (
-    <FormContainer maxWidth="md">
+    <FormContainer maxWidth="md" role="form">
       <Typography variant="h5" component="h1" gutterBottom>
         Manage Account
       </Typography>

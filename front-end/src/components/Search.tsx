@@ -219,7 +219,11 @@ function Search() {
     <LocalizationProvider dateAdapter={AdapterDayjs}>
       <form onSubmit={formik.handleSubmit}>
         <Grid
-          sx={{ marginLeft: "auto", marginRight: "auto", p: { xs: 1, sm: 2 } }}
+          sx={{
+            marginLeft: "auto",
+            marginRight: "auto",
+            p: { xs: 1, sm: 2 },
+          }}
         >
           <Grid
             alignItems="center"

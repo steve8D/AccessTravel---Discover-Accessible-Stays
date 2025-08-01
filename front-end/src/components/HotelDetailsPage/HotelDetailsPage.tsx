@@ -189,7 +189,7 @@ export default function HotelDetailsPage() {
   };
 
   return (
-    <Box sx={{ maxWidth: "1280px", mx: "auto" }}>
+    <Box sx={{ maxWidth: "1280px", mx: "auto" }} role="main">
       <ReviewModal
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
@@ -328,7 +328,7 @@ export default function HotelDetailsPage() {
         </Grid>
       </Grid>
 
-      <Grid size={{ xs: 12, md: 4 }}>
+      <Grid size={{ xs: 12, md: 4 }} role="search">
         <Typography variant="h4" sx={{ fontWeight: "600" }} gutterBottom>
           Select Dates and Rooms
         </Typography>
