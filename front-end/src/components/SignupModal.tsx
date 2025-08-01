@@ -180,6 +180,7 @@ const SignupModal = ({ open, onClose, onSwitchToLogin }: SignupModalProps) => {
                 id="firstName"
                 name="firstName"
                 label="First Name"
+                autoComplete="given-name"
                 value={formik.values.firstName}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -195,6 +196,7 @@ const SignupModal = ({ open, onClose, onSwitchToLogin }: SignupModalProps) => {
                 id="lastName"
                 name="lastName"
                 label="Last Name"
+                autoComplete="family-name"
                 value={formik.values.lastName}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -212,6 +214,7 @@ const SignupModal = ({ open, onClose, onSwitchToLogin }: SignupModalProps) => {
                 name="phone"
                 label="Phone"
                 type="tel"
+                autoComplete="tel"
                 value={formatPhoneNumberForDisplay(formik.values.phone)}
                 onChange={handlePhoneNumberChange}
                 onBlur={formik.handleBlur}
@@ -227,6 +230,7 @@ const SignupModal = ({ open, onClose, onSwitchToLogin }: SignupModalProps) => {
                 name="email"
                 label="Email"
                 type="email"
+                autoComplete="email"
                 value={formik.values.email}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -242,6 +246,7 @@ const SignupModal = ({ open, onClose, onSwitchToLogin }: SignupModalProps) => {
                 name="password"
                 label="Password"
                 type="password"
+                autoComplete="new-password"
                 value={formik.values.password}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -258,6 +263,7 @@ const SignupModal = ({ open, onClose, onSwitchToLogin }: SignupModalProps) => {
                 name="confirmPassword"
                 label="Confirm Password"
                 type="password"
+                autoComplete="new-password"
                 value={formik.values.confirmPassword}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}

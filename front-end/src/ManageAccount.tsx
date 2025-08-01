@@ -180,6 +180,7 @@ const ManageAccount = () => {
                 id="firstName"
                 name="firstName"
                 label="First Name"
+                autoComplete="given-name"
                 value={formik.values.firstName}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -211,6 +212,7 @@ const ManageAccount = () => {
                 name="phone"
                 label="Phone Number"
                 placeholder="(123) 456-7890"
+                autoComplete="tel"
                 value={formatPhoneNumberForDisplay(formik.values.phone)}
                 onChange={handlePhoneNumberChange}
                 onBlur={formik.handleBlur}
@@ -232,6 +234,7 @@ const ManageAccount = () => {
                 name="currentPassword"
                 label="Current Password"
                 type="password"
+                autoComplete="current-password"
                 value={formik.values.currentPassword}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -254,6 +257,7 @@ const ManageAccount = () => {
                 name="newPassword"
                 label="New Password"
                 type="password"
+                autoComplete="new-password"
                 value={formik.values.newPassword}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -273,6 +277,7 @@ const ManageAccount = () => {
                 name="confirmPassword"
                 label="Confirm New Password"
                 type="password"
+                autoComplete="new-password"
                 value={formik.values.confirmPassword}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}

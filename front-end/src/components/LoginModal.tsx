@@ -150,6 +150,7 @@ const LoginModal = ({ open, onClose, onSwitchToSignup }: LoginModalProps) => {
                 id="email"
                 name="email"
                 label="Email"
+                autoComplete="email"
                 value={formik.values.email}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -164,6 +165,7 @@ const LoginModal = ({ open, onClose, onSwitchToSignup }: LoginModalProps) => {
                 name="password"
                 label="Password"
                 type="password"
+                autoComplete="current-password"
                 value={formik.values.password}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}

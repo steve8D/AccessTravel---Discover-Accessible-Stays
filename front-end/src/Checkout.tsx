@@ -393,6 +393,7 @@ const CheckoutForm = () => {
                 name="firstName"
                 label="First Name"
                 placeholder="Margaret"
+                autoComplete="given-name"
                 value={formik.values.firstName}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -409,6 +410,7 @@ const CheckoutForm = () => {
                 name="lastName"
                 label="Last Name"
                 placeholder="Hamilton"
+                autoComplete="family-name"
                 value={formik.values.lastName}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -425,6 +427,7 @@ const CheckoutForm = () => {
                 name="email"
                 label="Email"
                 placeholder="example@domain.com"
+                autoComplete="email"
                 value={formik.values.email}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -439,6 +442,7 @@ const CheckoutForm = () => {
                 name="phone"
                 label="Phone Number"
                 placeholder="Enter your phone number"
+                autoComplete="tel"
                 value={formatPhoneNumberForDisplay(formik.values.phone)}
                 onChange={handlePhoneNumberChange}
                 onBlur={formik.handleBlur}
@@ -460,6 +464,7 @@ const CheckoutForm = () => {
                 name="cardholderName"
                 label="Cardholder Name"
                 placeholder="Margaret E. Hamilton"
+                autoComplete="cc-name"
                 value={formik.values.cardholderName}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -479,6 +484,7 @@ const CheckoutForm = () => {
                 name="cardNumber"
                 label="Card Number"
                 placeholder="0000 0000 0000 0000"
+                autoComplete="cc-number"
                 value={formatCardNumberForDisplay(formik.values.cardNumber)}
                 onChange={handleCardNumberChange}
                 onBlur={formik.handleBlur}
@@ -497,6 +503,7 @@ const CheckoutForm = () => {
                 name="expiryDate"
                 label="Expiry Date (MM/YY)"
                 placeholder="MM/YY"
+                autoComplete="cc-exp"
                 value={formatExpiryDateForDisplay(formik.values.expiryDate)}
                 onChange={handleExpiryDateChange}
                 onBlur={formik.handleBlur}
@@ -516,6 +523,7 @@ const CheckoutForm = () => {
                 label="CVV/CVC"
                 type="password"
                 placeholder="123"
+                autoComplete="cc-csc"
                 value={formik.values.cvv}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -530,6 +538,7 @@ const CheckoutForm = () => {
                 id="country"
                 name="country"
                 label="Country/Region"
+                autoComplete="country"
                 value={formik.values.country}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -554,6 +563,7 @@ const CheckoutForm = () => {
                 placeholder={
                   formik.values.country === "US" ? "90210" : "V5K 0A1"
                 }
+                autoComplete="postal-code"
                 value={formik.values.postalCode}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
