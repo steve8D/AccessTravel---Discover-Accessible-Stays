@@ -22,6 +22,7 @@ import { useAppSelector, useAppDispatch } from "../ReduxHooks.ts";
 import { updateFilters } from "../slices/searchAccommodationSlice.ts";
 import { toggleProfileEnabled } from "../slices/a11yProfileSlice";
 import { useNavigate } from "react-router";
+import { showNotification } from "../slices/notificationSlice.ts";
 
 function SearchFilterUncollapsed() {
   const navigate = useNavigate();
@@ -48,6 +49,16 @@ function SearchFilterUncollapsed() {
   };
 
   const handleChipClick = (key: string) => {
+    if (enabled && profile.includes(key) && !manualFeatures.includes(key)) {
+      dispatch(
+        showNotification({
+          message:
+            "Accessibility filter is tied to your account settings. To proceed, please disable the accessibility preferences toggle.",
+          severity: "warning",
+        }),
+      );
+      return;
+    }
     let updated: string[];
     if (manualFeatures.includes(key)) {
       updated = manualFeatures.filter((f) => f !== key);
@@ -141,8 +152,21 @@ function SearchFilterUncollapsed() {
           ))}
         </Box>
       </Box>
-      <Collapse in={showMore}>
-        <Box sx={{ mb: 2 }}>
+
+      <Button
+        onClick={() => setShowMore(!showMore)}
+        variant="outlined"
+        size="small"
+        endIcon={showMore ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+        aria-expanded={showMore}
+        aria-controls="additional-filters"
+        sx={{ mb: 2 }}
+      >
+        {showMore ? "Show Less" : "Show More Features"}
+      </Button>
+
+      <Collapse orientation={"vertical"} in={showMore} id="additional-filters">
+        <Box sx={{ mb: 2, mt: 1 }}>
           <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
             {additionalAccessibilityFilters.map(([key, label]) => (
               <Chip
@@ -152,20 +176,13 @@ function SearchFilterUncollapsed() {
                 color={checkedKeys.includes(key) ? "primary" : "default"}
                 variant={checkedKeys.includes(key) ? "filled" : "outlined"}
                 clickable
+                aria-pressed={checkedKeys.includes(key)}
               />
             ))}
           </Box>
         </Box>
       </Collapse>
-      <Button
-        onClick={() => setShowMore(!showMore)}
-        variant="outlined"
-        size="small"
-        endIcon={showMore ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-        sx={{ mb: 2 }}
-      >
-        {showMore ? "Show Less" : "Show More Features"}
-      </Button>
+
       <Box sx={{ display: "flex", justifyContent: "flex-start" }}>
         <Button
           variant="contained"
