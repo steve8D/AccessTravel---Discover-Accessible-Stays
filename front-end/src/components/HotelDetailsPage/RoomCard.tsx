@@ -247,7 +247,7 @@ const RoomCard = ({ room, hotel, availability }: RoomCardProps) => {
                   Sold Out for Selected Dates
                 </Typography>
               ) : (
-                <Typography variant="h6" color="primary">
+                <Typography variant="h6" color="primary" component={"p"}>
                   ${room.pricePerNight}{" "}
                   <span style={{ fontSize: "0.8rem" }}>per night</span>
                 </Typography>
@@ -264,7 +264,7 @@ const RoomCard = ({ room, hotel, availability }: RoomCardProps) => {
                     flexDirection: "column",
                   }}
                 >
-                  <Typography variant={"h6"} sx={{ mb: 1 }}>
+                  <Typography variant={"h6"} component={"h3"} sx={{ mb: 1 }}>
                     Accessibility Features
                   </Typography>
                   <Box

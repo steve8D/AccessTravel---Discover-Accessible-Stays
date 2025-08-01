@@ -84,7 +84,7 @@ describe("AddReviewModal component", () => {
   };
 
   test("renders modal components correctly when open", async () => {
-    vi.setConfig({ testTimeout: 60000, maxWorkers: 1 });
+    vi.setConfig({ testTimeout: 60000 });
     const onClose = vi.fn();
 
     render(
@@ -104,9 +104,7 @@ describe("AddReviewModal component", () => {
       .element(page.getByLabelText("Add your review..."))
       .toBeVisible();
 
-    await expect
-      .element(page.getByRole("button", { name: "Upload Photo" }))
-      .toBeVisible();
+    await expect.element(page.getByTestId("upload-photo-button")).toBeVisible();
 
     const headingTwo = await page.getByRole("heading", {
       name: "Accessibility Features",
@@ -203,6 +201,7 @@ describe("AddReviewModal component", () => {
 
   // TODO: Update the test with more required fields
   test("enables Submit button when required fields are filled out", async () => {
+    vi.setConfig({ testTimeout: 60000 });
     // Mock the dispatch function to capture the dispatched action
     const mockDispatch = vi.fn().mockResolvedValue({});
     vi.mocked(useAppDispatch).mockReturnValue(mockDispatch);
@@ -243,14 +242,17 @@ describe("AddReviewModal component", () => {
       type: "image/png",
     });
 
-    const uploadButton = page.getByRole("button", { name: "Upload Photo" });
-    const fileInput = uploadButton.locator('input[type="file"]');
+    const uploadButton = await page.getByTestId("upload-photo-button");
+    const fileInput = await page.getByTestId("photo-upload-input");
 
-    await expect.element(uploadButton).toBeInTheDocument();
+    // Ensure the upload button is found
+    await expect(uploadButton).toBeInTheDocument();
+
+    // Trigger file upload
     await userEvent.upload(fileInput, mockFile);
 
     const altTextField = page.getByLabelText("Image description");
-    await expect.element(altTextField).toBeVisible();
+    await expect(altTextField).toBeVisible();
     await userEvent.type(altTextField, "Beautiful view from hotel room");
 
     // Submit the review

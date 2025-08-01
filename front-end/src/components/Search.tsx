@@ -24,6 +24,7 @@ import {
   Switch,
   FormControlLabel,
   Tooltip,
+  Typography,
 } from "@mui/material";
 import {
   Add as AddIcon,
@@ -213,6 +214,11 @@ function Search() {
     }
     // Manual features will be merged with profile in mergedFeatures next render
   };
+  const tooltipMessage = !loggedIn
+    ? "Log in to use your profile"
+    : profile.length === 0
+      ? "Set your accessibility preferences in Account > Accessibility Profile"
+      : "";
 
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
@@ -373,28 +379,64 @@ function Search() {
                     />
                   )}
                 </Button>
-                <Tooltip
-                  title={
-                    !loggedIn
-                      ? "Log in to use your profile"
-                      : profile.length === 0
-                        ? "Set your accessibility preferences in Account > Accessibility Profile"
-                        : ""
-                  }
+                <Box
+                  sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}
                 >
-                  <span>
-                    <FormControlLabel
-                      control={
-                        <Switch
-                          checked={enabled}
-                          onChange={handleToggleProfile}
-                          disabled={toggleDisabled}
-                        />
-                      }
-                      label="Apply my accessibility preferences"
-                    />
-                  </span>
-                </Tooltip>
+                  <FormControlLabel
+                    control={
+                      <Switch
+                        checked={enabled}
+                        onChange={handleToggleProfile}
+                        disabled={toggleDisabled}
+                        inputProps={{
+                          "aria-describedby":
+                            !loggedIn || profile.length === 0
+                              ? "a11y-toggle-info"
+                              : undefined,
+                        }}
+                      />
+                    }
+                    label="Apply my accessibility preferences"
+                  />
+
+                  {/* Only render icon and tooltip if a message exists */}
+                  {tooltipMessage && (
+                    <>
+                      <Tooltip title={tooltipMessage}>
+                        <span>
+                          <IconButton
+                            aria-label="More info about applying accessibility preferences"
+                            size="small"
+                            tabIndex={0}
+                            aria-describedby="a11y-toggle-info"
+                          >
+                            <Typography
+                              sx={{ fontSize: "1.1rem", fontWeight: "bold" }}
+                              component="span"
+                            >
+                              i
+                            </Typography>
+                          </IconButton>
+                        </span>
+                      </Tooltip>
+
+                      {/* Hidden span for screen readers */}
+                      <span
+                        id="a11y-toggle-info"
+                        style={{
+                          position: "absolute",
+                          left: "-10000px",
+                          top: "auto",
+                          width: "1px",
+                          height: "1px",
+                          overflow: "hidden",
+                        }}
+                      >
+                        {tooltipMessage}
+                      </span>
+                    </>
+                  )}
+                </Box>
               </Grid>
               <SearchFilterCollapse
                 isOpen={isFilterModalOpen}

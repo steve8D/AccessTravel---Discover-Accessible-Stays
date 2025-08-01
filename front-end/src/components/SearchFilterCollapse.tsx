@@ -154,12 +154,31 @@ const SearchFilterCollapse: React.FC<SearchFilterCollapseProps> = ({
           <Paper variant="outlined" sx={{ p: 2 }}>
             {Object.entries(groupedFeatures).map(
               ([category, { emoji, features }]) => (
-                <Box key={category} sx={{ mb: 2 }}>
-                  <Typography variant="subtitle2" sx={{ mb: 1 }}>
+                <Box
+                  key={category}
+                  sx={{ mb: 2 }}
+                  data-testid={`category-${category}`}
+                >
+                  <Typography variant="h6" component="h3" sx={{ mb: 1 }}>
                     {emoji}{" "}
                     {category.charAt(0).toUpperCase() + category.slice(1)}
                   </Typography>
                   <FormControl component="fieldset" fullWidth>
+                    <legend
+                      style={{
+                        position: "absolute",
+                        width: 1,
+                        height: 1,
+                        padding: 0,
+                        overflow: "hidden",
+                        clip: "rect(0 0 0 0)",
+                        whiteSpace: "nowrap",
+                        border: 0,
+                      }}
+                    >
+                      {emoji}{" "}
+                      {category.charAt(0).toUpperCase() + category.slice(1)}
+                    </legend>
                     <FormGroup>
                       {features.map(({ key, label }) => (
                         <FormControlLabel
@@ -171,6 +190,7 @@ const SearchFilterCollapse: React.FC<SearchFilterCollapseProps> = ({
                                 handleCheckboxChange(key, e.target.checked)
                               }
                               name={key}
+                              data-testid={`checkbox-${key}`}
                             />
                           }
                           label={label}
@@ -208,4 +228,5 @@ const SearchFilterCollapse: React.FC<SearchFilterCollapseProps> = ({
     </Modal>
   );
 };
+
 export default SearchFilterCollapse;

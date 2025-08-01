@@ -40,6 +40,11 @@ const Nav = () => {
                   boxShadow: "none",
                   backgroundColor: "transparent",
                 },
+                "&:focus-visible": {
+                  outline: "2px solid black",
+                  outlineOffset: "4px",
+                  borderRadius: "4px",
+                },
               }}
               aria-label="Go to homepage"
             >

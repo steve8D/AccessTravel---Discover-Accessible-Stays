@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
 import {
   Container,
   Typography,
@@ -29,8 +29,10 @@ const FormContainer = styled(Container)(({ theme }) => ({
   boxShadow: theme.shadows[3],
 }));
 
-const Section = styled("div")(({ theme }) => ({
+const Section = styled("fieldset")(({ theme }) => ({
   marginBottom: theme.spacing(4),
+  border: "none",
+  padding: 0,
 }));
 
 const validationSchema = Yup.object({
@@ -61,6 +63,10 @@ const ManageAccount = () => {
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.user.user);
   const { loggedIn } = useAppSelector((state) => state.user);
+
+  useEffect(() => {
+    document.title = "Manage Account | AccessTravel";
+  }, []);
 
   const dispatchUserProfile = async ({
     firstName,
@@ -151,6 +157,7 @@ const ManageAccount = () => {
       }
     },
   });
+  const isPasswordBeingEdited = Boolean(formik.values.newPassword);
 
   if (!loggedIn) return null;
 
@@ -170,9 +177,11 @@ const ManageAccount = () => {
 
       <form onSubmit={formik.handleSubmit}>
         <Section>
-          <Typography variant="h6" component="h2" gutterBottom>
-            Personal Information
-          </Typography>
+          <legend>
+            <Typography variant="h6" component="h2" gutterBottom>
+              Personal Information
+            </Typography>
+          </legend>
           <Grid container spacing={3}>
             <Grid size={{ xs: 12, sm: 4 }}>
               <TextField
@@ -180,6 +189,7 @@ const ManageAccount = () => {
                 id="firstName"
                 name="firstName"
                 label="First Name"
+                required
                 value={formik.values.firstName}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -195,6 +205,7 @@ const ManageAccount = () => {
                 id="lastName"
                 name="lastName"
                 label="Last Name"
+                required
                 value={formik.values.lastName}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -210,6 +221,7 @@ const ManageAccount = () => {
                 id="phone"
                 name="phone"
                 label="Phone Number"
+                required
                 placeholder="(123) 456-7890"
                 value={formatPhoneNumberForDisplay(formik.values.phone)}
                 onChange={handlePhoneNumberChange}
@@ -221,9 +233,11 @@ const ManageAccount = () => {
           </Grid>
         </Section>
         <Section>
-          <Typography variant="h6" component="h2" gutterBottom>
-            Change Password
-          </Typography>
+          <legend>
+            <Typography variant="h6" component="h2" gutterBottom>
+              Change Password
+            </Typography>
+          </legend>
           <Grid container spacing={3}>
             <Grid size={{ xs: 12, sm: 4 }}>
               <TextField
@@ -232,6 +246,7 @@ const ManageAccount = () => {
                 name="currentPassword"
                 label="Current Password"
                 type="password"
+                required={isPasswordBeingEdited}
                 value={formik.values.currentPassword}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -251,9 +266,11 @@ const ManageAccount = () => {
               <TextField
                 fullWidth
                 id="newPassword"
+                data-testid="new-password"
                 name="newPassword"
                 label="New Password"
                 type="password"
+                required={isPasswordBeingEdited}
                 value={formik.values.newPassword}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -270,9 +287,11 @@ const ManageAccount = () => {
               <TextField
                 fullWidth
                 id="confirmPassword"
+                datatype="confirm-password"
                 name="confirmPassword"
                 label="Confirm New Password"
                 type="password"
+                required={isPasswordBeingEdited}
                 value={formik.values.confirmPassword}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}

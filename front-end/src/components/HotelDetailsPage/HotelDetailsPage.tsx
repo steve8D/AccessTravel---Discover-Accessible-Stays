@@ -97,6 +97,10 @@ export default function HotelDetailsPage() {
   };
 
   useEffect(() => {
+    document.title = "Hotel Details | AccessTravel";
+  }, []);
+
+  useEffect(() => {
     if (id) {
       dispatch(fetchHotelById(id));
       dispatch(fetchReviewsByHotelId(id));
@@ -239,7 +243,7 @@ export default function HotelDetailsPage() {
           flexDirection: "column",
         }}
       >
-        <Typography variant="h4" sx={{ fontWeight: "800" }}>
+        <Typography variant="h4" component={"h1"} sx={{ fontWeight: "800" }}>
           {hotel.name}
         </Typography>
         <Rating
@@ -272,7 +276,12 @@ export default function HotelDetailsPage() {
           marginBottom: "20px",
         }}
       >
-        <Typography variant="h6" sx={{ fontWeight: "700" }} gutterBottom>
+        <Typography
+          variant="h6"
+          component={"h2"}
+          sx={{ fontWeight: "700" }}
+          gutterBottom
+        >
           About this property
         </Typography>
         <Box>
@@ -305,6 +314,7 @@ export default function HotelDetailsPage() {
                 <Chip
                   key={feature.key}
                   label={feature.label}
+                  clickable={false}
                   variant={
                     filters.accessibilityFeatures.includes(feature.key)
                       ? "filled"

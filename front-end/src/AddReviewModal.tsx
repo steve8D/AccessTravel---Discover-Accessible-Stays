@@ -383,30 +383,36 @@ const AddReviewModal = ({
 
             <Box display="flex" flexDirection="column" gap={2}>
               <Box display="flex" alignItems="center" gap={2}>
-                <Button
-                  variant="outlined"
-                  component="label"
-                  startIcon={<PhotoCamera />}
-                >
-                  Upload Photo{" "}
-                  {!image && (
-                    <Typography component="span" color="error" ml={0.3}>
-                      *
-                    </Typography>
-                  )}
-                  <input
-                    type="file"
-                    hidden
-                    accept="image/*"
-                    onChange={handleImageUpload}
-                  />
-                </Button>
+                <label htmlFor="photo-upload">
+                  <Button
+                    variant="outlined"
+                    component="span"
+                    startIcon={<PhotoCamera />}
+                    aria-label="Upload Photo"
+                    data-testid="upload-photo-button"
+                  >
+                    Upload Photo
+                    {!image && (
+                      <Typography component="span" color="error" ml={0.3}>
+                        *
+                      </Typography>
+                    )}
+                  </Button>
+                </label>
+                <input
+                  id="photo-upload"
+                  data-testid="photo-upload-input"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  style={{ display: "none" }}
+                />
                 {image && <Typography>{image.name}</Typography>}
               </Box>
               {image && (
                 <TextField
                   required
-                  label={"Image description"}
+                  label="Image description"
                   value={imageAltText}
                   onChange={(e) => setImageAltText(e.target.value)}
                   placeholder="Describe the image for accessibility"

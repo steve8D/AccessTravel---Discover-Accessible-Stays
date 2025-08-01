@@ -221,7 +221,7 @@ describe("Search components", () => {
       const bathroomFeatures = getFiltersByType(allFilters, "bathroom");
       console.log("All bathroom features:", bathroomFeatures);
 
-      const bathroomSection = page.getByText("🚽 Bathroom");
+      const bathroomSection = page.getByTestId("category-bathroom");
       await expect.element(bathroomSection).toBeVisible();
 
       for (let i = 0; i < bathroomFeatures.length; i++) {
@@ -231,7 +231,7 @@ describe("Search components", () => {
         );
 
         try {
-          const checkbox = page.getByLabelText(label);
+          const checkbox = page.getByTestId(`checkbox-${key}`);
           await expect.element(checkbox).toBeVisible();
           console.log(`✅ Successfully found: ${label}`);
         } catch (error) {
@@ -249,7 +249,9 @@ describe("Search components", () => {
       }
 
       const firstBathroomFeature = bathroomFeatures[0];
-      const firstCheckbox = page.getByLabelText(firstBathroomFeature[1]);
+      const firstCheckbox = page.getByTestId(
+        `checkbox-${firstBathroomFeature[0]}`,
+      );
       await expect.element(firstCheckbox).toBeVisible();
     });
 
@@ -275,7 +277,7 @@ describe("Search components", () => {
       console.log("All room features:", roomFeatures);
 
       // Test that room category section exists first
-      const roomSection = page.getByText("🛏️ Room");
+      const roomSection = page.getByText("category-room");
       await expect.element(roomSection).toBeVisible();
 
       // Test each room feature one by one with detailed logging
@@ -287,7 +289,7 @@ describe("Search components", () => {
 
         try {
           // Try to find the checkbox
-          const checkbox = page.getByLabelText(label);
+          const checkbox = page.getByTestId(`checkbox-${key}`);
           await expect.element(checkbox).toBeVisible();
           console.log(`✅ Successfully found: ${label}`);
         } catch (error) {
@@ -309,7 +311,7 @@ describe("Search components", () => {
 
       // Now test just the first room feature to make the test pass/fail clearly
       const firstRoomFeature = roomFeatures[0];
-      const firstCheckbox = page.getByLabelText(firstRoomFeature[1]);
+      const firstCheckbox = page.getByTestId(`checkbox-${firstRoomFeature[0]}`);
       await expect.element(firstCheckbox).toBeVisible();
     });
 
@@ -333,7 +335,7 @@ describe("Search components", () => {
       const hotelFeatures = getFiltersByType(allFilters, "hotel");
       console.log("All hotel features:", hotelFeatures);
 
-      const hotelSection = page.getByText("🏨 Hotel");
+      const hotelSection = page.getByText("category-hotel");
       await expect.element(hotelSection).toBeVisible();
 
       for (let i = 0; i < hotelFeatures.length; i++) {
@@ -343,7 +345,7 @@ describe("Search components", () => {
         );
 
         try {
-          const checkbox = page.getByLabelText(label);
+          const checkbox = page.getByTestId(`checkbox-${key}`);
           await expect.element(checkbox).toBeVisible();
           console.log(`✅ Successfully found: ${label}`);
         } catch (error) {
@@ -361,7 +363,7 @@ describe("Search components", () => {
       }
 
       const firstHotelFeature = hotelFeatures[0];
-      const firstCheckbox = page.getByLabelText(firstHotelFeature[1]);
+      const firstCheckbox = page.getByTestId(`checkbox-${firstHotelFeature}`);
       await expect.element(firstCheckbox).toBeVisible();
     });
 

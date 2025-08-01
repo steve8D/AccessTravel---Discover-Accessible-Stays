@@ -79,7 +79,7 @@ const AccessProfilePage = () => {
 
   return (
     <Box sx={{ maxWidth: 600, mx: "auto", my: 4, px: 2 }}>
-      <Typography variant="h4" gutterBottom>
+      <Typography variant="h4" component={"h1"} gutterBottom>
         Create a custom Accessibility Profile
       </Typography>
       <Typography variant="body1" sx={{ mb: 3 }}>
@@ -90,8 +90,12 @@ const AccessProfilePage = () => {
 
       <Paper variant="outlined" sx={{ p: 2, mb: 3 }}>
         {Object.entries(grouped).map(([cat, { emoji, feats }]) => (
-          <Box key={cat} sx={{ mb: 2 }}>
-            <Typography variant="subtitle1" sx={{ mb: 1 }}>
+          <Box
+            key={cat}
+            component="fieldset"
+            sx={{ mb: 3, border: "none", p: 0 }}
+          >
+            <Typography component="h2" variant="h6" sx={{ mb: 1 }}>
               {emoji} {cat[0].toUpperCase() + cat.slice(1)}
             </Typography>
             <FormGroup>

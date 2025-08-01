@@ -61,6 +61,10 @@ const Reservations = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
+    document.title = "My Reservations | AccessTravel";
+  }, []);
+
+  useEffect(() => {
     if (loggedIn && auth.currentUser) {
       auth.currentUser.getIdToken().then(() => {
         dispatch(fetchUserReservations({ page, limit }));

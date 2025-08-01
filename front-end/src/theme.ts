@@ -89,6 +89,9 @@ const theme = createTheme({
           "&:hover": {
             boxShadow: "0 4px 20px rgba(0,0,0,0.1)",
           },
+          "&.Mui-disabled": {
+            color: "#000000",
+          },
         },
         containedPrimary: {
           "&:hover": {
@@ -138,6 +141,52 @@ const theme = createTheme({
         colorSecondary: {
           backgroundColor: "#FFF8E1",
           color: "#C77C00",
+        },
+      },
+    },
+    MuiCssBaseline: {
+      styleOverrides: {
+        fieldset: {
+          border: "none",
+          margin: 0,
+          padding: 0,
+        },
+      },
+    },
+    MuiSwitch: {
+      styleOverrides: {
+        root: {
+          "&.Mui-disabled": {
+            opacity: 1,
+          },
+        },
+        switchBase: {
+          "&.Mui-disabled": {
+            color: "#9e9e9e",
+          },
+        },
+        track: {
+          "&.Mui-disabled": {
+            backgroundColor: "#cfd8dc",
+          },
+        },
+      },
+    },
+    MuiFormControlLabel: {
+      styleOverrides: {
+        label: {
+          "&.Mui-disabled": {
+            color: "#666666",
+          },
+        },
+      },
+    },
+    MuiTypography: {
+      styleOverrides: {
+        root: {
+          "&.Mui-disabled": {
+            color: "#666666",
+          },
         },
       },
     },
