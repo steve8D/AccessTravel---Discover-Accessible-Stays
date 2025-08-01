@@ -122,8 +122,21 @@ function SearchFilterUncollapsed() {
           ))}
         </Box>
       </Box>
-      <Collapse in={showMore}>
-        <Box sx={{ mb: 2 }}>
+
+      <Button
+        onClick={() => setShowMore(!showMore)}
+        variant="outlined"
+        size="small"
+        endIcon={showMore ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+        aria-expanded={showMore}
+        aria-controls="additional-filters"
+        sx={{ mb: 2 }}
+      >
+        {showMore ? "Show Less" : "Show More Features"}
+      </Button>
+
+      <Collapse orientation={"vertical"} in={showMore} id="additional-filters">
+        <Box sx={{ mb: 2, mt: 1 }}>
           <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
             {additionalAccessibilityFilters.map(([key, label]) => (
               <Chip
@@ -133,20 +146,13 @@ function SearchFilterUncollapsed() {
                 color={checkedKeys.includes(key) ? "primary" : "default"}
                 variant={checkedKeys.includes(key) ? "filled" : "outlined"}
                 clickable
+                aria-pressed={checkedKeys.includes(key)}
               />
             ))}
           </Box>
         </Box>
       </Collapse>
-      <Button
-        onClick={() => setShowMore(!showMore)}
-        variant="outlined"
-        size="small"
-        endIcon={showMore ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-        sx={{ mb: 2 }}
-      >
-        {showMore ? "Show Less" : "Show More Features"}
-      </Button>
+
       <Box sx={{ display: "flex", justifyContent: "flex-start" }}>
         <Button
           variant="contained"
