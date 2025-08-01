@@ -62,6 +62,11 @@ const AuthNav = ({ name }: AuthNavProps) => {
                     boxShadow: "none",
                     backgroundColor: "transparent",
                   },
+                  "&:focus-visible": {
+                    outline: "2px solid black",
+                    outlineOffset: "4px",
+                    borderRadius: "4px",
+                  },
                 }}
                 aria-label="AccessTravel - Go to homepage"
               >

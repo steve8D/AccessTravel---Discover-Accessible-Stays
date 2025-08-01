@@ -42,6 +42,10 @@ const SearchResultsPage = () => {
   const [selectedHotelId, setSelectedHotelId] = useState<string | null>(null);
 
   useEffect(() => {
+    document.title = "Search Results | AccessTravel";
+  }, []);
+
+  useEffect(() => {
     const filtersToSend = { ...filters, accessibilityFeatures: mergedFeatures };
     dispatch(fetchHotels(filtersToSend));
     setPage(1); // reset page on new search
@@ -112,6 +116,24 @@ const SearchResultsPage = () => {
 
   return (
     <>
+      <a
+        href="#results-start"
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          backgroundColor: "#ffffff",
+          color: "#000",
+          padding: "8px 16px",
+          zIndex: 1000,
+          transform: "translateY(-100%)",
+          transition: "transform 0.3s",
+        }}
+        onFocus={(e) => (e.currentTarget.style.transform = "translateY(0%)")}
+        onBlur={(e) => (e.currentTarget.style.transform = "translateY(-100%)")}
+      >
+        Skip to Search Results
+      </a>
       <Grid
         container
         columns={{ xs: 12, md: 12 }}
@@ -122,7 +144,10 @@ const SearchResultsPage = () => {
           <Search />
         </div>
         <Grid size={{ xs: 12, md: 4.5 }} role="main">
-          <div ref={resultsTopRef}></div>
+          <Typography variant="h4" component="h1" gutterBottom>
+            Search Results
+          </Typography>
+          <div id="results-start" ref={resultsTopRef}></div>
           {hotels.length > 0 && (
             <Typography
               variant="body2"
@@ -176,8 +201,9 @@ const SearchResultsPage = () => {
               top: 0,
               zIndex: 1,
             }}
+            component="section"
             role="region"
-            aria-label="Map of hotels"
+            aria-label="Map showing hotel locations"
           >
             <MapContainer
               style={{ height: "100%", width: "100%", minHeight: "600px" }}

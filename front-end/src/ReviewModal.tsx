@@ -87,14 +87,21 @@ const ReviewModal = ({ isOpen, onClose, reviews }: ReviewModalProps) => {
       <Modal
         onClose={onClose}
         open={isOpen}
-        aria-labelledby="user-reviews"
-        aria-describedby="user-reviews-for-the-current-accommodation"
         data-testid="review-modal"
+        slotProps={{
+          backdrop: {
+            "aria-hidden": true, //  prevents screen readers from reading the backdrop, which helps silence a11y warnings by clarifying that the actual dialog content is inside the Box element
+          },
+        }}
       >
         <Box
           ref={modalRef}
           tabIndex={-1}
           onKeyDown={handleKeyDown}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="user-reviews"
+          aria-describedby="user-reviews-for-the-current-accommodation"
           sx={{
             position: "absolute",
             top: "50%",
@@ -117,13 +124,11 @@ const ReviewModal = ({ isOpen, onClose, reviews }: ReviewModalProps) => {
             borderRadius: 2,
             outline: "none", // Remove default focus outline
           }}
-          role="dialog"
-          aria-modal="true"
         >
           <Typography
             id="user-reviews"
             variant="h6"
-            component="h2"
+            component="h1"
             gutterBottom
           >
             Reviews

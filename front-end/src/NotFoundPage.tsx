@@ -1,5 +1,6 @@
 import { Box, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
+import { useEffect } from "react";
 
 const ErrorCode = styled(Typography)(({ theme }) => ({
   color: theme.palette.error.main,
@@ -8,6 +9,9 @@ const ErrorCode = styled(Typography)(({ theme }) => ({
 }));
 
 const NotFoundPage = () => {
+  useEffect(() => {
+    document.title = "Page Not Found | AccessTravel";
+  }, []);
   return (
     <Box
       sx={{

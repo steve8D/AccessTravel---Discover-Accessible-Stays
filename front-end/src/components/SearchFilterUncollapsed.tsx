@@ -8,6 +8,7 @@ import {
   Switch,
   FormControlLabel,
   Tooltip,
+  IconButton,
 } from "@mui/material";
 import {
   ExpandMore as ExpandMoreIcon,
@@ -47,7 +48,6 @@ function SearchFilterUncollapsed() {
     }
   };
 
-  // Chips immediately update Redux manual features
   const handleChipClick = (key: string) => {
     if (enabled && profile.includes(key) && !manualFeatures.includes(key)) {
       dispatch(
@@ -72,31 +72,61 @@ function SearchFilterUncollapsed() {
     navigate("/search");
   };
 
+  const tooltipMessage = !loggedIn
+    ? "Log in to use your profile"
+    : "Set your accessibility preferences in Account > Accessibility Profile";
+
   return (
     <>
       <Box sx={{ display: "flex", alignItems: "center", mb: 2, gap: 2 }}>
-        <Tooltip
-          title={
-            !loggedIn
-              ? "Log in to use your profile"
-              : profile.length === 0
-                ? "Set your accessibility preferences in Account > Accessibility Profile"
-                : ""
-          }
-        >
-          <span>
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={enabled}
-                  onChange={handleToggleProfile}
-                  disabled={toggleDisabled}
-                />
-              }
-              label="Apply my accessibility preferences"
+        <FormControlLabel
+          control={
+            <Switch
+              checked={enabled}
+              onChange={handleToggleProfile}
+              disabled={toggleDisabled}
+              inputProps={{
+                "aria-describedby":
+                  !loggedIn || profile.length === 0
+                    ? "a11y-toggle-desc"
+                    : undefined,
+              }}
             />
-          </span>
-        </Tooltip>
+          }
+          label="Apply my accessibility preferences"
+        />
+
+        {(!loggedIn || profile.length === 0) && (
+          <>
+            <Tooltip title={tooltipMessage}>
+              <IconButton
+                aria-label="More info about applying accessibility preferences"
+                size="small"
+                tabIndex={0}
+              >
+                <Typography
+                  sx={{ fontSize: "1.1rem", fontWeight: "bold" }}
+                  component="span"
+                >
+                  i
+                </Typography>
+              </IconButton>
+            </Tooltip>
+            <span
+              id="a11y-toggle-desc"
+              style={{
+                position: "absolute",
+                left: "-10000px",
+                top: "auto",
+                width: "1px",
+                height: "1px",
+                overflow: "hidden",
+              }}
+            >
+              {tooltipMessage}
+            </span>
+          </>
+        )}
       </Box>
       <Typography variant="h6" component="h2" gutterBottom>
         Accessibility Features

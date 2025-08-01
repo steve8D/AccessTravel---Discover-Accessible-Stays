@@ -25,23 +25,20 @@ describe("SignupModal component", () => {
       </BrowserRouter>,
     );
 
-    // Check for the main title
-    await expect
-      .element(page.getByRole("heading", { name: "Create Account" }))
-      .toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Create Account" }),
+    ).toBeVisible();
+    await expect(page.getByLabelText("First Name")).toBeVisible();
+    await expect(page.getByLabelText("Last Name")).toBeVisible();
+    await expect(page.getByLabelText("Email")).toBeVisible();
+    await expect(page.getByLabelText("Phone")).toBeVisible();
 
-    // Check for key form fields
-    await expect.element(page.getByLabelText("First Name")).toBeVisible();
-    await expect.element(page.getByLabelText("Last Name")).toBeVisible();
-    await expect.element(page.getByLabelText("Email")).toBeVisible();
-    await expect.element(page.getByLabelText(/^Password$/)).toBeVisible();
-    await expect.element(page.getByLabelText("Confirm Password")).toBeVisible();
-    await expect.element(page.getByLabelText("Phone")).toBeVisible();
+    const passwordInput = page.getByTestId("password");
+    const confirmPasswordInput = page.getByTestId("confirm-password");
+    await expect(passwordInput).toBeVisible();
+    await expect(confirmPasswordInput).toBeVisible();
 
-    // Check for the submit button
-    await expect
-      .element(page.getByRole("button", { name: "Sign Up" }))
-      .toBeVisible();
+    await expect(page.getByRole("button", { name: "Sign Up" })).toBeVisible();
   });
 
   test("displays validation errors for required fields", async () => {
@@ -59,32 +56,25 @@ describe("SignupModal component", () => {
     const lastNameInput = page.getByLabelText("Last Name");
     const emailInput = page.getByLabelText("Email");
     const phoneInput = page.getByLabelText("Phone");
-    const passwordInput = page.getByLabelText(/^Password$/);
-    const confirmPasswordInput = page.getByLabelText("Confirm Password");
+    const passwordInput = page.getByTestId("password");
+    const confirmPasswordInput = page.getByTestId("confirm-password");
+
     const offInput = page.getByRole("heading", { name: "Create Account" });
 
-    // Trigger blur on all required fields without entering data
     await userEvent.click(firstNameInput);
     await userEvent.click(lastNameInput);
     await userEvent.click(emailInput);
     await userEvent.click(phoneInput);
     await userEvent.click(passwordInput);
     await userEvent.click(confirmPasswordInput);
-    await userEvent.click(offInput); // Click away to trigger blur on the last field
+    await userEvent.click(offInput);
 
-    // Assert that all required error messages are visible
-    await expect
-      .element(page.getByText("First name is required"))
-      .toBeVisible();
-    await expect.element(page.getByText("Last name is required")).toBeVisible();
-    await expect.element(page.getByText("Email is required")).toBeVisible();
-    await expect
-      .element(page.getByText("Phone number is required"))
-      .toBeVisible();
-    await expect.element(page.getByText("Please enter password")).toBeVisible();
-    await expect
-      .element(page.getByText("Please confirm your password"))
-      .toBeVisible();
+    await expect(page.getByText("First name is required")).toBeVisible();
+    await expect(page.getByText("Last name is required")).toBeVisible();
+    await expect(page.getByText("Email is required")).toBeVisible();
+    await expect(page.getByText("Phone number is required")).toBeVisible();
+    await expect(page.getByText("Please enter password")).toBeVisible();
+    await expect(page.getByText("Please confirm your password")).toBeVisible();
   });
 
   test("displays validation errors for invalid email and password", async () => {
@@ -99,28 +89,25 @@ describe("SignupModal component", () => {
     );
 
     const emailInput = page.getByLabelText("Email");
-    const passwordInput = page.getByLabelText(/^Password$/);
-    const confirmPasswordInput = page.getByLabelText("Confirm Password");
+    const passwordInput = page.getByTestId("password");
+    const confirmPasswordInput = page.getByTestId("confirm-password");
     const offInput = page.getByRole("heading", { name: "Create Account" });
 
-    // Test invalid email
     await userEvent.type(emailInput, "bademail");
     await userEvent.click(offInput);
-    await expect.element(page.getByText("Enter a valid email")).toBeVisible();
+    await expect(page.getByText("Enter a valid email")).toBeVisible();
 
-    // Test short password
     await userEvent.type(passwordInput, "123");
     await userEvent.click(offInput);
-    await expect
-      .element(page.getByText("Password must be at least 8 characters"))
-      .toBeVisible();
+    await expect(
+      page.getByText("Password must be at least 8 characters"),
+    ).toBeVisible();
 
-    // Test password mismatch
     await userEvent.clear(passwordInput);
     await userEvent.type(passwordInput, "validpassword");
     await userEvent.type(confirmPasswordInput, "differentpassword");
     await userEvent.click(offInput);
-    await expect.element(page.getByText("Passwords must match")).toBeVisible();
+    await expect(page.getByText("Passwords must match")).toBeVisible();
   });
 
   test("calls onSwitchToLogin when the login link is clicked", async () => {

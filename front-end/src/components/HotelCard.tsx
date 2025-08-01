@@ -66,7 +66,7 @@ const HotelCard = ({ hotel, selectedFeatures, highlight }: HotelCardProps) => {
               }}
             />
           </Box>
-          <Typography variant="h6" gutterBottom>
+          <Typography variant="h6" component={"h2"} gutterBottom>
             {hotel.name}
           </Typography>
           {hotel.isAvailable === false ? (

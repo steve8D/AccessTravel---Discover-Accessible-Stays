@@ -62,8 +62,11 @@ const ImageGalleryModal = ({
     <Modal
       open={open}
       onClose={onClose}
-      aria-labelledby="image-gallery-modal"
-      aria-describedby="image-gallery"
+      slotProps={{
+        backdrop: {
+          "aria-hidden": true, // tells screen readers to ignore the backdrop
+        },
+      }}
       sx={{
         display: "flex",
         alignItems: "center",
@@ -71,6 +74,10 @@ const ImageGalleryModal = ({
       }}
     >
       <Box
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="image-gallery-modal"
+        aria-describedby="image-gallery"
         sx={{
           bgcolor: "background.paper",
           boxShadow: 24,
@@ -93,7 +100,7 @@ const ImageGalleryModal = ({
         >
           <CloseIcon />
         </IconButton>
-        <Typography variant="h6" component="h2" gutterBottom>
+        <Typography variant="h6" component="h1" gutterBottom>
           {title}
         </Typography>
 

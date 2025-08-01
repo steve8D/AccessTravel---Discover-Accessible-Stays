@@ -33,8 +33,10 @@ const FormContainer = styled(Container)(({ theme }) => ({
   boxShadow: theme.shadows[3],
 }));
 
-const Section = styled("div")(({ theme }) => ({
+const Section = styled("fieldset")(({ theme }) => ({
   marginBottom: theme.spacing(4),
+  border: "none",
+  padding: 0,
 }));
 
 function formatChipLabel(featureString: string): string {
@@ -129,6 +131,10 @@ const CheckoutForm = () => {
       navigate("/");
     }
   }, [loggedIn, checkoutData, dispatch, navigate]);
+
+  useEffect(() => {
+    document.title = "Checkout | AccessTravel";
+  }, []);
 
   const formik = useFormik({
     initialValues: {
@@ -276,9 +282,11 @@ const CheckoutForm = () => {
         Checkout
       </Typography>
       <Section>
-        <Typography variant="h6" component="h2" gutterBottom>
-          Review Your Booking
-        </Typography>
+        <legend>
+          <Typography variant="h6" component="h2" gutterBottom>
+            Review Your Booking
+          </Typography>
+        </legend>
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, sm: 6 }}>
             <Typography
@@ -359,6 +367,7 @@ const CheckoutForm = () => {
               <Box key={groupName} sx={{ marginBottom: 2 }}>
                 <Typography
                   variant="body2"
+                  component="h3"
                   sx={{ textTransform: "capitalize" }}
                 >
                   {groupName}
@@ -382,9 +391,11 @@ const CheckoutForm = () => {
 
       <form onSubmit={formik.handleSubmit}>
         <Section>
-          <Typography variant="h6" component="h2" gutterBottom>
-            Guest Details
-          </Typography>
+          <legend>
+            <Typography variant="h6" component="h2" gutterBottom>
+              Guest Details
+            </Typography>
+          </legend>
           <Grid container spacing={3}>
             <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
@@ -392,6 +403,7 @@ const CheckoutForm = () => {
                 id="firstName"
                 name="firstName"
                 label="First Name"
+                required
                 placeholder="Margaret"
                 autoComplete="given-name"
                 value={formik.values.firstName}
@@ -409,6 +421,7 @@ const CheckoutForm = () => {
                 id="lastName"
                 name="lastName"
                 label="Last Name"
+                required
                 placeholder="Hamilton"
                 autoComplete="family-name"
                 value={formik.values.lastName}
@@ -426,6 +439,7 @@ const CheckoutForm = () => {
                 id="email"
                 name="email"
                 label="Email"
+                required
                 placeholder="example@domain.com"
                 autoComplete="email"
                 value={formik.values.email}
@@ -441,6 +455,7 @@ const CheckoutForm = () => {
                 id="phone"
                 name="phone"
                 label="Phone Number"
+                required
                 placeholder="Enter your phone number"
                 autoComplete="tel"
                 value={formatPhoneNumberForDisplay(formik.values.phone)}
@@ -453,9 +468,11 @@ const CheckoutForm = () => {
           </Grid>
         </Section>
         <Section>
-          <Typography variant="h6" component="h2" gutterBottom>
-            Payment Information
-          </Typography>
+          <legend>
+            <Typography variant="h6" component="h2" gutterBottom>
+              Payment Information
+            </Typography>
+          </legend>
           <Grid container spacing={3}>
             <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
@@ -463,6 +480,7 @@ const CheckoutForm = () => {
                 id="cardholderName"
                 name="cardholderName"
                 label="Cardholder Name"
+                required
                 placeholder="Margaret E. Hamilton"
                 autoComplete="cc-name"
                 value={formik.values.cardholderName}
@@ -483,6 +501,7 @@ const CheckoutForm = () => {
                 id="cardNumber"
                 name="cardNumber"
                 label="Card Number"
+                required
                 placeholder="0000 0000 0000 0000"
                 autoComplete="cc-number"
                 value={formatCardNumberForDisplay(formik.values.cardNumber)}
@@ -502,6 +521,7 @@ const CheckoutForm = () => {
                 id="expiryDate"
                 name="expiryDate"
                 label="Expiry Date (MM/YY)"
+                required
                 placeholder="MM/YY"
                 autoComplete="cc-exp"
                 value={formatExpiryDateForDisplay(formik.values.expiryDate)}
@@ -521,6 +541,7 @@ const CheckoutForm = () => {
                 id="cvv"
                 name="cvv"
                 label="CVV/CVC"
+                required
                 type="password"
                 placeholder="123"
                 autoComplete="cc-csc"
@@ -538,6 +559,7 @@ const CheckoutForm = () => {
                 id="country"
                 name="country"
                 label="Country/Region"
+                required
                 autoComplete="country"
                 value={formik.values.country}
                 onChange={formik.handleChange}
@@ -560,6 +582,7 @@ const CheckoutForm = () => {
                 label={
                   formik.values.country === "US" ? "ZIP Code" : "Postal Code"
                 }
+                required
                 placeholder={
                   formik.values.country === "US" ? "90210" : "V5K 0A1"
                 }
@@ -578,9 +601,11 @@ const CheckoutForm = () => {
           </Grid>
         </Section>
         <Section>
-          <Typography variant="h6" component="h2" gutterBottom>
-            Special Requests
-          </Typography>
+          <legend>
+            <Typography variant="h6" component="h2" gutterBottom>
+              Special Requests
+            </Typography>
+          </legend>
           <TextField
             fullWidth
             multiline

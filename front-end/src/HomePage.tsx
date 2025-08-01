@@ -1,8 +1,13 @@
 import { Box, Typography, Container, Paper } from "@mui/material";
 import Search from "./components/Search.tsx";
 import SearchFilterUncollapsed from "./components/SearchFilterUncollapsed.tsx";
+import { useEffect } from "react";
 
 function HomePage() {
+  useEffect(() => {
+    document.title = "Home | AccessTravel";
+  }, []);
+
   return (
     <div role="main">
       <Box
@@ -30,7 +35,7 @@ function HomePage() {
         >
           <Typography
             variant="h3"
-            component="h1"
+            component="p"
             sx={{
               marginBottom: "8px",
               width: "96%",
@@ -41,7 +46,7 @@ function HomePage() {
           </Typography>
           <Typography
             variant="h5"
-            component="h2"
+            component="p"
             sx={{
               marginTop: 0,
               maxWidth: "700px",
@@ -54,7 +59,7 @@ function HomePage() {
       </Box>
 
       <Container maxWidth="xl" sx={{ mt: 4 }} role="search">
-        <Typography variant="h5" component="h2" gutterBottom>
+        <Typography variant="h5" component="h1" gutterBottom>
           Search Accommodations
         </Typography>
         <Paper sx={{ paddingLeft: 3, paddingBottom: 3 }}>

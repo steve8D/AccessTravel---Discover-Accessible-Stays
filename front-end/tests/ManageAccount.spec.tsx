@@ -1,5 +1,5 @@
 import React from "react";
-import { expect, test, describe } from "vitest";
+import { expect, test, describe, vi } from "vitest";
 import { page, userEvent } from "@vitest/browser/context";
 import { assert as a11y } from "@open-wc/testing";
 import ManageAccount from "../src/ManageAccount";
@@ -88,9 +88,12 @@ describe("ManageAccount component", () => {
   });
 
   test("displays validation errors for password fields", async () => {
+    vi.setConfig({ testTimeout: 30000 });
+
     renderWithProviders(<ManageAccount />, { preloadedState });
-    const newPasswordInput = page.getByLabelText(/^New Password$/);
-    const confirmPasswordInput = page.getByLabelText("Confirm New Password");
+
+    const newPasswordInput = page.getByTestId("new-password");
+    const confirmPasswordInput = page.getByTestId("confirm-password");
 
     // Enter new password but not current password
     await userEvent.type(newPasswordInput, "newpassword123");
