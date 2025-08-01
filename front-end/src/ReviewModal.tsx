@@ -2,6 +2,7 @@ import { Box, Modal, Typography, Button } from "@mui/material";
 import type { Review } from "./types";
 import ReviewCard from "./ReviewCard";
 import { useAppSelector } from "./ReduxHooks.ts";
+import { useEffect, useRef } from "react";
 
 type ReviewModalProps = {
   /** Controls the visibility of the modal. */
@@ -43,6 +44,44 @@ type ReviewModalProps = {
 const ReviewModal = ({ isOpen, onClose, reviews }: ReviewModalProps) => {
   const { hotel } = useAppSelector((state) => state.hotelDetails);
   const rooms = hotel?.rooms;
+
+  // Create refs for focus management
+  const modalRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const firstReviewRef = useRef<HTMLDivElement>(null);
+
+  // Handle focus management when modal opens/closes
+  useEffect(() => {
+    if (isOpen) {
+      // Set focus to the first review when modal opens
+      setTimeout(() => {
+        if (firstReviewRef.current) {
+          firstReviewRef.current.focus();
+        } else if (modalRef.current) {
+          modalRef.current.focus();
+        }
+      }, 100);
+    }
+  }, [isOpen]);
+
+  // Handle keyboard navigation
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    // Close modal on Escape key
+    if (event.key === "Escape") {
+      onClose();
+    }
+
+    // Handle Tab key to trap focus within modal
+    if (event.key === "Tab") {
+      // Implementation depends on the structure of your modal
+      // This is a basic example that focuses on the close button when Tab is pressed at the end
+      if (event.shiftKey && document.activeElement === modalRef.current) {
+        event.preventDefault();
+        closeButtonRef.current?.focus();
+      }
+    }
+  };
+
   return (
     <div>
       <Modal
@@ -53,6 +92,9 @@ const ReviewModal = ({ isOpen, onClose, reviews }: ReviewModalProps) => {
         data-testid="review-modal"
       >
         <Box
+          ref={modalRef}
+          tabIndex={-1}
+          onKeyDown={handleKeyDown}
           sx={{
             position: "absolute",
             top: "50%",
@@ -73,7 +115,10 @@ const ReviewModal = ({ isOpen, onClose, reviews }: ReviewModalProps) => {
               md: 4,
             },
             borderRadius: 2,
+            outline: "none", // Remove default focus outline
           }}
+          role="dialog"
+          aria-modal="true"
         >
           <Typography
             id="user-reviews"
@@ -84,13 +129,28 @@ const ReviewModal = ({ isOpen, onClose, reviews }: ReviewModalProps) => {
             Reviews
           </Typography>
 
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-            {reviews.map((review) => (
-              <ReviewCard key={review.id} review={review} rooms={rooms || []} />
+          <Box
+            sx={{ display: "flex", flexDirection: "column", gap: 2 }}
+            role="list"
+            aria-label="List of user reviews"
+          >
+            {reviews.map((review, index) => (
+              <div
+                key={review.id}
+                ref={index === 0 ? firstReviewRef : undefined}
+                role="listitem"
+              >
+                <ReviewCard review={review} rooms={rooms || []} />
+              </div>
             ))}
           </Box>
           <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-            <Button onClick={onClose} sx={{ mt: 2 }}>
+            <Button
+              ref={closeButtonRef}
+              onClick={onClose}
+              sx={{ mt: 2 }}
+              aria-label="Close reviews modal"
+            >
               Close
             </Button>
           </Box>
