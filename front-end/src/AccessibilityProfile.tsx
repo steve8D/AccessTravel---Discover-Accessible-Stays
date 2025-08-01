@@ -35,6 +35,10 @@ const AccessProfilePage = () => {
     }
   }, [user?.uid, dispatch]);
 
+  useEffect(() => {
+    document.title = "Accessibility Profile | AccessTravel";
+  }, []);
+
   const categoryEmojis = { bathroom: "🚽", room: "🛏️", hotel: "🏨" } as const;
   const all = [...topAccessibilityFilters, ...additionalAccessibilityFilters];
   const grouped = all.reduce<

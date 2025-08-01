@@ -88,6 +88,9 @@ const Reservations = () => {
 
   return (
     <>
+      <Typography variant="h4" component="h1" gutterBottom>
+        My Reservations
+      </Typography>
       <Typography variant="h6" component="h2" gutterBottom>
         Current Bookings
       </Typography>

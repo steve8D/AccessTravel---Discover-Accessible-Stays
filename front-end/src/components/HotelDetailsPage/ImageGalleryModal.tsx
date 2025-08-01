@@ -100,7 +100,7 @@ const ImageGalleryModal = ({
         >
           <CloseIcon />
         </IconButton>
-        <Typography variant="h6" component="h2" gutterBottom>
+        <Typography variant="h6" component="h1" gutterBottom>
           {title}
         </Typography>
 

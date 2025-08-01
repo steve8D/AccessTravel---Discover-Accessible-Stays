@@ -106,8 +106,10 @@ export default function HotelDetailsPage() {
   };
 
   useEffect(() => {
-    document.title = "Hotel Details | AccessTravel";
-  }, []);
+    if (hotel?.name) {
+      document.title = `${hotel.name} | AccessTravel`;
+    }
+  }, [hotel?.name]);
 
   useEffect(() => {
     if (id) {
@@ -308,7 +310,12 @@ export default function HotelDetailsPage() {
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, md: 8 }}>
           <Box>
-            <Typography variant="h4" sx={{ fontWeight: "600" }} gutterBottom>
+            <Typography
+              variant="h4"
+              component={"h2"}
+              sx={{ fontWeight: "600" }}
+              gutterBottom
+            >
               Accessibility Features
             </Typography>
             <Box
@@ -339,7 +346,12 @@ export default function HotelDetailsPage() {
       </Grid>
 
       <Grid size={{ xs: 12, md: 4 }}>
-        <Typography variant="h4" sx={{ fontWeight: "600" }} gutterBottom>
+        <Typography
+          variant="h4"
+          component={"h2"}
+          sx={{ fontWeight: "600" }}
+          gutterBottom
+        >
           Select Dates and Rooms
         </Typography>
         <LocalizationProvider dateAdapter={AdapterDayjs}>
@@ -432,7 +444,12 @@ export default function HotelDetailsPage() {
 
       <Grid container spacing={2} sx={{ marginBottom: "10px" }}>
         <Grid size={12}>
-          <Typography variant="h4" sx={{ fontWeight: "600" }} gutterBottom>
+          <Typography
+            variant="h4"
+            component={"h2"}
+            sx={{ fontWeight: "600" }}
+            gutterBottom
+          >
             Rooms
           </Typography>
         </Grid>

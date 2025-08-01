@@ -124,13 +124,11 @@ const ReviewModal = ({ isOpen, onClose, reviews }: ReviewModalProps) => {
             borderRadius: 2,
             outline: "none", // Remove default focus outline
           }}
-          role="dialog"
-          aria-modal="true"
         >
           <Typography
             id="user-reviews"
             variant="h6"
-            component="h2"
+            component="h1"
             gutterBottom
           >
             Reviews

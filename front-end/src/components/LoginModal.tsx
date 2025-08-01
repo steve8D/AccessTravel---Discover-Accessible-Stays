@@ -133,7 +133,7 @@ const LoginModal = ({ open, onClose, onSwitchToSignup }: LoginModalProps) => {
         >
           <CloseIcon />
         </IconButton>
-        <Typography id="login-modal-title" variant="h6" component="h2">
+        <Typography id="login-modal-title" variant="h6" component="h1">
           Login
         </Typography>
         <Typography variant="body2" sx={{ mr: "auto" }}>

@@ -14,7 +14,7 @@ import PhotoCamera from "@mui/icons-material/PhotoCamera";
 import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   AccessibilityFeatureState,
   type Reservation,
@@ -70,6 +70,11 @@ const AddReviewModal = ({
     if (e.target.files?.[0]) {
       setImage(e.target.files[0]);
     }
+  };
+
+  const fileRef = useRef<HTMLInputElement | null>(null);
+  const triggerBrowse = () => {
+    fileRef.current?.click();
   };
 
   const toggleAccessibilityFeature = (featureId: string) => {
@@ -226,6 +231,7 @@ const AddReviewModal = ({
 
             <TextField
               label="Add your review..."
+              required
               multiline
               rows={4}
               value={reviewText}
@@ -383,32 +389,40 @@ const AddReviewModal = ({
 
             <Box display="flex" flexDirection="column" gap={2}>
               <Box display="flex" alignItems="center" gap={2}>
-                <label htmlFor="photo-upload">
-                  <Button
-                    variant="outlined"
-                    component="span"
-                    startIcon={<PhotoCamera />}
-                    aria-label="Upload Photo"
-                    data-testid="upload-photo-button"
-                  >
-                    Upload Photo
-                    {!image && (
-                      <Typography component="span" color="error" ml={0.3}>
-                        *
-                      </Typography>
-                    )}
-                  </Button>
-                </label>
+                {/* hidden but still in the DOM */}
                 <input
-                  id="photo-upload"
-                  data-testid="photo-upload-input"
+                  ref={fileRef}
                   type="file"
                   accept="image/*"
-                  onChange={handleImageUpload}
                   style={{ display: "none" }}
+                  onChange={handleImageUpload}
+                  data-testid="photo-upload-input"
                 />
+
+                <Button
+                  variant="outlined"
+                  startIcon={<PhotoCamera />}
+                  aria-label="Upload photo"
+                  data-testid="upload-photo-button"
+                  onClick={triggerBrowse}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault(); // prevent scrolling on Space
+                      triggerBrowse();
+                    }
+                  }}
+                >
+                  Upload Photo
+                  {!image && (
+                    <Typography component="span" color="error" ml={0.3}>
+                      *
+                    </Typography>
+                  )}
+                </Button>
+
                 {image && <Typography>{image.name}</Typography>}
               </Box>
+
               {image && (
                 <TextField
                   required

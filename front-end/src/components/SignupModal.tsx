@@ -163,7 +163,7 @@ const SignupModal = ({ open, onClose, onSwitchToLogin }: SignupModalProps) => {
         >
           <CloseIcon />
         </IconButton>
-        <Typography id="signup-modal-title" variant="h6" component="h2">
+        <Typography id="signup-modal-title" variant="h6" component="h1">
           Create Account
         </Typography>
         <Typography variant="body2" sx={{ mr: "auto" }}>
