@@ -10,6 +10,8 @@ import {
   MenuItem,
   Toolbar,
   Button,
+  useTheme,
+  useMediaQuery,
 } from "@mui/material";
 import { useNavigate } from "react-router";
 import { useAppDispatch } from "./ReduxHooks.ts";
@@ -33,6 +35,8 @@ const AuthNav = ({ name }: AuthNavProps) => {
     setAnchorElUser(event.currentTarget);
   };
   const dispatch = useAppDispatch();
+  const theme = useTheme();
+  const isMediumScreen = useMediaQuery(theme.breakpoints.up("md"));
   const handleCloseUserMenu = async (setting: string) => {
     if (setting === "View Bookings") {
       navigate("/account/trips");
@@ -71,9 +75,12 @@ const AuthNav = ({ name }: AuthNavProps) => {
                 aria-label="AccessTravel - Go to homepage"
               >
                 <img
-                  src="/logo.png"
+                  src={isMediumScreen ? "/logo.png" : "/logo_small.png"}
                   alt="AccessTravel Logo"
-                  style={{ height: "80px", width: "auto" }}
+                  style={{
+                    height: isMediumScreen ? "80px" : "50px",
+                    width: "auto",
+                  }}
                 />
               </Button>
             </Box>

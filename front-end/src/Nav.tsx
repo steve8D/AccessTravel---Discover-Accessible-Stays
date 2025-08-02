@@ -1,5 +1,12 @@
 import { useNavigate } from "react-router";
-import { AppBar, Box, Toolbar, Button } from "@mui/material";
+import {
+  AppBar,
+  Box,
+  Toolbar,
+  Button,
+  useTheme,
+  useMediaQuery,
+} from "@mui/material";
 import LoginModal from "./components/LoginModal";
 import SignupModal from "./components/SignupModal";
 import { useAppDispatch, useAppSelector } from "./ReduxHooks";
@@ -16,6 +23,8 @@ const Nav = () => {
   const { isLoginModalOpen, isSignupModalOpen } = useAppSelector(
     (state) => state.ui,
   );
+  const theme = useTheme();
+  const isMediumScreen = useMediaQuery(theme.breakpoints.up("md"));
 
   const handleSwitchToSignup = () => {
     dispatch(closeLoginModal());
@@ -49,9 +58,12 @@ const Nav = () => {
               aria-label="Go to homepage"
             >
               <img
-                src="/logo.png"
+                src={isMediumScreen ? "/logo.png" : "/logo_small.png"}
                 alt="AccessTravel Logo"
-                style={{ height: "80px", width: "auto" }}
+                style={{
+                  height: isMediumScreen ? "80px" : "50px",
+                  width: "auto",
+                }}
               />
             </Button>
           </Box>
