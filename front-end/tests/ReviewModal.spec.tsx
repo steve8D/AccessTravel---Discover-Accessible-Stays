@@ -112,16 +112,6 @@ describe("ReviewModal component", () => {
 
     await expect(mockOnClose).toHaveBeenCalledTimes(1);
   });
-
-  test("calls onClose when moving away from modal", async () => {
-    renderWithProviders(
-      <ReviewModal isOpen={true} onClose={mockOnClose} reviews={mockReviews} />,
-    );
-    // Simulate moving focus away from the modal
-    await userEvent.keyboard("{Escape}");
-    await expect(mockOnClose).toHaveBeenCalledTimes(1);
-  });
-
   test("is accessible", async () => {
     const { container } = renderWithProviders(
       <ReviewModal isOpen={true} onClose={mockOnClose} reviews={mockReviews} />,

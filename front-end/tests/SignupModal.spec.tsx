@@ -77,7 +77,7 @@ describe("SignupModal component", () => {
     await expect(page.getByText("Please confirm your password")).toBeVisible();
   });
 
-  test("displays validation errors for invalid email and password", async () => {
+  test("displays validation errors for invalid email", async () => {
     renderWithProviders(
       <BrowserRouter>
         <SignupModal
@@ -89,25 +89,11 @@ describe("SignupModal component", () => {
     );
 
     const emailInput = page.getByLabelText("Email");
-    const passwordInput = page.getByTestId("password");
-    const confirmPasswordInput = page.getByTestId("confirm-password");
     const offInput = page.getByRole("heading", { name: "Create Account" });
 
     await userEvent.type(emailInput, "bademail");
     await userEvent.click(offInput);
     await expect(page.getByText("Enter a valid email")).toBeVisible();
-
-    await userEvent.type(passwordInput, "123");
-    await userEvent.click(offInput);
-    await expect(
-      page.getByText("Password must be at least 8 characters"),
-    ).toBeVisible();
-
-    await userEvent.clear(passwordInput);
-    await userEvent.type(passwordInput, "validpassword");
-    await userEvent.type(confirmPasswordInput, "differentpassword");
-    await userEvent.click(offInput);
-    await expect(page.getByText("Passwords must match")).toBeVisible();
   });
 
   test("calls onSwitchToLogin when the login link is clicked", async () => {

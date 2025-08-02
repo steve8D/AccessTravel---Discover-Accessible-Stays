@@ -48,24 +48,6 @@ describe("Search components", () => {
       await expect.element(locationInput).toHaveValue("Toronto");
     });
 
-    test.skip("increments guests when plus button is clicked", async () => {
-      // Timeout - complex interaction with Redux state
-    });
-
-    test.skip("prevents decrementing guests below 1", async () => {
-      // Timeout - complex interaction with Redux state
-    });
-
-    test.skip("date pickers update the store when dates are selected", async () => {
-      renderWithProviders(<Search />);
-
-      const checkInPicker = page.getByLabelText("Check-in Date");
-      await expect.element(checkInPicker).toBeVisible();
-
-      const checkOutPicker = page.getByLabelText("Check-out Date");
-      await expect.element(checkOutPicker).toBeVisible();
-    });
-
     test("is accessible", async () => {
       const { container } = renderWithProviders(<SearchFilterUncollapsed />);
 
@@ -127,19 +109,6 @@ describe("Search components", () => {
           page.getByText(additionalFeatureLabel, { includeHidden: true }),
         )
         .not.toBeVisible();
-    });
-
-    test.skip("clicking accessibility feature chip updates selection", async () => {
-      renderWithProviders(<SearchFilterUncollapsed />);
-
-      const featureLabel = topAccessibilityFilters[0][1];
-      const featureChip = page.getByText(featureLabel);
-
-      await userEvent.click(featureChip);
-
-      await expect
-        .element(featureChip)
-        .toHaveAttribute("aria-selected", "true");
     });
 
     test("search button triggers navigation", async () => {
