@@ -13,6 +13,7 @@ import {
 import {
   ExpandMore as ExpandMoreIcon,
   ExpandLess as ExpandLessIcon,
+  Check as CheckIcon,
 } from "@mui/icons-material";
 import {
   additionalAccessibilityFilters,
@@ -143,11 +144,17 @@ function SearchFilterUncollapsed() {
           {topAccessibilityFilters.map(([key, label]) => (
             <Chip
               key={key}
-              label={label}
+              label={
+                <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                  {label}
+                  {checkedKeys.includes(key) && <CheckIcon fontSize="small" />}
+                </Box>
+              }
               onClick={() => handleChipClick(key)}
               color={checkedKeys.includes(key) ? "primary" : "default"}
               variant={checkedKeys.includes(key) ? "filled" : "outlined"}
               clickable
+              aria-pressed={checkedKeys.includes(key)}
             />
           ))}
         </Box>
@@ -171,7 +178,14 @@ function SearchFilterUncollapsed() {
             {additionalAccessibilityFilters.map(([key, label]) => (
               <Chip
                 key={key}
-                label={label}
+                label={
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                    {label}
+                    {checkedKeys.includes(key) && (
+                      <CheckIcon fontSize="small" />
+                    )}
+                  </Box>
+                }
                 onClick={() => handleChipClick(key)}
                 color={checkedKeys.includes(key) ? "primary" : "default"}
                 variant={checkedKeys.includes(key) ? "filled" : "outlined"}
