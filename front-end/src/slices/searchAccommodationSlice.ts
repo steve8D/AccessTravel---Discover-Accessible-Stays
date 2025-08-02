@@ -75,6 +75,7 @@ const initialState: SearchState = {
   isFetchingSuggestions: false,
   suggestionError: null,
   hotels: [],
+  shouldFetchHotels: false,
 };
 
 const searchSlice = createSlice({
@@ -83,6 +84,12 @@ const searchSlice = createSlice({
   reducers: {
     updateFilters: (state, action: PayloadAction<Partial<SearchFilters>>) => {
       state.filters = { ...state.filters, ...action.payload };
+    },
+    setSearchRequested: (state) => {
+      state.shouldFetchHotels = true;
+    },
+    clearSearchRequested: (state) => {
+      state.shouldFetchHotels = false;
     },
   },
   extraReducers: (builder) => {
@@ -94,10 +101,12 @@ const searchSlice = createSlice({
       .addCase(fetchHotels.fulfilled, (state, action) => {
         state.hotels = action.payload;
         state.isFetchingHotels = false;
+        state.shouldFetchHotels = false;
       })
       .addCase(fetchHotels.rejected, (state, action) => {
         state.isFetchingHotels = false;
         state.searchError = action.error.message ?? "Unknown error";
+        state.shouldFetchHotels = false;
       })
       .addCase(fetchLocations.pending, (state) => {
         state.isFetchingSuggestions = true;
@@ -114,5 +123,6 @@ const searchSlice = createSlice({
   },
 });
 
-export const { updateFilters } = searchSlice.actions;
+export const { updateFilters, setSearchRequested, clearSearchRequested } =
+  searchSlice.actions;
 export default searchSlice.reducer;

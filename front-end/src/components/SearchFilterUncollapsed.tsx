@@ -1,3 +1,9 @@
+/**
+ * SearchFilterUncollapsed component provides an interface for selecting accessibility features
+ * in accommodation search. It includes top filters, expandable additional filters, and integration
+ * with user accessibility profiles. The component allows users to toggle between manual selection
+ * and their saved accessibility preferences, displaying selected filters as interactive chips.
+ */
 import { useState } from "react";
 import {
   Box,
@@ -20,7 +26,10 @@ import {
   topAccessibilityFilters,
 } from "../data/accessibilityFeatures.ts";
 import { useAppSelector, useAppDispatch } from "../ReduxHooks.ts";
-import { updateFilters } from "../slices/searchAccommodationSlice.ts";
+import {
+  updateFilters,
+  setSearchRequested,
+} from "../slices/searchAccommodationSlice.ts";
 import { toggleProfileEnabled } from "../slices/a11yProfileSlice";
 import { useNavigate } from "react-router";
 import { showNotification } from "../slices/notificationSlice.ts";
@@ -70,6 +79,7 @@ function SearchFilterUncollapsed() {
   };
 
   const handleSearchClick = () => {
+    dispatch(setSearchRequested());
     navigate("/search");
   };
 
@@ -196,7 +206,6 @@ function SearchFilterUncollapsed() {
           </Box>
         </Box>
       </Collapse>
-
       <Box sx={{ display: "flex", justifyContent: "flex-start" }}>
         <Button
           variant="contained"

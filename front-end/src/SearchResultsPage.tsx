@@ -20,9 +20,8 @@ const customMarker = new L.Icon({
 const SearchResultsPage = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { filters, hotels, isFetchingHotels } = useAppSelector(
-    (state: { search: SearchState }) => state.search,
-  );
+  const { filters, hotels, isFetchingHotels, shouldFetchHotels } =
+    useAppSelector((state: { search: SearchState }) => state.search);
   const { profile, enabled } = useAppSelector(
     (state) => state.accessibilityProfile,
   );
@@ -46,11 +45,16 @@ const SearchResultsPage = () => {
   }, []);
 
   useEffect(() => {
-    const filtersToSend = { ...filters, accessibilityFeatures: mergedFeatures };
-    dispatch(fetchHotels(filtersToSend));
-    setPage(1); // reset page on new search
-    setSelectedHotelId(null);
-  }, [dispatch, filters, mergedFeatures]);
+    if (shouldFetchHotels) {
+      const filtersToSend = {
+        ...filters,
+        accessibilityFeatures: mergedFeatures,
+      };
+      dispatch(fetchHotels(filtersToSend));
+      setPage(1); // reset page on new search
+      setSelectedHotelId(null);
+    }
+  }, [dispatch, filters, mergedFeatures, shouldFetchHotels]);
 
   // since our current search results are at maximum 25 per query, it makes sense to do the calculations for pagination
   // and map centering here however, if the database grows, we might need to implement it in the backend for performance

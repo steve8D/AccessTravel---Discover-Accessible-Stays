@@ -9,6 +9,7 @@ export type SearchState = {
   locationSuggestions: LocationSuggestion[];
   isFetchingSuggestions: boolean;
   suggestionError: string | null;
+  shouldFetchHotels: boolean;
 };
 
 export type LocationSuggestion = {

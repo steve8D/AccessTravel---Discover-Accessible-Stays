@@ -16,20 +16,13 @@ import {
   OutlinedInput,
   InputAdornment,
   Stack,
-  Button,
-  Chip,
   Autocomplete,
   TextField,
   Box,
-  Switch,
-  FormControlLabel,
-  Tooltip,
-  Typography,
 } from "@mui/material";
 import {
   Add as AddIcon,
   Remove as RemoveIcon,
-  FilterList,
   Place as PlaceIcon,
   Hotel as HotelIcon,
 } from "@mui/icons-material";
@@ -41,32 +34,24 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import { debounce } from "lodash";
 import {
-  fetchHotels,
   updateFilters,
   fetchLocations,
+  setSearchRequested,
 } from "../slices/searchAccommodationSlice.ts";
 import { useAppSelector, useAppDispatch } from "../ReduxHooks.ts";
-import SearchFilterCollapse from "./SearchFilterCollapse.tsx";
+import SearchFilterUncollapsed from "./SearchFilterUncollapsed.tsx";
 import type { LocationSuggestion } from "../types/searchState.ts";
-import {
-  toggleProfileEnabled,
-  fetchAccessProfile,
-} from "../slices/a11yProfileSlice";
+import { fetchAccessProfile } from "../slices/a11yProfileSlice";
 
 function Search() {
-  const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   const [locationInputValue, setLocationInputValue] = useState("");
 
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const {
-    filters,
-    isFetchingHotels: isLoading,
-    locationSuggestions,
-    isFetchingSuggestions,
-  } = useAppSelector((state) => state.search);
+  const { filters, locationSuggestions, isFetchingSuggestions } =
+    useAppSelector((state) => state.search);
   const { loggedIn, user } = useAppSelector((state) => state.user);
   const { profile, enabled } = useAppSelector(
     (state) => state.accessibilityProfile,
@@ -79,11 +64,6 @@ function Search() {
   }, [loggedIn, user, dispatch]);
 
   const manualFeatures: string[] = filters.accessibilityFeatures || [];
-  const mergedFeatures: string[] = enabled
-    ? Array.from(new Set([...manualFeatures, ...profile]))
-    : manualFeatures;
-
-  const toggleDisabled = !loggedIn || isLoading || profile.length === 0;
 
   const validationSchema = Yup.object({
     location: Yup.string().required("Please select a destination"),
@@ -114,6 +94,7 @@ function Search() {
           accessibilityFeatures: manualFeatures,
         }),
       );
+      dispatch(setSearchRequested());
       navigate("/search");
     },
   });
@@ -144,11 +125,6 @@ function Search() {
       handleInputChange("checkOut", nextDay);
     }
   }, [filters.checkIn, filters.checkOut, handleInputChange]);
-
-  useEffect(() => {
-    if (location.pathname !== "/search") return;
-    dispatch(fetchHotels(filters));
-  }, [filters, location.pathname, dispatch]);
 
   useEffect(() => {
     dispatch(fetchLocations(""));
@@ -209,17 +185,6 @@ function Search() {
       </Box>
     );
   };
-
-  const handleToggleProfile = () => {
-    if (user?.uid) {
-      dispatch(toggleProfileEnabled({ uid: user.uid, enabled: !enabled }));
-    }
-  };
-  const tooltipMessage = !loggedIn
-    ? "Log in to use your profile"
-    : profile.length === 0
-      ? "Set your accessibility preferences in Account > Accessibility Profile"
-      : "";
 
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
@@ -363,92 +328,7 @@ function Search() {
             </Grid>
           </Grid>
 
-          {location.pathname === "/search" && (
-            <>
-              <Grid container justifyContent="left" sx={{ mt: 2, gap: 2 }}>
-                <Button variant="contained" type="submit" disabled={isLoading}>
-                  Search
-                </Button>
-                <Button
-                  variant="outlined"
-                  startIcon={<FilterList />}
-                  onClick={() => setIsFilterModalOpen(true)}
-                >
-                  Accessibility Filters
-                  {mergedFeatures.length > 0 && (
-                    <Chip
-                      size="small"
-                      label={mergedFeatures.length}
-                      color="primary"
-                      sx={{ ml: 1 }}
-                    />
-                  )}
-                </Button>
-                <Box
-                  sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}
-                >
-                  <FormControlLabel
-                    control={
-                      <Switch
-                        checked={enabled}
-                        onChange={handleToggleProfile}
-                        disabled={toggleDisabled}
-                        inputProps={{
-                          "aria-describedby":
-                            !loggedIn || profile.length === 0
-                              ? "a11y-toggle-info"
-                              : undefined,
-                        }}
-                      />
-                    }
-                    label="Apply my accessibility preferences"
-                  />
-
-                  {/* Only render icon and tooltip if a message exists */}
-                  {tooltipMessage && (
-                    <>
-                      <Tooltip title={tooltipMessage}>
-                        <span>
-                          <IconButton
-                            aria-label="More info about applying accessibility preferences"
-                            size="small"
-                            tabIndex={0}
-                            aria-describedby="a11y-toggle-info"
-                          >
-                            <Typography
-                              sx={{ fontSize: "1.1rem", fontWeight: "bold" }}
-                              component="span"
-                            >
-                              i
-                            </Typography>
-                          </IconButton>
-                        </span>
-                      </Tooltip>
-
-                      {/* Hidden span for screen readers */}
-                      <span
-                        id="a11y-toggle-info"
-                        style={{
-                          position: "absolute",
-                          left: "-10000px",
-                          top: "auto",
-                          width: "1px",
-                          height: "1px",
-                          overflow: "hidden",
-                        }}
-                      >
-                        {tooltipMessage}
-                      </span>
-                    </>
-                  )}
-                </Box>
-              </Grid>
-              <SearchFilterCollapse
-                isOpen={isFilterModalOpen}
-                onClose={() => setIsFilterModalOpen(false)}
-              />
-            </>
-          )}
+          {location.pathname === "/search" && <SearchFilterUncollapsed />}
         </Grid>
       </form>
     </LocalizationProvider>

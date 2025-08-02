@@ -354,6 +354,14 @@ export default function HotelDetailsPage() {
         >
           Select Dates and Rooms
         </Typography>
+        <Typography
+          variant="body1"
+          sx={{
+            marginBottom: 2,
+          }}
+        >
+          Updating these filters will update the availability of rooms.
+        </Typography>
         <LocalizationProvider dateAdapter={AdapterDayjs}>
           <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
             <DatePicker
