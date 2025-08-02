@@ -334,7 +334,12 @@ export default function HotelDetailsPage() {
                   variant={
                     mergedFeatures.includes(feature.key) ? "filled" : "outlined"
                   }
-                  sx={{ margin: "2px" }}
+                  sx={{
+                    margin: "2px",
+                    pointerEvents: "none",
+                    cursor: "default",
+                    "&:focus": { outline: "none" },
+                  }}
                   color={
                     mergedFeatures.includes(feature.key) ? "primary" : "default"
                   }

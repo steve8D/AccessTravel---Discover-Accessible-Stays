@@ -1,5 +1,20 @@
 import { createTheme } from "@mui/material/styles";
 
+const sharedFocusStyles = () => ({
+  "&:hover": {
+    boxShadow: `
+      0 0 0 3px #ffffff,
+      0 0 0 7px #000000
+    `,
+  },
+  "&:focus-visible": {
+    boxShadow: `
+      0 0 0 3px #ffffff,
+      0 0 0 7px #000000
+    `,
+  },
+});
+
 const theme = createTheme({
   palette: {
     primary: {
@@ -94,17 +109,26 @@ const theme = createTheme({
           },
         },
         containedPrimary: {
-          "&:hover": {
-            backgroundColor: "#000051",
-          },
+          ...sharedFocusStyles(),
         },
         containedSecondary: {
-          "&:hover": {
-            backgroundColor: "#C77C00",
-          },
+          ...sharedFocusStyles(),
+        },
+        containedError: {
+          ...sharedFocusStyles(),
+        },
+        outlinedPrimary: {
+          ...sharedFocusStyles(),
+        },
+        outlinedSecondary: {
+          ...sharedFocusStyles(),
+        },
+        outlinedError: {
+          ...sharedFocusStyles(),
         },
       },
     },
+
     MuiAppBar: {
       styleOverrides: {
         root: {
@@ -137,6 +161,15 @@ const theme = createTheme({
         root: {
           fontFamily: "'Montserrat', sans-serif",
           fontWeight: 500,
+          transition: "box-shadow 0.2s ease-in-out",
+          boxShadow: "none",
+          "&:hover": {
+            boxShadow: "0 0 0 2px #000000",
+          },
+          "&:focus-visible": {
+            outline: "none",
+            boxShadow: "0 0 0 2px #000000",
+          },
         },
         colorSecondary: {
           backgroundColor: "#FFF8E1",
@@ -187,6 +220,13 @@ const theme = createTheme({
           "&.Mui-disabled": {
             color: "#666666",
           },
+        },
+      },
+    },
+    MuiRating: {
+      styleOverrides: {
+        iconFilled: {
+          color: "#000051",
         },
       },
     },

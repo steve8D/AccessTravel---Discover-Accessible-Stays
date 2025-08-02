@@ -24,6 +24,7 @@ import AddReviewModal from "../AddReviewModal.tsx";
 import { useNavigate } from "react-router";
 import { auth } from "../config/firebase-config.ts";
 import { showNotification } from "../slices/notificationSlice.ts";
+import AccountLinksBlock from "./AccountLinksBlock.tsx";
 
 const modalStyle = {
   position: "absolute",
@@ -285,6 +286,7 @@ const Reservations = () => {
           </Box>
         </Modal>
       )}
+      <AccountLinksBlock current="trips" />
     </div>
   );
 };

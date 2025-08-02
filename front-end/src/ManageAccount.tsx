@@ -19,6 +19,7 @@ import {
   getDigitsFromPhoneInput,
   formatPhoneNumberForDisplay,
 } from "./utilities.ts";
+import AccountLinksBlock from "./components/AccountLinksBlock.tsx";
 
 const FormContainer = styled(Container)(({ theme }) => ({
   marginTop: theme.spacing(5),
@@ -170,161 +171,166 @@ const ManageAccount = () => {
   };
 
   return (
-    <FormContainer maxWidth="md" role="form">
-      <Typography variant="h5" component="h1" gutterBottom>
-        Manage Account
-      </Typography>
+    <>
+      <FormContainer maxWidth="md" role="form">
+        <Typography variant="h5" component="h1" gutterBottom>
+          Manage Account
+        </Typography>
 
-      <form onSubmit={formik.handleSubmit}>
-        <Section>
-          <legend>
-            <Typography variant="h6" component="h2" gutterBottom>
-              Personal Information
-            </Typography>
-          </legend>
-          <Grid container spacing={3}>
-            <Grid size={{ xs: 12, sm: 4 }}>
-              <TextField
-                fullWidth
-                id="firstName"
-                name="firstName"
-                label="First Name"
-                required
-                autoComplete="given-name"
-                value={formik.values.firstName}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={
-                  formik.touched.firstName && Boolean(formik.errors.firstName)
-                }
-                helperText={formik.touched.firstName && formik.errors.firstName}
-              />
+        <form onSubmit={formik.handleSubmit}>
+          <Section>
+            <legend>
+              <Typography variant="h6" component="h2" gutterBottom>
+                Personal Information
+              </Typography>
+            </legend>
+            <Grid container spacing={3}>
+              <Grid size={{ xs: 12, sm: 4 }}>
+                <TextField
+                  fullWidth
+                  id="firstName"
+                  name="firstName"
+                  label="First Name"
+                  required
+                  autoComplete="given-name"
+                  value={formik.values.firstName}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  error={
+                    formik.touched.firstName && Boolean(formik.errors.firstName)
+                  }
+                  helperText={
+                    formik.touched.firstName && formik.errors.firstName
+                  }
+                />
+              </Grid>
+              <Grid size={{ xs: 12, sm: 4 }}>
+                <TextField
+                  fullWidth
+                  id="lastName"
+                  name="lastName"
+                  label="Last Name"
+                  required
+                  value={formik.values.lastName}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  error={
+                    formik.touched.lastName && Boolean(formik.errors.lastName)
+                  }
+                  helperText={formik.touched.lastName && formik.errors.lastName}
+                />
+              </Grid>
+              <Grid size={{ xs: 12, sm: 4 }}>
+                <TextField
+                  fullWidth
+                  id="phone"
+                  name="phone"
+                  label="Phone Number"
+                  required
+                  placeholder="(123) 456-7890"
+                  autoComplete="tel"
+                  value={formatPhoneNumberForDisplay(formik.values.phone)}
+                  onChange={handlePhoneNumberChange}
+                  onBlur={formik.handleBlur}
+                  error={formik.touched.phone && Boolean(formik.errors.phone)}
+                  helperText={formik.touched.phone && formik.errors.phone}
+                />
+              </Grid>
             </Grid>
-            <Grid size={{ xs: 12, sm: 4 }}>
-              <TextField
-                fullWidth
-                id="lastName"
-                name="lastName"
-                label="Last Name"
-                required
-                value={formik.values.lastName}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={
-                  formik.touched.lastName && Boolean(formik.errors.lastName)
-                }
-                helperText={formik.touched.lastName && formik.errors.lastName}
-              />
+          </Section>
+          <Section>
+            <legend>
+              <Typography variant="h6" component="h2" gutterBottom>
+                Change Password
+              </Typography>
+            </legend>
+            <Grid container spacing={3}>
+              <Grid size={{ xs: 12, sm: 4 }}>
+                <TextField
+                  fullWidth
+                  id="currentPassword"
+                  name="currentPassword"
+                  label="Current Password"
+                  type="password"
+                  required={isPasswordBeingEdited}
+                  autoComplete="current-password"
+                  value={formik.values.currentPassword}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  error={
+                    (formik.touched.currentPassword ||
+                      formik.touched.newPassword) &&
+                    Boolean(formik.errors.currentPassword)
+                  }
+                  helperText={
+                    (formik.touched.currentPassword ||
+                      formik.touched.newPassword) &&
+                    formik.errors.currentPassword
+                  }
+                />
+              </Grid>
+              <Grid size={{ xs: 12, sm: 4 }}>
+                <TextField
+                  fullWidth
+                  id="newPassword"
+                  data-testid="new-password"
+                  name="newPassword"
+                  label="New Password"
+                  type="password"
+                  required={isPasswordBeingEdited}
+                  autoComplete="new-password"
+                  value={formik.values.newPassword}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  error={
+                    formik.touched.newPassword &&
+                    Boolean(formik.errors.newPassword)
+                  }
+                  helperText={
+                    formik.touched.newPassword && formik.errors.newPassword
+                  }
+                />
+              </Grid>
+              <Grid size={{ xs: 12, sm: 4 }}>
+                <TextField
+                  fullWidth
+                  id="confirmPassword"
+                  datatype="confirm-password"
+                  name="confirmPassword"
+                  label="Confirm New Password"
+                  type="password"
+                  required={isPasswordBeingEdited}
+                  autoComplete="new-password"
+                  value={formik.values.confirmPassword}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  error={
+                    formik.touched.confirmPassword &&
+                    Boolean(formik.errors.confirmPassword)
+                  }
+                  helperText={
+                    formik.touched.confirmPassword &&
+                    formik.errors.confirmPassword
+                  }
+                />
+              </Grid>
             </Grid>
-            <Grid size={{ xs: 12, sm: 4 }}>
-              <TextField
-                fullWidth
-                id="phone"
-                name="phone"
-                label="Phone Number"
-                required
-                placeholder="(123) 456-7890"
-                autoComplete="tel"
-                value={formatPhoneNumberForDisplay(formik.values.phone)}
-                onChange={handlePhoneNumberChange}
-                onBlur={formik.handleBlur}
-                error={formik.touched.phone && Boolean(formik.errors.phone)}
-                helperText={formik.touched.phone && formik.errors.phone}
-              />
-            </Grid>
-          </Grid>
-        </Section>
-        <Section>
-          <legend>
-            <Typography variant="h6" component="h2" gutterBottom>
-              Change Password
-            </Typography>
-          </legend>
-          <Grid container spacing={3}>
-            <Grid size={{ xs: 12, sm: 4 }}>
-              <TextField
-                fullWidth
-                id="currentPassword"
-                name="currentPassword"
-                label="Current Password"
-                type="password"
-                required={isPasswordBeingEdited}
-                autoComplete="current-password"
-                value={formik.values.currentPassword}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={
-                  (formik.touched.currentPassword ||
-                    formik.touched.newPassword) &&
-                  Boolean(formik.errors.currentPassword)
-                }
-                helperText={
-                  (formik.touched.currentPassword ||
-                    formik.touched.newPassword) &&
-                  formik.errors.currentPassword
-                }
-              />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 4 }}>
-              <TextField
-                fullWidth
-                id="newPassword"
-                data-testid="new-password"
-                name="newPassword"
-                label="New Password"
-                type="password"
-                required={isPasswordBeingEdited}
-                autoComplete="new-password"
-                value={formik.values.newPassword}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={
-                  formik.touched.newPassword &&
-                  Boolean(formik.errors.newPassword)
-                }
-                helperText={
-                  formik.touched.newPassword && formik.errors.newPassword
-                }
-              />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 4 }}>
-              <TextField
-                fullWidth
-                id="confirmPassword"
-                datatype="confirm-password"
-                name="confirmPassword"
-                label="Confirm New Password"
-                type="password"
-                required={isPasswordBeingEdited}
-                autoComplete="new-password"
-                value={formik.values.confirmPassword}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={
-                  formik.touched.confirmPassword &&
-                  Boolean(formik.errors.confirmPassword)
-                }
-                helperText={
-                  formik.touched.confirmPassword &&
-                  formik.errors.confirmPassword
-                }
-              />
-            </Grid>
-          </Grid>
-        </Section>
-        <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-          <Button
-            color="primary"
-            variant="contained"
-            type="submit"
-            disabled={loading || !formik.isValid || !formik.dirty}
-            startIcon={loading ? <CircularProgress size={24} /> : <Save />}
-          >
-            {loading ? "Saving..." : "Save Changes"}
-          </Button>
-        </Box>
-      </form>
-    </FormContainer>
+          </Section>
+          <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+            <Button
+              color="primary"
+              variant="contained"
+              type="submit"
+              disabled={loading || !formik.isValid || !formik.dirty}
+              startIcon={loading ? <CircularProgress size={24} /> : <Save />}
+            >
+              {loading ? "Saving..." : "Save Changes"}
+            </Button>
+          </Box>
+        </form>
+      </FormContainer>
+      <AccountLinksBlock current="account" />
+    </>
   );
 };
 

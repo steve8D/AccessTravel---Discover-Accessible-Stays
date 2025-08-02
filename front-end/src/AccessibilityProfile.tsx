@@ -21,6 +21,7 @@ import {
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
 import { showNotification } from "./slices/notificationSlice.ts";
+import AccountLinksBlock from "./components/AccountLinksBlock.tsx";
 
 const AccessProfilePage = () => {
   const dispatch = useAppDispatch();
@@ -55,7 +56,9 @@ const AccessProfilePage = () => {
   }, {});
 
   const handleToggle = (key: string, checked: boolean) => {
-    const next = checked ? [...profile, key] : profile.filter((k) => k !== key);
+    const next = checked
+      ? [...profile, key]
+      : profile.filter((k: string) => k !== key);
     dispatch(setProfile(next));
   };
 
@@ -82,60 +85,63 @@ const AccessProfilePage = () => {
   };
 
   return (
-    <Box sx={{ maxWidth: 600, mx: "auto", my: 4, px: 2 }} role="form">
-      <Typography variant="h4" component={"h1"} gutterBottom>
-        Create a custom Accessibility Profile
-      </Typography>
-      <Typography variant="body1" sx={{ mb: 3 }}>
-        Select any accessibility features you wish to look for in hotels. This
-        step is <strong>optional</strong> and you can turn it on/off during
-        search anytime.
-      </Typography>
-
-      <Paper variant="outlined" sx={{ p: 2, mb: 3 }}>
-        {Object.entries(grouped).map(([cat, { emoji, feats }]) => (
-          <Box
-            key={cat}
-            component="fieldset"
-            sx={{ mb: 3, border: "none", p: 0 }}
-          >
-            <Typography component="h2" variant="h6" sx={{ mb: 1 }}>
-              {emoji} {cat[0].toUpperCase() + cat.slice(1)}
-            </Typography>
-            <FormGroup>
-              {feats.map(([key, label]) => (
-                <FormControlLabel
-                  key={key}
-                  control={
-                    <Checkbox
-                      checked={profile.includes(key)}
-                      onChange={(e) => handleToggle(key, e.target.checked)}
-                    />
-                  }
-                  label={label}
-                />
-              ))}
-            </FormGroup>
-          </Box>
-        ))}
-      </Paper>
-
-      <Divider sx={{ mb: 2 }} />
-      <Box sx={{ display: "flex", gap: 2 }}>
-        <Button variant="outlined" onClick={() => navigate(-1)}>
-          Cancel
-        </Button>
-        <Button variant="contained" onClick={handleSave} disabled={isLoading}>
-          Save
-        </Button>
-      </Box>
-
-      {error && (
-        <Typography color="error" variant="body2" sx={{ mt: 2 }}>
-          {error}
+    <>
+      <Box sx={{ maxWidth: 600, mx: "auto", my: 4, px: 2 }} role="form">
+        <Typography variant="h4" component={"h1"} gutterBottom>
+          Create a custom Accessibility Profile
         </Typography>
-      )}
-    </Box>
+        <Typography variant="body1" sx={{ mb: 3 }}>
+          Select any accessibility features you wish to look for in hotels. This
+          step is <strong>optional</strong> and you can turn it on/off during
+          search anytime.
+        </Typography>
+
+        <Paper variant="outlined" sx={{ p: 2, mb: 3 }}>
+          {Object.entries(grouped).map(([cat, { emoji, feats }]) => (
+            <Box
+              key={cat}
+              component="fieldset"
+              sx={{ mb: 3, border: "none", p: 0 }}
+            >
+              <Typography component="h2" variant="h6" sx={{ mb: 1 }}>
+                {emoji} {cat[0].toUpperCase() + cat.slice(1)}
+              </Typography>
+              <FormGroup>
+                {feats.map(([key, label]) => (
+                  <FormControlLabel
+                    key={key}
+                    control={
+                      <Checkbox
+                        checked={profile.includes(key)}
+                        onChange={(e) => handleToggle(key, e.target.checked)}
+                      />
+                    }
+                    label={label}
+                  />
+                ))}
+              </FormGroup>
+            </Box>
+          ))}
+        </Paper>
+
+        <Divider sx={{ mb: 2 }} />
+        <Box sx={{ display: "flex", gap: 2 }}>
+          <Button variant="outlined" onClick={() => navigate(-1)}>
+            Cancel
+          </Button>
+          <Button variant="contained" onClick={handleSave} disabled={isLoading}>
+            Save
+          </Button>
+        </Box>
+
+        {error && (
+          <Typography color="error" variant="body2" sx={{ mt: 2 }}>
+            {error}
+          </Typography>
+        )}
+      </Box>
+      <AccountLinksBlock current="access" />
+    </>
   );
 };
 
